@@ -99,3 +99,9 @@
 - 判断: PWA と同じく、不正な最後のバックアップ日は「未実施」、不正な「あとで」の日は無視、起点が未来（時計を戻した）なら出さない。今日・記録のキーが不正なら FormatException（SinceLastDone と同じ、値を含めない）。タイムゾーンは省略時 `TimeZoneInfo.Local`（テストでは固定の JST を渡す）
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: HomeViewModel（またはバックアップ導線）は `new BackupReminder(repo, clock).ShouldRemind()` で「バックアップしておく？」を出し、「バックアップする」でバックアップ画面へ、「あとで」で `Dismiss()`。書き出し成功後（`BackupExporter.Export`）は自動で出なくなる。次はサービスのインターフェース（2. ViewModel の先頭）
+
+## 2026-11-27 2. サービスのインターフェースとテスト用の偽物
+- やったこと: `src/UnDeta.Core/Services/` に `IDialogService`（Alert / Confirm / Choose＝添字か null、破壊的な選択肢の添字）、`IFileShareService`、`IFilePickerService`＋`PickedFile`（表示名と OpenReadAsync）、`IMotionPreferences`、`ILauncherService`（ComposeEmail / OpenBrowser、開けなければ false）、`IAppInfoService`（MAUI の IAppInfo と別名）と、`ExternalLinks`（問い合わせ先、https・資格情報なしの URL だけ許可、ASCII の単純なメールアドレス、1行・200字以内の件名）、`BackupFormat.ContentType`（application/zip）を追加。偽物は `tests/UnDeta.Core.Tests/Fakes/`（答えを積む方式、積んでいないダイアログは例外、共有時にファイルがあったかを記録、Launcher は本物と同じく許可しないリンクを断る）。テスト89件追加（計794件）
+- 判断: 偽物は製品に入れないようテスト側に置いた（FixedClock は既存どおり Core）。選択ダイアログは同じ文言でも区別できるよう添字を返す。設定保存（SPEC に例示）は meta テーブルで足りるので今回は作らない
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: App 側の実装（タスク 3 の DI）では Launcher 実装の先頭で `ExternalLinks.IsAllowedWebUri` / `IsValidEmailAddress` / `IsValidEmailSubject` を判定してから `Browser.OpenAsync` / `Email.ComposeAsync` を呼ぶ。次は HomeViewModel（`IClock`・`RecordRepository`・`IMotionPreferences` を注入）

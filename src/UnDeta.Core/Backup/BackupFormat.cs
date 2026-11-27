@@ -23,6 +23,9 @@ public static class BackupFormat
     /// <summary>書き出すファイル名の拡張子。</summary>
     public const string FileNameExtension = ".zip";
 
+    /// <summary>共有シートに渡す MIME タイプ。</summary>
+    public const string ContentType = "application/zip";
+
     /// <summary>
     /// <c>undeta-backup-YYYYMMDD-HHmmss.zip</c>。<paramref name="now"/> のオフセットのまま（ローカル時刻）で、UTC に変換しない。
     /// </summary>
