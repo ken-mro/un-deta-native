@@ -27,9 +27,9 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- App Icon / Splash（デザインはタスクで PWA 版のアイコンに置き換える） -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#9A5B1E" />
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#9A5B1E" BaseSize="128,128" />
+		<!-- App Icon / Splash（PWA 版 icons/icon-maskable.svg。前景はすでに安全領域の大きさなので ForegroundScale=1） -->
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" ForegroundScale="1" Color="#9A5B1E" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#9A5B1E" BaseSize="192,192" />
 
 		<MauiImage Include="Resources\Images\*" />
 		<MauiFont Include="Resources\Fonts\*" />

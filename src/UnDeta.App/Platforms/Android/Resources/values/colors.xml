@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#512BD4</color>
-    <color name="colorPrimaryDark">#2B0B98</color>
-    <color name="colorAccent">#2B0B98</color>
+    <!-- PWA 版の強調色（accent のライト）。アプリ内の配色は Resources/Styles/Colors.xaml -->
+    <color name="colorPrimary">#9A5B1E</color>
+    <color name="colorPrimaryDark">#9A5B1E</color>
+    <color name="colorAccent">#9A5B1E</color>
 </resources>

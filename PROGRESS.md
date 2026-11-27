@@ -154,3 +154,10 @@
 - 画面の確認: iPhone 17 シミュレータ（iOS 27.0）で起動し `docs/screenshots/startup-di-ios.png` を目視（クラッシュなし、ナビバーなし、仮の MainPage 表示）。アプリのコンテナに `Library/undeta.db3` が作られたことを確認
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: 画面は DI で ViewModel を受け取り、表示時・Resume では各 VM の Refresh ではなく `AppSession.RefreshAll()` を呼ぶ（初期化前の誤った保存エラーを防ぐ）。`AppTexts` の文言は resx タスクで AppResources に移す。次は配色とスタイル・アイコン
+
+## 2026-11-27 3. 配色とスタイル・アプリアイコン・スプラッシュ
+- やったこと: Core に `Theme/AppPalette`（PWA 版 styles.css の18色をライト／ダークで、`UseDarkSystemBarIcons`）・`ThemeColor`（`XxxLight` / `XxxDark` のキー）・`ColorContrast`（WCAG のコントラスト比）を追加。App の Colors.xaml をこの表に、Styles.xaml を AppThemeBinding で配色だけを使う形（Page / Shell / Label の Headline・SubHeadline・Muted・Caption・ErrorText・WarnText、Button の既定＝強調色・SecondaryButton・DangerButton、Border の Card・WarnNotice、Editor / Entry、押せるもの 48 以上）に置き換え。アイコン（背景＝#9A5B1E の四角、前景＝icon-maskable.svg のキャラクター、ForegroundScale=1）とスプラッシュを PWA 版のキャラクターに、Android の colors.xml を強調色に。Android は MainActivity でライト／ダークに合わせてシステムバーのアイコンの明暗を切り替え。テスト45件追加（計1177件、`tests/.../RepoFiles` でリポジトリのファイルを読んで CSS・XAML・SVG・csproj の一致を確認）
+- 判断: 色の正は Core の AppPalette（PWA の CSS 変数と1対1をテストで固定）、XAML はその写し。文字はシステムフォント（OpenSans は日本語の字形がないので FontFamily を指定しない。フォントファイルの登録は残したまま）。テンプレートの Gray / Primary / Magenta などは削除。スプラッシュの背景はライト／ダーク共通で強調色
+- 画面の確認: iPhone 17 シミュレータ（iOS 27.0）と Android エミュレータ（API 36）でライト／ダークを撮影し目視（`docs/screenshots/theme-{light,dark}-{ios,android}.png`、背景・文字色が PWA と同じ、崩れなし）。最初は Android のライトでステータスバーのアイコンが白く見えなかったので MainActivity で修正し、実行中の切り替えでも追従することを確認。アイコン（`appicon-ios.png` / `appicon-android.png`）とスプラッシュ（`splash-ios.png`）も確認。ランチャーのドックでアイコンの周りに出る薄い輪は Pixel ランチャーの「おすすめアプリ」の表示でアプリ側ではない
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: 画面では色を直書きせず `{AppThemeBinding Light={StaticResource XxxLight}, Dark={StaticResource XxxDark}}` か上のスタイルを使う（`AppResourcesTests` が未定義キー・テンプレート色を検出する）。カレンダーの「出た」は Accent、「ちょっと出た」は LittleBg＋Accent の枠、ヒートマップは Accent / CellLittle / CellNone。次はホーム画面

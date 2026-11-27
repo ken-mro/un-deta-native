@@ -1,44 +1,64 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
-<ResourceDictionary 
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  配色。PWA 版 reference/pwa/styles.css の CSS 変数と同じ値（Core の UnDeta.Core.Theme.AppPalette と一致させる。テストで固定）。
+  キーは「名前 + Light / Dark」。使うときは {AppThemeBinding Light={StaticResource XxxLight}, Dark={StaticResource XxxDark}} で OS の設定に追従させる。
+-->
+<ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
-
-    <Color x:Key="Primary">#512BD4</Color>
-    <Color x:Key="PrimaryDark">#ac99ea</Color>
-    <Color x:Key="PrimaryDarkText">#242424</Color>
-    <Color x:Key="Secondary">#DFD8F7</Color>
-    <Color x:Key="SecondaryDarkText">#9880e5</Color>
-    <Color x:Key="Tertiary">#2B0B98</Color>
-
-    <Color x:Key="White">White</Color>
-    <Color x:Key="Black">Black</Color>
-    <Color x:Key="Magenta">#D600AA</Color>
-    <Color x:Key="MidnightBlue">#190649</Color>
-    <Color x:Key="OffBlack">#1f1f1f</Color>
-
-    <Color x:Key="Gray100">#E1E1E1</Color>
-    <Color x:Key="Gray200">#C8C8C8</Color>
-    <Color x:Key="Gray300">#ACACAC</Color>
-    <Color x:Key="Gray400">#919191</Color>
-    <Color x:Key="Gray500">#6E6E6E</Color>
-    <Color x:Key="Gray600">#404040</Color>
-    <Color x:Key="Gray900">#212121</Color>
-    <Color x:Key="Gray950">#141414</Color>
-
-    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
-    <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
-    <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
-    <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}"/>
-    <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}"/>
-
-    <SolidColorBrush x:Key="Gray100Brush" Color="{StaticResource Gray100}"/>
-    <SolidColorBrush x:Key="Gray200Brush" Color="{StaticResource Gray200}"/>
-    <SolidColorBrush x:Key="Gray300Brush" Color="{StaticResource Gray300}"/>
-    <SolidColorBrush x:Key="Gray400Brush" Color="{StaticResource Gray400}"/>
-    <SolidColorBrush x:Key="Gray500Brush" Color="{StaticResource Gray500}"/>
-    <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
-    <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
-    <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+    <!-- 画面の背景 -->
+    <Color x:Key="BgLight">#FBF8F3</Color>
+    <Color x:Key="BgDark">#1B1714</Color>
+    <!-- カードなどの面 -->
+    <Color x:Key="SurfaceLight">#FFFFFF</Color>
+    <Color x:Key="SurfaceDark">#2A231D</Color>
+    <!-- 本文の文字 -->
+    <Color x:Key="TextLight">#2B2420</Color>
+    <Color x:Key="TextDark">#F2EBE3</Color>
+    <!-- 補足の文字 -->
+    <Color x:Key="TextMutedLight">#5F554D</Color>
+    <Color x:Key="TextMutedDark">#C4B8AA</Color>
+    <!-- 強調色・「出た」の塗り -->
+    <Color x:Key="AccentLight">#9A5B1E</Color>
+    <Color x:Key="AccentDark">#D99455</Color>
+    <!-- 強調色の上の文字 -->
+    <Color x:Key="AccentTextLight">#FFFFFF</Color>
+    <Color x:Key="AccentTextDark">#1B1714</Color>
+    <!-- 控えめなボタンの背景 -->
+    <Color x:Key="SecondaryLight">#ECE5DA</Color>
+    <Color x:Key="SecondaryDark">#3A3029</Color>
+    <!-- 控えめなボタンの文字 -->
+    <Color x:Key="SecondaryTextLight">#3D342D</Color>
+    <Color x:Key="SecondaryTextDark">#F2EBE3</Color>
+    <!-- フォーカスの枠 -->
+    <Color x:Key="FocusLight">#1F6FEB</Color>
+    <Color x:Key="FocusDark">#7AB0FF</Color>
+    <!-- 破壊的な操作・エラー -->
+    <Color x:Key="DangerLight">#A3261B</Color>
+    <Color x:Key="DangerDark">#FF8F80</Color>
+    <!-- 枠線 -->
+    <Color x:Key="BorderLight">#CFC5B6</Color>
+    <Color x:Key="BorderDark">#5C4F44</Color>
+    <!-- ヒートマップの未記録 -->
+    <Color x:Key="CellNoneLight">#E6DFD3</Color>
+    <Color x:Key="CellNoneDark">#3A3029</Color>
+    <!-- カレンダーの「ちょっと出た」の薄い塗り -->
+    <Color x:Key="LittleBgLight">#E9CFAE</Color>
+    <Color x:Key="LittleBgDark">#6A4A2B</Color>
+    <!-- 「ちょっと出た」の塗りの上の文字 -->
+    <Color x:Key="LittleTextLight">#3D2A14</Color>
+    <Color x:Key="LittleTextDark">#F6E6D2</Color>
+    <!-- ヒートマップの「ちょっと出た」 -->
+    <Color x:Key="CellLittleLight">#D8A46A</Color>
+    <Color x:Key="CellLittleDark">#8A5F36</Color>
+    <!-- お知らせの背景 -->
+    <Color x:Key="WarnBgLight">#FFF3D6</Color>
+    <Color x:Key="WarnBgDark">#3A2F12</Color>
+    <!-- お知らせの文字 -->
+    <Color x:Key="WarnTextLight">#4A3500</Color>
+    <Color x:Key="WarnTextDark">#F6E4B4</Color>
+    <!-- お知らせの枠 -->
+    <Color x:Key="WarnBorderLight">#E8C66A</Color>
+    <Color x:Key="WarnBorderDark">#8A6D1F</Color>
 </ResourceDictionary>
