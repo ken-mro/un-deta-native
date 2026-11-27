@@ -268,14 +268,44 @@ public sealed class BackupViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Export_DeletesZipFromCacheAfterSharing()
+    public async Task Export_KeepsSharedZipForReceiverThatReadsItLater()
     {
+        // Android の Share.RequestAsync は共有シートを出した時点で返り、受け取る側（ドライブ・ファイルなど）は
+        // ユーザーが選んだあとに content:// からファイルを読む。返った直後に消すと保存に失敗するので、
+        // 共有できたファイルは次の書き出しか次回起動時に消す（SPEC「共有後（または次回起動時）に消す」）
         var vm = CreateLoaded();
 
         await vm.ExportCommand.ExecuteAsync(null);
 
-        Assert.Single(_share.Requests);
-        Assert.False(File.Exists(_share.Requests[0].FilePath));
+        var request = Assert.Single(_share.Requests);
+        Assert.True(File.Exists(request.FilePath));
+        Assert.Equal([Path.GetFullPath(request.FilePath)], CacheFiles().Select(Path.GetFullPath).ToArray());
+    }
+
+    [Fact]
+    public async Task Export_DeletesPreviouslySharedZipBeforeCreatingNewOne()
+    {
+        var vm = CreateLoaded();
+        await vm.ExportCommand.ExecuteAsync(null);
+        var first = _share.Requests[0].FilePath;
+
+        _clock.Set(_clock.Now.AddMinutes(5));
+        await vm.ExportCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, _share.Requests.Count);
+        Assert.False(File.Exists(first));
+        Assert.Equal([Path.GetFullPath(_share.Requests[1].FilePath)], CacheFiles().Select(Path.GetFullPath).ToArray());
+    }
+
+    [Fact]
+    public async Task Export_ShareFailure_DeletesZipImmediately()
+    {
+        _share.FailWith = new IOException("boom");
+        var vm = CreateLoaded();
+
+        await vm.ExportCommand.ExecuteAsync(null);
+
+        Assert.False(File.Exists(Assert.Single(_share.Requests).FilePath));
         Assert.Empty(CacheFiles());
     }
 
@@ -417,7 +447,23 @@ public sealed class BackupViewModelTests : IDisposable
         await vm.ExportCommand.ExecuteAsync(null);
 
         Assert.True(File.Exists(other));
-        Assert.Single(CacheFiles());
+        Assert.Equal(2, CacheFiles().Length);
+    }
+
+    [Fact]
+    public async Task Export_BeforeCreating_LeavesOtherCacheFilesAlone()
+    {
+        Directory.CreateDirectory(_cacheDir);
+        var other = Path.Combine(_cacheDir, "something-else.txt");
+        File.WriteAllText(other, "keep");
+        var vm = CreateLoaded();
+        await vm.ExportCommand.ExecuteAsync(null);
+
+        _clock.Set(_clock.Now.AddMinutes(5));
+        await vm.ExportCommand.ExecuteAsync(null);
+
+        Assert.True(File.Exists(other));
+        Assert.Equal(2, CacheFiles().Length);
     }
 
     [Fact]

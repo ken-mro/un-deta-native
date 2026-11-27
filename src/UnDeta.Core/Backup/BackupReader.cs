@@ -6,7 +6,7 @@ namespace UnDeta.Core.Backup;
 /// <summary>
 /// バックアップ ZIP の構造と manifest の検証、DB スナップショットの取り出し（SPEC「バックアップ」の復元）。
 /// ZIP は信頼できない入力として扱う:
-/// ファイルは 20MB まで、エントリは manifest.json と undeta.db3 の2つだけ（名前は完全一致。エントリ名を展開先のパスに使わない）、
+/// ファイルは 20MB まで、エントリは manifest.json と undeta.db3 の2つだけ（名前は完全一致。エントリ名を展開先のパスに使わない。暗号化の印があれば拒否）、
 /// 展開サイズは宣言を信用せず読みながら上限で打ち切る、SHA-256 とサイズを manifest と照合する。
 /// 既存のデータには触れない。失敗したら作業ディレクトリに一時ファイルを残さない。
 /// </summary>
@@ -130,6 +130,12 @@ public static class BackupReader
 
         foreach (var entry in archive.Entries)
         {
+            if (entry.IsEncrypted)
+            {
+                // 書き出しは暗号化しない。暗号化の印があるエントリは読まない
+                throw new BackupValidationException(BackupError.NotZip);
+            }
+
             if (string.Equals(entry.FullName, BackupFormat.ManifestEntryName, StringComparison.Ordinal) && manifest is null)
             {
                 manifest = entry;

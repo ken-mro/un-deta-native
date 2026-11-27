@@ -313,3 +313,10 @@
 - 判断: 原因は Headline の CharacterSpacing=2（Android では約 0.125em）で全角10文字が題名の列（411dp 端末で 259dp）を超えていたこと。ホームなどの Headline は変えず、LegalPage の題名だけ小さく・字間なしにした。文字サイズを大きくしたときは省略せず折り返す
 - 画面の確認（Android API 36、1080x2400・420dpi）: 日本語 `docs/screenshots/legal-header-privacy-ja-android.png`（「プライバシーポリシー」が1行）・`legal-header-terms-ja-android.png`、英語 `legal-header-privacy-en-android.png`。崩れ・切れ・重なりなし。アプリの言語は `--locales ""` で戻した（iOS は未確認）
 - 申し送り: verify.sh の NG は README なし・PLAN 残タスクのみ。次は「セキュリティの見直し」
+
+## 2026-11-28 7. セキュリティの見直し
+- やったこと: CLAUDE.md「依存パッケージとセキュリティ」を src/ 全体と照合。テストを先に書いて Red を確認（7件）してから直した（計2476件）。①書き出した ZIP を共有シートが返った直後に消していた → Android では共有シートを出した時点で返るため、保存先を選ぶ前にファイルが消えていた（エミュレータで共有シート表示中に cache に ZIP がないことを確認）。渡せなかったときだけすぐ消し、渡せた ZIP は次の書き出しの前（`DeleteTemporaryFiles`）と次回起動時に消すよう変更（SPEC「共有後（または次回起動時）に消す」の範囲）。②暗号化の印があるエントリを読んでいた → `IsEncrypted` で拒否（NotZip）。③細工された DB が WAL のヘッダーだと、読み取り専用でも -wal / -shm が作業ディレクトリに残った → `ExtractedBackup.Dispose` で横のファイル（-wal / -shm / -journal）も消す
+- 追加の検査（通ったものは回帰防止）: 未対応の圧縮方式（LZMA・BZIP2・AES）は NotZip、`Security/SourceSecurityTests`（SQL を補間・連結で組まない／値はパラメータ／BackupDatabaseReader の SQL は定数だけ／ログ API を使わず AddDebug は #if DEBUG の中だけ／例外メッセージを補間で組まず ex.Message を画面に出さない／Process.Start・動的コード実行なし／WebView は LegalPage だけで、遷移は OnNavigating で判定し HtmlWebViewSource に BaseUrl なし／Android の WebView のスクリプト・ネットワーク・ファイルアクセスを切る／テストの一時ファイルは TempDirectory）
+- 問題なしと判断: Zip Slip（エントリ名は完全一致で照合し、展開先は GUID の名前）、ZIP 爆弾（読みながら 20MB/64KB/50MB で打ち切り）、ハッシュ・integrity_check・スキーマ・全行の検証と適用前の自動退避、記録データをログ・例外に出さない、外部通信なし。iOS の WKWebView の JavaScript は切っていない（CSP でスクリプト不可・遷移も停止。HUMAN_TODO に記載）
+- 画面の確認（Android API 36）: 2回目の書き出しの共有シート `docs/screenshots/security-export-share-android.png`。共有シート表示中も cache に ZIP が残り、2回目の書き出しで前の ZIP が消えて1つだけ、アプリの再起動で消えることを確認。端末の設定は変えていない（書き出しで付いた last_backup_at は削除して元に戻した）。iOS は操作できず未確認
+- 申し送り: verify.sh の NG は README なし・PLAN 残タスクのみ。次は README.md（日本語）

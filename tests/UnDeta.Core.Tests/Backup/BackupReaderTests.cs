@@ -578,6 +578,70 @@ public sealed class BackupReaderTests : IDisposable
         Assert.Equal(BackupError.ChecksumMismatch, ReadError(path));
     }
 
+    // ---- 展開できない・読めないエントリ（セキュリティの見直し） ----
+
+    [Theory]
+    [InlineData((ushort)14)] // LZMA（.NET では展開できない）
+    [InlineData((ushort)12)] // BZIP2
+    [InlineData((ushort)99)] // AES 暗号化（WinZip）
+    public void Rejects_entry_with_unsupported_compression_method(ushort method)
+    {
+        var db = ReadEntry(ExportValid(), "undeta.db3");
+        var path = MakeZip(("manifest.json", Utf8(ManifestJson(db))), ("undeta.db3", db));
+        var bytes = File.ReadAllBytes(path);
+        PatchHeaderField(bytes, "undeta.db3", localOffset: 8, centralOffset: 10, value: method);
+        File.WriteAllBytes(path, bytes);
+
+        Assert.Equal(BackupError.NotZip, ReadError(path));
+        AssertNoFilesLeft();
+    }
+
+    [Fact]
+    public void Rejects_encrypted_entry()
+    {
+        // 汎用ビットフラグの bit 0（暗号化）。.NET は復号できないので、読めない ZIP として止める
+        var db = ReadEntry(ExportValid(), "undeta.db3");
+        var path = MakeZip(("manifest.json", Utf8(ManifestJson(db))), ("undeta.db3", db));
+        var bytes = File.ReadAllBytes(path);
+        PatchHeaderField(bytes, "undeta.db3", localOffset: 6, centralOffset: 8, value: 0x0001);
+        File.WriteAllBytes(path, bytes);
+
+        Assert.Equal(BackupError.NotZip, ReadError(path));
+        AssertNoFilesLeft();
+    }
+
+    [Fact]
+    public void Wal_mode_database_leaves_no_wal_or_shm_files()
+    {
+        // 書き出しの DB は rollback journal だが、細工された ZIP の DB は WAL のヘッダーかもしれない。
+        // 読み取り専用で開いても -wal / -shm を作業ディレクトリに残さない（読めても読めなくてもよい）
+        var repo = CreateRepo("wal/undeta.db3");
+        var walPath = _dir.File("wal/undeta.db3");
+        using (var conn = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=" + walPath + ";Pooling=False"))
+        {
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "PRAGMA journal_mode = WAL";
+            Assert.Equal("wal", cmd.ExecuteScalar());
+        }
+        _ = repo;
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        var db = File.ReadAllBytes(walPath);
+        Assert.Equal(2, db[18]); // WAL のヘッダー
+        var path = MakeZip(("manifest.json", Utf8(ManifestJson(db))), ("undeta.db3", db));
+
+        try
+        {
+            var contents = BackupReader.Load(path, WorkDir);
+            Assert.Equal(0, contents.Count);
+        }
+        catch (BackupValidationException)
+        {
+        }
+
+        AssertNoFilesLeft();
+    }
+
     // ---- 既存データ・後始末 ----
 
     [Fact]
@@ -662,6 +726,36 @@ public sealed class BackupReaderTests : IDisposable
             }
         }
         throw new Xunit.Sdk.XunitException("local header not found");
+    }
+
+    /// <summary>ローカルヘッダーとセントラルディレクトリの 2 バイトの欄（フラグ・圧縮方式など）を書き換える。</summary>
+    private static void PatchHeaderField(byte[] zip, string name, int localOffset, int centralOffset, ushort value)
+    {
+        var nameBytes = Encoding.UTF8.GetBytes(name);
+        var patched = 0;
+        for (var i = 0; i + 46 < zip.Length; i++)
+        {
+            var sig = BinaryPrimitives.ReadUInt32LittleEndian(zip.AsSpan(i));
+            if (sig == 0x04034b50)
+            {
+                int nameLen = BinaryPrimitives.ReadUInt16LittleEndian(zip.AsSpan(i + 26));
+                if (zip.AsSpan(i + 30, nameLen).SequenceEqual(nameBytes))
+                {
+                    BinaryPrimitives.WriteUInt16LittleEndian(zip.AsSpan(i + localOffset), value);
+                    patched++;
+                }
+            }
+            else if (sig == 0x02014b50)
+            {
+                int nameLen = BinaryPrimitives.ReadUInt16LittleEndian(zip.AsSpan(i + 28));
+                if (zip.AsSpan(i + 46, nameLen).SequenceEqual(nameBytes))
+                {
+                    BinaryPrimitives.WriteUInt16LittleEndian(zip.AsSpan(i + centralOffset), value);
+                    patched++;
+                }
+            }
+        }
+        Assert.Equal(2, patched);
     }
 
     /// <summary>ローカルヘッダーとセントラルディレクトリの「展開後のサイズ」を書き換える。</summary>

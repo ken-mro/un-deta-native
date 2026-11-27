@@ -12,7 +12,9 @@ namespace UnDeta.Core.ViewModels;
 /// <summary>
 /// バックアップ画面（SPEC「バックアップ」）。
 /// <list type="bullet">
-/// <item>書き出し: ZIP を <c>cacheDirectory</c> に作り、共有シートで渡し、終わったら ZIP を消す</item>
+/// <item>書き出し: ZIP を <c>cacheDirectory</c> に作り、共有シートで渡す。渡せなかった ZIP はすぐ消す。
+/// 渡せた ZIP は、受け取る側があとから読む（Android の共有シートはすぐ返り、保存先のアプリは選ばれてから読む）ので残し、
+/// 次の書き出しの前と次回起動時（<see cref="Startup.AppSession"/>）に消す</item>
 /// <item>最後のバックアップ日時（<see cref="MetaKeys.LastBackupAt"/>）の表示と、書き出し成功時の更新。
 /// 共有シートで渡せなかったら（例外）元の値に戻す（ファイルを渡せていないのでバックアップしたことにしない）</item>
 /// <item>催促（<see cref="BackupReminder"/>）の表示と「あとで」</item>
@@ -124,7 +126,7 @@ public sealed partial class BackupViewModel : ObservableObject
 
     private bool CanRun() => !IsBusy;
 
-    /// <summary>「バックアップを作成」: 作成 → 共有シート → ZIP を消す。</summary>
+    /// <summary>「バックアップを作成」: 前回の ZIP を消す → 作成 → 共有シート（渡せなければ ZIP を消す）。</summary>
     [RelayCommand(CanExecute = nameof(CanRun))]
     private async Task ExportAsync()
     {
@@ -136,6 +138,8 @@ public sealed partial class BackupViewModel : ObservableObject
             try
             {
                 previous = _repository.GetMeta(MetaKeys.LastBackupAt);
+                // 前回渡した ZIP（受け取る側はもう読み終えている）と作業ファイルの残りを消してから作る
+                BackupExporter.DeleteTemporaryFiles(_cacheDirectory);
                 result = _exporter.Export(_cacheDirectory);
             }
             catch (Exception ex) when (StorageFailures.IsStorageFailure(ex))
@@ -156,13 +160,10 @@ public sealed partial class BackupViewModel : ObservableObject
             {
                 shared = false;
             }
-            finally
-            {
-                BackupExporter.TryDelete(result.FilePath);
-            }
 
             if (!shared)
             {
+                BackupExporter.TryDelete(result.FilePath);
                 // ファイルを渡せていないので、最後のバックアップ日時を元に戻す
                 TryStorage(() =>
                 {
