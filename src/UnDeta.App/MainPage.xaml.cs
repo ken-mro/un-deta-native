@@ -6,7 +6,7 @@ namespace UnDeta.App;
 
 /// <summary>
 /// ホーム。表示と操作は <see cref="HomeLabels"/>（Core）にバインドし、ここは押している間の見た目、
-/// 押したときの演出の再生、表示時の読み直しだけ。演出の中身（文字・粒・各時点の見た目・モーション軽減）は
+/// 押したときの演出の再生、表示時の読み直し、バックアップ画面への移動だけ。演出の中身（文字・粒・各時点の見た目・モーション軽減）は
 /// <see cref="CelebrationEffect"/> が決める。
 /// </summary>
 public partial class MainPage : ContentPage
@@ -17,12 +17,14 @@ public partial class MainPage : ContentPage
 	private readonly HomeLabels _labels;
 	private readonly List<(BoxView View, CelebrationSparkle Sparkle)> _sparkles = [];
 	private int _celebrationGeneration;
+	private bool _openingBackup;
 
-	public MainPage(HomeLabels labels, CalendarLabels calendar, HeatmapLabels heatmap, AppSession session)
+	public MainPage(HomeLabels labels, CalendarLabels calendar, HeatmapLabels heatmap, BackupLabels backup, AppSession session)
 	{
 		ArgumentNullException.ThrowIfNull(labels);
 		ArgumentNullException.ThrowIfNull(calendar);
 		ArgumentNullException.ThrowIfNull(heatmap);
+		ArgumentNullException.ThrowIfNull(backup);
 		ArgumentNullException.ThrowIfNull(session);
 
 		InitializeComponent();
@@ -31,6 +33,8 @@ public partial class MainPage : ContentPage
 		BindingContext = labels;
 		MonthCalendar.BindingContext = calendar;
 		HistoryHeatmap.BindingContext = heatmap;
+		BackupReminder.BindingContext = backup;
+		OpenBackupButton.BindingContext = backup;
 		CelebrationLayer.Margin = new Thickness(0, CelebrationEffect.TopOffset, 0, 0);
 		CelebrationText.SetAppThemeColor(Label.TextColorProperty, Theme("TextLight"), Theme("TextDark"));
 	}
@@ -48,6 +52,25 @@ public partial class MainPage : ContentPage
 		_labels.CelebrationShown -= OnCelebrationShown;
 		StopCelebration();
 		base.OnDisappearing();
+	}
+
+	/// <summary>導線・催促の「バックアップする」: バックアップ画面へ（連打しても1つだけ開く）。</summary>
+	private async void OnOpenBackupClicked(object? sender, EventArgs e)
+	{
+		if (_openingBackup || Shell.Current is not { } shell)
+		{
+			return;
+		}
+
+		_openingBackup = true;
+		try
+		{
+			await shell.GoToAsync(AppShell.BackupRoute);
+		}
+		finally
+		{
+			_openingBackup = false;
+		}
 	}
 
 	private void OnDonePressed(object? sender, EventArgs e) => DonePoo.SetPressed(true);

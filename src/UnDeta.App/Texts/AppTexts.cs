@@ -118,4 +118,36 @@ public static class AppTexts
             _ => "This text cannot be read. Nothing was changed.",
         },
     };
+
+    public static BackupSectionTexts BackupSection() => new()
+    {
+        SectionTitle = "Backup",
+        Hint = "Your records are stored only on this device. Make a backup to move to a new phone or to be safe if something happens.",
+        ExportHeading = "Create a backup",
+        ExportHint = "Save the backup file to Files, Google Drive, or another place you choose.",
+        ExportButton = "Create backup",
+        LastBackup = at => "Last backup: " + DisplayFormat.DateTime(at, TimeZoneInfo.Local, Language),
+        NeverBackedUp = "No backup yet",
+        RestoreHeading = "Restore",
+        RestoreHint = "Choose a backup file. You can check its contents and then replace or merge your records.",
+        RestoreButton = "Restore from backup",
+        PwaHeading = "Move from the web version",
+        PwaHint = "In the web version, copy the backup text and paste it here.",
+        PwaPlaceholder = "Backup text from the web version",
+        PwaImportButton = "Import",
+        DeviceChangeHeading = "When you change phones",
+        DeviceChangeSteps =
+        [
+            "On your old phone, tap \"Create backup\" and save the file.",
+            "Move the file to your new phone (iCloud Drive, Google Drive, AirDrop, and so on).",
+            "On your new phone, open this app and tap \"Restore from backup\".",
+        ],
+        ReminderTitle = "Make a backup?",
+        ReminderText = "It has been a while since your last backup.",
+        ReminderGo = "Back up",
+        ReminderLater = "Later",
+        OpenBackup = "Backup and restore",
+        Back = "Back",
+        StorageError = "Could not load the backup information.",
+    };
 }

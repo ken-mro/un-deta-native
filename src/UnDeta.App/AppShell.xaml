@@ -7,7 +7,7 @@
     Shell.FlyoutBehavior="Disabled"
     Shell.NavBarIsVisible="False">
 
-    <!-- 1画面（今日・ボタン・N日・カレンダー・ヒートマップ・バックアップへの導線）。MainPage は DI から作る -->
+    <!-- ホーム（今日・ボタン・N日・カレンダー・ヒートマップ・バックアップへの導線）。MainPage は DI から作る。バックアップ画面は AppShell.BackupRoute で開く -->
     <ShellContent
         ContentTemplate="{DataTemplate local:MainPage}"
         Route="main" />

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  バックアップ画面（SPEC「バックアップ」）: 説明、作成（共有シートで渡す）と最後のバックアップ日時、
+  復元（ZIP を選ぶ → 内容の確認 → 上書き／統合 → 衝突の確認はダイアログ）、PWA 版からの引っ越し（文字列の貼り付け）、
+  機種変更の手順。操作はすべて BackupViewModel のコマンド、文字は BackupLabels（Texts は resx から作る）から。
+  処理中はコマンドが押せず、くるくるを出す。
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:UnDeta.Core.ViewModels;assembly=UnDeta.Core"
+             x:Class="UnDeta.App.BackupPage"
+             x:DataType="vm:BackupLabels"
+             Title="{Binding Texts.SectionTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,32"
+                             Spacing="16"
+                             MaximumWidthRequest="576">
+
+            <!--
+              戻るボタンと見出し。ナビゲーションバーは使わない（ホームと同じくステータスバーを背景色のままにする）。
+              Android の戻る操作・iOS のスワイプでも戻れる
+            -->
+            <VerticalStackLayout Spacing="8">
+                <Grid ColumnDefinitions="48,*,48" ColumnSpacing="8">
+                    <Button Grid.Column="0"
+                            Text="&#x2039;"
+                            Style="{StaticResource CalendarNavButton}"
+                            VerticalOptions="Center"
+                            SemanticProperties.Description="{Binding Texts.Back}"
+                            Clicked="OnBackClicked" />
+                    <Label Grid.Column="1"
+                           Text="{Binding Texts.SectionTitle}"
+                           Style="{StaticResource Headline}"
+                           VerticalOptions="Center"
+                           SemanticProperties.HeadingLevel="Level1" />
+                </Grid>
+                <Label Text="{Binding Texts.Hint}"
+                       Style="{StaticResource Muted}" />
+                <!-- 最後のバックアップ日時などを読み込めなかった -->
+                <Label Text="{Binding Texts.StorageError}"
+                       Style="{StaticResource ErrorText}"
+                       IsVisible="{Binding Backup.HasStorageError}" />
+                <ActivityIndicator IsRunning="{Binding Backup.IsBusy}"
+                                   IsVisible="{Binding Backup.IsBusy}"
+                                   HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <!-- 作成 -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding Texts.ExportHeading}"
+                           Style="{StaticResource SubHeadline}"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{Binding Texts.ExportHint}"
+                           Style="{StaticResource Caption}" />
+                    <Button Text="{Binding Texts.ExportButton}"
+                            Command="{Binding Backup.ExportCommand}"
+                            Margin="0,4,0,0" />
+                    <Label Text="{Binding LastBackupText}"
+                           Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 復元 -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding Texts.RestoreHeading}"
+                           Style="{StaticResource SubHeadline}"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{Binding Texts.RestoreHint}"
+                           Style="{StaticResource Caption}" />
+                    <Button Text="{Binding Texts.RestoreButton}"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding Backup.RestoreCommand}"
+                            Margin="0,4,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- PWA 版からの引っ越し -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding Texts.PwaHeading}"
+                           Style="{StaticResource SubHeadline}"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{Binding Texts.PwaHint}"
+                           Style="{StaticResource Caption}" />
+                    <Border StrokeShape="RoundRectangle 10"
+                            Padding="4,0"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                        <Editor Text="{Binding Backup.PwaBackupText}"
+                                Placeholder="{Binding Texts.PwaPlaceholder}"
+                                SemanticProperties.Description="{Binding Texts.PwaPlaceholder}"
+                                AutoSize="TextChanges"
+                                MinimumHeightRequest="96"
+                                Keyboard="Plain"
+                                IsSpellCheckEnabled="False"
+                                IsTextPredictionEnabled="False" />
+                    </Border>
+                    <Button Text="{Binding Texts.PwaImportButton}"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding Backup.ImportPwaStringCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 機種変更の手順 -->
+            <Border Style="{StaticResource Card}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding Texts.DeviceChangeHeading}"
+                           Style="{StaticResource SubHeadline}"
+                           TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <VerticalStackLayout Spacing="6"
+                                         BindableLayout.ItemsSource="{Binding DeviceChangeSteps}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:BackupStep">
+                                <Grid ColumnDefinitions="Auto,*"
+                                      ColumnSpacing="8"
+                                      SemanticProperties.Description="{Binding AccessibleText}">
+                                    <Label Text="{Binding NumberLabel}"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
+                                           AutomationProperties.IsInAccessibleTree="False" />
+                                    <Label Grid.Column="1"
+                                           Text="{Binding Text}"
+                                           TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
+                                           AutomationProperties.IsInAccessibleTree="False" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -2,7 +2,8 @@
 <!--
   ホーム（SPEC「機能」1〜3）: アプリ名・今日の日付・端末内だけの表示、今日の状態、
   「出た」「ちょっと出た」のキャラクターボタン（押すと縮む）、押したときの演出、前回からの日数、今日の記録の取り消し。
-  文字はすべて HomeLabels（Texts は resx から作る）から。その下に月のカレンダー（CalendarLabels）と直近1年のヒートマップ（HeatmapLabels）。バックアップは後続のタスクでこの下に足す。
+  文字はすべて HomeLabels（Texts は resx から作る）から。その下に月のカレンダー（CalendarLabels）と直近1年のヒートマップ（HeatmapLabels）、いちばん下にバックアップ画面への導線。
+  バックアップの催促（BackupLabels、30日たったら）は見出しの下に出す。
 -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -28,6 +29,36 @@
                        Style="{StaticResource Caption}"
                        HorizontalTextAlignment="Center" />
             </VerticalStackLayout>
+
+            <!--
+              バックアップの催促「バックアップしておく？」（BindingContext は BackupLabels。コードビハインドで設定）。
+              「バックアップする」でバックアップ画面へ、「あとで」で30日は出さない。PWA 版の .reminder（強調色の枠）
+            -->
+            <Border x:Name="BackupReminder"
+                    x:DataType="vm:BackupLabels"
+                    Style="{StaticResource Card}"
+                    StrokeThickness="2"
+                    Stroke="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}"
+                    IsVisible="{Binding Backup.ShouldRemind}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding Texts.ReminderTitle}"
+                           FontAttributes="Bold"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{Binding Texts.ReminderText}"
+                           Style="{StaticResource Muted}" />
+                    <FlexLayout Wrap="Wrap"
+                                AlignItems="Center"
+                                Margin="0,4,0,0">
+                        <Button Text="{Binding Texts.ReminderGo}"
+                                Style="{StaticResource SecondaryButton}"
+                                Margin="0,0,12,0"
+                                Clicked="OnOpenBackupClicked" />
+                        <Button Text="{Binding Texts.ReminderLater}"
+                                Style="{StaticResource LinkButton}"
+                                Command="{Binding Backup.DismissReminderCommand}" />
+                    </FlexLayout>
+                </VerticalStackLayout>
+            </Border>
 
             <!-- 記録の欄: 状態とボタンの上に、押したときの演出（CelebrationLayer）を重ねる -->
             <Grid>
@@ -176,6 +207,14 @@
 
             <!-- 直近1年のヒートマップ（BindingContext は HeatmapLabels。コードビハインドで設定） -->
             <controls:HeatmapView x:Name="HistoryHeatmap" />
+
+            <!-- バックアップ画面への導線（BindingContext は BackupLabels。コードビハインドで設定） -->
+            <Button x:Name="OpenBackupButton"
+                    x:DataType="vm:BackupLabels"
+                    Text="{Binding Texts.OpenBackup}"
+                    Style="{StaticResource SecondaryButton}"
+                    HorizontalOptions="Center"
+                    Clicked="OnOpenBackupClicked" />
 
         </VerticalStackLayout>
     </ScrollView>

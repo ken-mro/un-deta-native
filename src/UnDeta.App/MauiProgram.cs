@@ -83,6 +83,7 @@ public static class MauiProgram
 			sp.GetRequiredService<IDialogService>(),
 			FileSystem.CacheDirectory,
 			AppTexts.Backup()));
+		services.AddSingleton(sp => new BackupLabels(sp.GetRequiredService<BackupViewModel>(), AppTexts.BackupSection()));
 		services.AddSingleton(sp => new AppSession(
 			sp.GetRequiredService<RecordRepository>(),
 			FileSystem.CacheDirectory,
@@ -94,5 +95,6 @@ public static class MauiProgram
 		// 画面
 		services.AddSingleton<AppShell>();
 		services.AddTransient<MainPage>();
+		services.AddTransient<BackupPage>();
 	}
 }
