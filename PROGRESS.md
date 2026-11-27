@@ -45,3 +45,9 @@
 - 判断: 月見出しは PWA の「N月」文字列ではなく月の番号（int?）で持つ（言語別の書式化は後の「表示用の書式」タスクで）。9999-12-31 でもグリッドの先の日付を作らず null にする。グリッドの開始が 0001-01-01 より前になる今日は `ArgumentOutOfRangeException`、不正な今日キーは `FormatException`（値を含めない）
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: HeatmapViewModel では `YearHeatmap.Build(records, clock.Today)` を使い、読み上げ文言は `DoneCount` / `LittleCount` から作る。次はレイアウト判定 `AdaptiveLayout`（SPEC「折りたたみ端末・大画面・回転」の 600 / 840 / 高さ 480 の境界）
+
+## 2026-11-27 1. レイアウト判定（AdaptiveLayout）
+- やったこと: `src/UnDeta.Core/Layout/` に `LayoutWidthClass`（Compact / Medium / Expanded）と `AdaptiveLayout`（record struct、`For(width, height)`、`ColumnCount` / `IsTwoColumn` / `ContentMaxWidth`（Medium だけ 560）/ `ColumnGap`（Expanded だけ 24）/ `IsShortLandscape` / `ButtonsHorizontal`）を追加。テスト38件追加（計303件）: 599.99 / 600 / 839.99 / 840、高さ 479.99 / 480、正方形・縦長の低い窓、回転・開閉で値が変わること
+- 判断: 「低い横向き」は 高さ < 480 かつ 幅 > 高さ（縦長の小さい窓は対象外）。MAUI の Window はレイアウト前に -1 を返すため、0 以下・NaN・無限大は例外にせず、幅なら Compact、高さなら低い横向きではないとして扱う。判定結果が等しければ組み直し不要にできるよう値型（record struct）にした
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: 画面側（PLAN「画面に AdaptiveLayout を適用」）では `Window.SizeChanged` で `AdaptiveLayout.For(Width, Height)` を呼び、前回と違うときだけ反映する。次は SQLite のリポジトリ
