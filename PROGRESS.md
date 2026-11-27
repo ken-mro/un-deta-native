@@ -93,3 +93,9 @@
 - 判断: JS の `\s` と .NET の `\s`/`char.IsWhiteSpace` は U+0085・U+FEFF の扱いが違うため、空白は JS と同じ集合（Zs＋\t\n\v\f\r・U+2028/2029/FEFF）を自前で判定。base64url の文字も ASCII だけを受け付ける。エンコードはネイティブ版では使わないので移植しない（テストでは独立に実装した組み立てヘルパーで境界の文字列を作り、ベクタと一致することも確認）。文言の resx 化は後続の resx タスクで（Error から引く）
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: BackupViewModel の「PWA 文字列の読み込み」は `PwaBackupString.Decode(text)` → `PwaBackupStringException.Error` で文言を出し分け → 件数確認 → `repo.AnalyzeImport(records)` → `BackupRestorer.Overwrite/Merge`（ZIP の復元と同じ流れ）。次はバックアップ催促の判定（`reference/pwa/src/lib/backup-reminder.js`、`MetaKeys.LastBackupAt`）
+
+## 2026-11-27 1. バックアップ催促の判定（BackupReminder）
+- やったこと: `src/UnDeta.Core/Backup/BackupReminder.cs`（静的 `ShouldRemind`＝PWA の shouldRemindBackup と同じ引数の日付キー版／DateOnly 版、`LocalDateOf`＝`last_backup_at`（`yyyy-MM-ddTHH:mm:ss.fffZ`）をタイムゾーンのローカル日付に、インスタンスの `ShouldRemind()`／`Dismiss()`＝リポジトリの記録と meta から判定・「あとで」を記録）と `MetaKeys.BackupReminderDismissedOn`（`backup_reminder_dismissed_on`、ローカルの日付キー）を追加。テスト46件追加（計705件）: 30日の境界、記録0件・未記録だけなら出さない、未実施なら最初の記録日から、「あとで」との新しい方、不正な値の扱い、UTC→JST の日付またぎ、書き出し後は出ない、カルチャ非依存
+- 判断: PWA と同じく、不正な最後のバックアップ日は「未実施」、不正な「あとで」の日は無視、起点が未来（時計を戻した）なら出さない。今日・記録のキーが不正なら FormatException（SinceLastDone と同じ、値を含めない）。タイムゾーンは省略時 `TimeZoneInfo.Local`（テストでは固定の JST を渡す）
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: HomeViewModel（またはバックアップ導線）は `new BackupReminder(repo, clock).ShouldRemind()` で「バックアップしておく？」を出し、「バックアップする」でバックアップ画面へ、「あとで」で `Dismiss()`。書き出し成功後（`BackupExporter.Export`）は自動で出なくなる。次はサービスのインターフェース（2. ViewModel の先頭）
