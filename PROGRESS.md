@@ -69,3 +69,9 @@
 - 判断: スナップショットと書きかけ ZIP は出力先と同じディレクトリに `undeta-work-*` で作り、ZIP は `File.Move(overwrite)` で置き換える（失敗時は以前の before-restore.zip が残る）。`schemaVersion`・`recordCount` はスナップショット側から読む（一貫性）。`last_backup_at` はスナップショットの後に更新するのでバックアップ内には入らない。同じ秒の書き出しは上書き
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: 検証タスクでは `BackupFormat` の定数と `BackupManifest` を再利用し、manifest の読み取り（`Parse`）を追加する。App 側は `new BackupExporter(repo, clock, AppInfo.VersionString).Export(FileSystem.CacheDirectory)` → 共有後・起動時に `DeleteTemporaryFiles(FileSystem.CacheDirectory)`。退避は `WriteTo(Path.Combine(AppDataDirectory, "backups", "before-restore.zip"))`
+
+## 2026-11-27 1. バックアップ ZIP の検証（分割1: ZIP の構造と manifest・DB の取り出し）
+- やったこと: 大きいタスクを PLAN.md で2つに分割（親は残し、子2つを字下げで追加）。`src/UnDeta.Core/Backup/` に `BackupReader.Extract`（パス版／シーク不可のストリーム版）、`BackupError`、`BackupValidationException`、`ExtractedBackup`（DB の一時ファイル、Dispose で削除）、`BackupManifest.Parse` を追加。20MB は読みながら打ち切り、エントリ名は完全一致の2つだけ（重複・ディレクトリ・`..`・区切り・大文字違いを拒否、名前をパスに使わない）、manifest 64KB／DB 50MB を読みながら打ち切り、SHA-256 とサイズを照合。テスト80件追加（計507件）
+- 判断: manifest は format → formatVersion を先に判定（新しい版は他の欄より先に NewerFormatVersion）、知らない最上位キーは無視、重複キーは拒否（`AllowDuplicateProperties=false`）、`files` は undeta.db3 の1件だけ。.NET 10 の ZipArchive は CRC を検証せず、宣言サイズに合わせて展開を切り詰めるため、壊れたデータ・宣言サイズの偽装は SHA-256 照合（ChecksumMismatch）でも止まる前提でテストした。ZIP 全体は 20MB 以下なのでメモリに読む。一時 DB は `undeta-work-*.db3`（`BackupExporter.DeleteTemporaryFiles` で掃除される）
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: 分割2では `using var extracted = BackupReader.Extract(...)` の `DatabasePath` を読み取り専用で開き、integrity_check・user_version（`RecordRepository.CurrentSchemaVersion` 以下）・records の列・全行の日付／状態（旧値 2 は捨てる）を検証して `IReadOnlyDictionary<string, RecordStatus>` と件数・最初と最後の日付を返す。エラーは `BackupError` に値を追加する

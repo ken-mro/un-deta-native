@@ -147,7 +147,7 @@ public sealed class BackupExporter
         }
     }
 
-    private static bool TryDelete(string path)
+    internal static bool TryDelete(string path)
     {
         try
         {
