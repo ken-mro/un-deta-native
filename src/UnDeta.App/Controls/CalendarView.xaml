@@ -49,16 +49,16 @@
                    HorizontalTextAlignment="Center"
                    IsVisible="{Binding Calendar.HasStorageError}" />
 
-            <!-- 曜日（日曜始まり。マスの読み上げに曜日が入るので、読み上げの対象外） -->
+            <!-- 曜日（日曜始まり。マスの読み上げに曜日が入るので、読み上げの対象外）。マスの列と揃えるため、すき間なしの7等分 -->
             <Grid x:Name="WeekdayGrid"
-                  ColumnSpacing="4"
+                  ColumnSpacing="0"
                   Margin="0,4,0,0"
                   AutomationProperties.IsInAccessibleTree="False" />
 
-            <!-- 日のマス -->
+            <!-- 日のマス。すき間はとらず、マス全体を押せる範囲にする（見た目のすき間はマスの内側の余白。CalendarTapTarget） -->
             <Grid x:Name="DayGrid"
-                  ColumnSpacing="4"
-                  RowSpacing="4" />
+                  ColumnSpacing="0"
+                  RowSpacing="0" />
 
         </VerticalStackLayout>
     </Border>

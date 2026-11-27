@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using UnDeta.Core.Calendar;
+using UnDeta.Core.Layout;
 using UnDeta.Core.Theme;
 using UnDeta.Core.ViewModels;
 
@@ -137,24 +138,22 @@ public partial class CalendarView : ContentView
 		foreach (var cell in _labels.Cells)
 		{
 			var look = CalendarCellAppearance.For(cell.Status, cell.IsToday, cell.IsEnabled);
-			var button = new Button
-			{
-				Style = (Style)Application.Current!.Resources["CalendarDayButton"],
-				Text = cell.Text,
-				FontAttributes = look.IsBold ? FontAttributes.Bold : FontAttributes.None,
-				BorderWidth = look.BorderWidth,
-				Opacity = look.Opacity,
-				Command = command,
-				CommandParameter = cell.Day,
-			};
-			SetThemeColor(button, Button.TextColorProperty, look.Text);
-			SetThemeColor(button, VisualElement.BackgroundColorProperty, look.Background);
-			SetThemeColor(button, Button.BorderColorProperty, look.Border);
-			SemanticProperties.SetDescription(button, cell.Description);
 
-			// 今日の外枠（PWA 版の outline: 2px、outline-offset: 1px）。今日以外も同じ大きさの透明な枠で揃える
+			// 見た目のマス（塗り・「ちょっと出た」の枠）。押せる範囲には含めるが、入力は受けない
+			var fill = new Border
+			{
+				StrokeThickness = look.BorderWidth,
+				StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = CalendarCellAppearance.CornerRadius },
+				InputTransparent = true,
+			};
+			SetThemeColor(fill, VisualElement.BackgroundColorProperty, look.Background);
+			SetThemeBrush(fill, Border.StrokeProperty, look.Border);
+
+			// 今日の外枠（PWA 版の outline: 2px、outline-offset: 1px）。今日以外も同じ大きさの透明な枠で揃える。
+			// 押せる範囲（マス全体）の内側に VisualInset 離して描き、両隣で PWA 版の gap 4 に見せる
 			var frame = new Border
 			{
+				Margin = new Thickness(CalendarTapTarget.VisualInset),
 				Padding = new Thickness(1),
 				StrokeThickness = CalendarCellAppearance.OutlineWidth,
 				StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle
@@ -162,17 +161,30 @@ public partial class CalendarView : ContentView
 					CornerRadius = CalendarCellAppearance.CornerRadius + CalendarCellAppearance.OutlineWidth + 1,
 				},
 				BackgroundColor = Colors.Transparent,
-				Content = button,
+				Content = fill,
+				InputTransparent = true,
 			};
-			if (look.Outline is { } outline)
+			SetThemeBrush(frame, Border.StrokeProperty, look.Outline);
+
+			// 押せる範囲はマス全体（すき間・外枠のぶんも含む。CalendarTapTarget）。ボタンは透明で、文字と読み上げだけを持つ
+			var button = new Button
 			{
-				frame.SetAppTheme<Brush>(Border.StrokeProperty, new SolidColorBrush(Theme(outline.LightKey)), new SolidColorBrush(Theme(outline.DarkKey)));
-			}
-			else
-			{
-				frame.Stroke = new SolidColorBrush(Colors.Transparent);
-			}
-			DayGrid.Add(frame, cell.Column, cell.Row);
+				Style = (Style)Application.Current!.Resources["CalendarDayButton"],
+				Text = cell.Text,
+				FontAttributes = look.IsBold ? FontAttributes.Bold : FontAttributes.None,
+				BorderWidth = 0,
+				BackgroundColor = Colors.Transparent,
+				MinimumHeightRequest = CalendarTapTarget.TapHeight,
+				Command = command,
+				CommandParameter = cell.Day,
+			};
+			SetThemeColor(button, Button.TextColorProperty, look.Text);
+			SemanticProperties.SetDescription(button, cell.Description);
+
+			var cellView = new Grid { Opacity = look.Opacity };
+			cellView.Add(frame);
+			cellView.Add(button);
+			DayGrid.Add(cellView, cell.Column, cell.Row);
 		}
 	}
 
@@ -185,6 +197,18 @@ public partial class CalendarView : ContentView
 		else
 		{
 			target.SetAppThemeColor(property, Theme(color.LightKey), Theme(color.DarkKey));
+		}
+	}
+
+	private static void SetThemeBrush(BindableObject target, BindableProperty property, ThemeColor? color)
+	{
+		if (color is null)
+		{
+			target.SetValue(property, new SolidColorBrush(Colors.Transparent));
+		}
+		else
+		{
+			target.SetAppTheme<Brush>(property, new SolidColorBrush(Theme(color.LightKey)), new SolidColorBrush(Theme(color.DarkKey)));
 		}
 	}
 
