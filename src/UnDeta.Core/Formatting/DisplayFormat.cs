@@ -80,6 +80,22 @@ public static class DisplayFormat
         };
     }
 
+    /// <summary>
+    /// 月の短い表記（ヒートマップの月の見出し）。「12月」/「Dec」。
+    /// 月が 1〜12 の外なら <see cref="ArgumentOutOfRangeException"/>。
+    /// </summary>
+    public static string ShortMonth(int month, DisplayLanguage language)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(month, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(month, 12);
+        return language switch
+        {
+            DisplayLanguage.Japanese => string.Create(Inv, $"{month}月"),
+            DisplayLanguage.English => EnglishMonths[month - 1][..3],
+            _ => throw UnknownLanguage(language),
+        };
+    }
+
     /// <summary>月キー（YYYY-MM）から月の見出しを作る。不正な月キーなら <see cref="FormatException"/>。</summary>
     public static string MonthHeading(string monthKey, DisplayLanguage language)
     {

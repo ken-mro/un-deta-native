@@ -79,6 +79,39 @@ public class DisplayFormatTests
     public void MonthHeading(int y, int m, DisplayLanguage lang, string expected) =>
         Assert.Equal(expected, DisplayFormat.MonthHeading(y, m, lang));
 
+    // ---- 月の短い表記（ヒートマップの月の見出し: 「12月」/「Dec」）----
+
+    [Theory]
+    [InlineData(1, Ja, "1月")]
+    [InlineData(12, Ja, "12月")]
+    [InlineData(1, En, "Jan")]
+    [InlineData(5, En, "May")]
+    [InlineData(9, En, "Sep")]
+    [InlineData(12, En, "Dec")]
+    public void ShortMonth(int month, DisplayLanguage lang, string expected) =>
+        Assert.Equal(expected, DisplayFormat.ShortMonth(month, lang));
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(13)]
+    public void ShortMonth_rejects_out_of_range(int month) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => DisplayFormat.ShortMonth(month, En));
+
+    [Fact]
+    public void ShortMonth_ignores_current_culture()
+    {
+        var saved = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
+            Assert.Equal("Feb", DisplayFormat.ShortMonth(2, En));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = saved;
+        }
+    }
+
     [Fact]
     public void MonthHeading_from_month_key()
     {

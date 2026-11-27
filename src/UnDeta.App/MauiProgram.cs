@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using UnDeta.App.Services;
-using UnDeta.App.Texts;
 using UnDeta.Core.Backup;
+using UnDeta.Core.Resources.Strings;
 using UnDeta.Core.Services;
 using UnDeta.Core.Startup;
 using UnDeta.Core.Storage;
@@ -62,18 +62,18 @@ public static class MauiProgram
 
 		// ViewModel（画面どうしで状態を共有するので1つずつ）
 		services.AddSingleton<HomeViewModel>();
-		services.AddSingleton(sp => new HomeLabels(sp.GetRequiredService<HomeViewModel>(), AppTexts.Home()));
+		services.AddSingleton(sp => new HomeLabels(sp.GetRequiredService<HomeViewModel>(), LocalizedTexts.Home()));
 		services.AddSingleton(sp => new CalendarViewModel(
 			sp.GetRequiredService<RecordRepository>(),
 			sp.GetRequiredService<IClock>(),
 			sp.GetRequiredService<IDialogService>(),
-			AppTexts.Calendar()));
-		services.AddSingleton(sp => new CalendarLabels(sp.GetRequiredService<CalendarViewModel>(), AppTexts.CalendarView()));
+			LocalizedTexts.Calendar()));
+		services.AddSingleton(sp => new CalendarLabels(sp.GetRequiredService<CalendarViewModel>(), LocalizedTexts.CalendarView()));
 		services.AddSingleton(sp => new HeatmapViewModel(
 			sp.GetRequiredService<RecordRepository>(),
 			sp.GetRequiredService<IClock>(),
-			AppTexts.Heatmap()));
-		services.AddSingleton(sp => new HeatmapLabels(sp.GetRequiredService<HeatmapViewModel>(), AppTexts.HeatmapSection()));
+			LocalizedTexts.Heatmap()));
+		services.AddSingleton(sp => new HeatmapLabels(sp.GetRequiredService<HeatmapViewModel>(), LocalizedTexts.HeatmapSection()));
 		services.AddSingleton(sp => new BackupViewModel(
 			sp.GetRequiredService<RecordRepository>(),
 			sp.GetRequiredService<IClock>(),
@@ -83,17 +83,17 @@ public static class MauiProgram
 			sp.GetRequiredService<IFilePickerService>(),
 			sp.GetRequiredService<IDialogService>(),
 			FileSystem.CacheDirectory,
-			AppTexts.Backup()));
-		services.AddSingleton(sp => new BackupLabels(sp.GetRequiredService<BackupViewModel>(), AppTexts.BackupSection()));
+			LocalizedTexts.Backup()));
+		services.AddSingleton(sp => new BackupLabels(sp.GetRequiredService<BackupViewModel>(), LocalizedTexts.BackupSection()));
 		services.AddSingleton(sp => new AboutViewModel(
 			sp.GetRequiredService<IAppInfoService>(),
 			sp.GetRequiredService<ILauncherService>(),
 			sp.GetRequiredService<IDialogService>(),
-			AppTexts.About()));
+			LocalizedTexts.About()));
 		services.AddTransient(sp => new LegalPageViewModel(
 			sp.GetRequiredService<ILauncherService>(),
 			sp.GetRequiredService<IDialogService>(),
-			AppTexts.About()));
+			LocalizedTexts.About()));
 		services.AddSingleton(sp => new AppSession(
 			sp.GetRequiredService<RecordRepository>(),
 			FileSystem.CacheDirectory,
