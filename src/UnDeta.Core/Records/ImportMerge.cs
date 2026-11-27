@@ -111,7 +111,8 @@ public static class ImportMerge
     private static IReadOnlyDictionary<string, RecordStatus> Freeze(SortedDictionary<string, RecordStatus> records) =>
         new ReadOnlyDictionary<string, RecordStatus>(records);
 
-    private static void Validate(IReadOnlyDictionary<string, RecordStatus> records, string paramName)
+    /// <summary>読み込む記録が正規化済み（正しい日付キー、状態は「出た」「ちょっと出た」のみ）か。違えば <see cref="ArgumentException"/>。</summary>
+    internal static void Validate(IReadOnlyDictionary<string, RecordStatus> records, string paramName)
     {
         ArgumentNullException.ThrowIfNull(records, paramName);
         foreach (var (date, status) in records)

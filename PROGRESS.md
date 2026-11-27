@@ -81,3 +81,9 @@
 - 判断: SPEC どおり DB の状態 0 は不正（PWA 文字列の Normalize とは別扱い）。recordCount は旧値 2 を含む生の行数と比べる。records のビュー・仮想テーブル・生成列は拒否（悪意ある DB 対策）。SqliteException はすべて CorruptDatabase（内側の例外に保持、SQLite のメッセージは値を含まない）。meta テーブルや余分なテーブルは見ない
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: BackupViewModel は `BackupReader.Load(stream, FileSystem.CacheDirectory)` → `contents.Count/FirstDate/LastDate` を確認表示 → `repo.AnalyzeImport(contents.Records)` → 適用。次は before-restore.zip の自動退避（`BackupExporter.WriteTo` を使い、退避に失敗したら適用しない）
+
+## 2026-11-27 1. 復元前の自動退避（BackupRestorer）
+- やったこと: `src/UnDeta.Core/Backup/BackupRestorer.cs`（`Overwrite` / `Merge`＝入力検証 → `BackupExporter.WriteTo` で `AppData/backups/before-restore.zip` に退避 → `RecordRepository.ApplyOverwrite/ApplyMerge`、`SafetyBackupPathFor` / `SafetyBackupPath` / `HasSafetyBackup`）と `SafetyBackupException`（パス・記録を含まない文言、原因は InnerException）を追加。`ImportMerge.Validate` を internal に。テスト19件追加（計594件）: 退避の中身と形式、最新1つだけ・ほかのファイルに触れない、退避失敗（backups がファイル／before-restore.zip がディレクトリ／DB 破損）なら適用しない・前回の退避が残る、適用失敗でも元データと退避が残る、退避から戻せる、last_backup_at を変えない
+- 判断: 入力の検証は退避の前（不正な入力で前回の退避を消さない）。退避の失敗として IOException / UnauthorizedAccessException / SqliteException / InvalidOperationException を `SafetyBackupException` に包み、適用時の例外（SqliteException など）はそのまま投げる。退避から戻す操作も通常の `Overwrite`（その時点の状態が新しい退避になる）
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: BackupViewModel は `new BackupRestorer(repo, exporter, FileSystem.AppDataDirectory)` を使い、`SafetyBackupException` なら「退避に失敗したので復元していない」旨を出す。次は PWA 版バックアップ文字列のデコード（`reference/pwa/src/lib/backup-codec.js`、テストベクタ `backup-string-vectors.json`）
