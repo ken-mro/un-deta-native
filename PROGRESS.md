@@ -276,3 +276,10 @@
 - 判断: MAUI 10 の既定値（ドキュメント上は None＝端から端まで）に頼らず明示した。背景色はバーの裏まで塗られたまま、内容だけ内側に入る
 - 画面の確認: Android（API 36、上にパンチホール）縦 `docs/screenshots/safearea-portrait-android.png` / `-portrait-bottom-`（ステータスバーの下から、ナビゲーションバーの上まで）、横 `safearea-landscape-android.png` と逆向き `safearea-landscape-reverse-android.png`（切り欠きのある側を 128px 避ける）、バックアップ画面 `safearea-backup-top-android.png` と貼り付け欄にフォーカスした `safearea-backup-keyboard-android.png`（欄がキーボードに隠れない）。iOS（iPhone 17）縦 `safearea-portrait-ios.png`（Dynamic Island の下から、ホームインジケータの上まで。変更前は下端まで流れていた）。崩れ・切れ・重なりなし。iPhone 横は回転の許可が得られず未確認。回転設定は元に戻した
 - 申し送り: verify.sh はユニットテスト・ビルドに NG なし（残りは README・規約の必須項目・PLAN 残タスク＝後続タスク）。次はスクリーンショットのタスク（iPhone 横で左右のセーフエリアも確認すること）
+
+## 2026-11-28 5. スクリーンショットで確認（端末・大きさ・文字サイズ）
+- やったこと: `tests/.../Layout/DeviceMatrixScreenshotTests`（`docs/screenshots/matrix-*.png` 10枚がそろい、PNG として読め、向き〔縦長／横長〕が場面どおり、文字サイズ最大と通常で中身が違う）を先に書いて Red（11件失敗）を確認してから撮影（計2240件）。Android（API 36）は折りたたみを wm size で模擬: 閉じた＝1080x2400 `matrix-fold-closed-android.png` / `-bottom-`、開いた＝2208x1840 `matrix-fold-open-android.png` / `-bottom-`、文字サイズ最大（font_scale 2.0）で `matrix-fontmax-fold-open-android.png` / `matrix-fontmax-fold-closed-android.png`。iOS は iPhone 17 縦 `matrix-iphone-portrait-ios.png`、iPad Pro 13 縦（全画面）`matrix-ipad-full-ios.png`、文字サイズ最大（`simctl ui content_size accessibility-extra-extra-extra-large`）で `matrix-fontmax-iphone-ios.png` / `matrix-fontmax-ipad-ios.png`
+- 確認結果: 閉じた状態は1列、開いた状態は同幅2列（すき間がほぼ中央）で導線まで届く。文字サイズ最大でも切れ・重なりなし（Android 開いた状態で曜日が頭文字 S M T… に切り替わる、iPhone は見出しが折り返して下へ流れる）。iPad の初回表示でヒートマップが最新の週を右端に見せていることも確認（前々タスクの懸念は解消）。気づいた点: iPad の文字サイズ最大でカレンダーの数字がマスいっぱい、‹ › ボタンが縦長の楕円になる（切れはない）
+- 未撮影（simctl で操作できないため。HUMAN_TODO に記録）: iPhone 横向き（左右のセーフエリア含む）、iPad 横向き、iPad 分割表示（Split View / Slide Over / Stage Manager）、iPhone Duo の外画面／内画面。Android の実機の折りたたみ AVD（ヒンジの姿勢）も未使用（wm size で模擬）
+- 後始末: Android は wm size reset・font_scale 1.0（density 420 のまま）を確認。iPhone 17 と iPad Pro 13 の content_size は large に戻し、iPad は停止（iPad に入れたアプリは削除）
+- 申し送り: 次は 6. 規約・ポリシー（terms.ja.html / terms.en.html）。verify.sh の NG は README・規約の必須項目・PLAN 残タスクのみ
