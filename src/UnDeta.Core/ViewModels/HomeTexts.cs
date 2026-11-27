@@ -19,6 +19,8 @@ public sealed record HomeTexts
     private readonly string _statusLittle = null!;
     private readonly string _undoToday = null!;
     private readonly string _storageError = null!;
+    private readonly string _celebrationDone = null!;
+    private readonly string _celebrationLittle = null!;
 
     /// <summary>アプリ名（画面の見出し）。</summary>
     public required string AppTitle { get => _appTitle; init => _appTitle = NotNull(value); }
@@ -58,6 +60,12 @@ public sealed record HomeTexts
 
     /// <summary>記録を保存・読み込みできなかった。</summary>
     public required string StorageError { get => _storageError; init => _storageError = NotNull(value); }
+
+    /// <summary>「出た」を押したときの演出の文字（「すっきり！」）。</summary>
+    public required string CelebrationDone { get => _celebrationDone; init => _celebrationDone = NotNull(value); }
+
+    /// <summary>「ちょっと出た」を押したときの演出の文字（「ちょっとすっきり」）。</summary>
+    public required string CelebrationLittle { get => _celebrationLittle; init => _celebrationLittle = NotNull(value); }
 
     private static T NotNull<T>(T value)
         where T : class

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using UnDeta.Core.Effects;
 using UnDeta.Core.Records;
 using UnDeta.Core.Storage;
 using UnDeta.Core.Tests.Fakes;
@@ -44,6 +45,8 @@ public sealed class HomeLabelsTests : IDisposable
         DaysSince = n => "since:" + n,
         UndoToday = "undo-today",
         StorageError = "storage-error",
+        CelebrationDone = "celebrate-done",
+        CelebrationLittle = "celebrate-little",
     };
 
     private (HomeViewModel Home, HomeLabels Labels) Create()
@@ -193,5 +196,73 @@ public sealed class HomeLabelsTests : IDisposable
         Assert.Throws<ArgumentNullException>(() => Texts with { TodayDate = null! });
         Assert.Throws<ArgumentNullException>(() => Texts with { DaysSince = null! });
         Assert.Throws<ArgumentNullException>(() => Texts with { StatusDone = null! });
+    }
+
+    [Theory]
+    [InlineData(false, "celebrate-done", true)]
+    [InlineData(true, "celebrate-done", false)]
+    public void Recording_done_shows_celebration_effect(bool reduceMotion, string text, bool animated)
+    {
+        var motion = new FakeMotionPreferences { IsReduceMotionEnabled = reduceMotion };
+        var home = new HomeViewModel(_repo, _clock, motion);
+        using var labels = new HomeLabels(home, Texts);
+        home.Refresh();
+        var effects = new List<CelebrationEffect>();
+        labels.CelebrationShown += (_, e) => effects.Add(e);
+
+        home.RecordDoneCommand.Execute(null);
+
+        var effect = Assert.Single(effects);
+        Assert.Equal(text, effect.Text);
+        Assert.Equal(CelebrationKind.Done, effect.Kind);
+        Assert.Equal(animated, effect.IsAnimated);
+    }
+
+    [Fact]
+    public void Recording_little_shows_little_celebration_effect()
+    {
+        var (home, labels) = Create();
+        var effects = new List<CelebrationEffect>();
+        labels.CelebrationShown += (_, e) => effects.Add(e);
+
+        home.RecordLittleCommand.Execute(null);
+
+        var effect = Assert.Single(effects);
+        Assert.Equal("celebrate-little", effect.Text);
+        Assert.Equal(CelebrationKind.Little, effect.Kind);
+        Assert.Equal(3, effect.Sparkles.Count);
+    }
+
+    [Fact]
+    public void Undo_does_not_show_celebration()
+    {
+        _repo.Set(Day, RecordStatus.Done);
+        var (home, labels) = Create();
+        var effects = new List<CelebrationEffect>();
+        labels.CelebrationShown += (_, e) => effects.Add(e);
+
+        home.UndoTodayCommand.Execute(null);
+
+        Assert.Empty(effects);
+    }
+
+    [Fact]
+    public void Dispose_stops_celebrations()
+    {
+        var (home, labels) = Create();
+        var effects = new List<CelebrationEffect>();
+        labels.CelebrationShown += (_, e) => effects.Add(e);
+
+        labels.Dispose();
+        home.RecordDoneCommand.Execute(null);
+
+        Assert.Empty(effects);
+    }
+
+    [Fact]
+    public void Texts_reject_null_celebrations()
+    {
+        Assert.Throws<ArgumentNullException>(() => Texts with { CelebrationDone = null! });
+        Assert.Throws<ArgumentNullException>(() => Texts with { CelebrationLittle = null! });
     }
 }

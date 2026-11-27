@@ -28,6 +28,8 @@ public static class AppTexts
         DaysSince = days => $"{DisplayFormat.DayCount(days, Language)} since the last time",
         UndoToday = "Undo today's record",
         StorageError = "Could not save the record.",
+        CelebrationDone = "Nice!",
+        CelebrationLittle = "Nice, a little!",
     };
 
     public static CalendarEditTexts Calendar() => new(

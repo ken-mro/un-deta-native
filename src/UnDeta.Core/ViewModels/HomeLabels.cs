@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using UnDeta.Core.Effects;
 using UnDeta.Core.Records;
 
 namespace UnDeta.Core.ViewModels;
@@ -27,7 +28,11 @@ public sealed class HomeLabels : ObservableObject, IDisposable
         _statusText = MakeStatusText();
         _sinceText = MakeSinceText();
         home.PropertyChanged += OnHomeChanged;
+        home.Celebrated += OnCelebrated;
     }
+
+    /// <summary>押下時の演出を出す（文言と、モーション軽減に合わせた動き）。画面はこれを重ねて再生する。</summary>
+    public event EventHandler<CelebrationEffect>? CelebrationShown;
 
     public HomeViewModel Home { get; }
 
@@ -62,6 +67,13 @@ public sealed class HomeLabels : ObservableObject, IDisposable
         }
         _disposed = true;
         Home.PropertyChanged -= OnHomeChanged;
+        Home.Celebrated -= OnCelebrated;
+    }
+
+    private void OnCelebrated(object? sender, Celebration celebration)
+    {
+        var text = celebration.Kind == CelebrationKind.Little ? Texts.CelebrationLittle : Texts.CelebrationDone;
+        CelebrationShown?.Invoke(this, CelebrationEffect.Create(celebration, text));
     }
 
     private void OnHomeChanged(object? sender, PropertyChangedEventArgs e)

@@ -1,14 +1,22 @@
+using UnDeta.Core.Effects;
 using UnDeta.Core.Startup;
 using UnDeta.Core.ViewModels;
 
 namespace UnDeta.App;
 
 /// <summary>
-/// ホーム。表示と操作は <see cref="HomeLabels"/>（Core）にバインドし、ここは押している間の見た目と表示時の読み直しだけ。
+/// ホーム。表示と操作は <see cref="HomeLabels"/>（Core）にバインドし、ここは押している間の見た目、
+/// 押したときの演出の再生、表示時の読み直しだけ。演出の中身（文字・粒・各時点の見た目・モーション軽減）は
+/// <see cref="CelebrationEffect"/> が決める。
 /// </summary>
 public partial class MainPage : ContentPage
 {
+	private const string CelebrationAnimation = "celebration";
+
 	private readonly AppSession _session;
+	private readonly HomeLabels _labels;
+	private readonly List<(BoxView View, CelebrationSparkle Sparkle)> _sparkles = [];
+	private int _celebrationGeneration;
 
 	public MainPage(HomeLabels labels, AppSession session)
 	{
@@ -17,14 +25,25 @@ public partial class MainPage : ContentPage
 
 		InitializeComponent();
 		_session = session;
+		_labels = labels;
 		BindingContext = labels;
+		CelebrationLayer.Margin = new Thickness(0, CelebrationEffect.TopOffset, 0, 0);
+		CelebrationText.SetAppThemeColor(Label.TextColorProperty, Theme("TextLight"), Theme("TextDark"));
 	}
 
 	protected override void OnAppearing()
 	{
 		base.OnAppearing();
+		_labels.CelebrationShown += OnCelebrationShown;
 		// 初期化前は何もしない（初期化が終わると AppSession が全画面を読み込む）
 		_session.RefreshAll();
+	}
+
+	protected override void OnDisappearing()
+	{
+		_labels.CelebrationShown -= OnCelebrationShown;
+		StopCelebration();
+		base.OnDisappearing();
 	}
 
 	private void OnDonePressed(object? sender, EventArgs e) => DonePoo.SetPressed(true);
@@ -34,4 +53,100 @@ public partial class MainPage : ContentPage
 	private void OnLittlePressed(object? sender, EventArgs e) => LittlePoo.SetPressed(true);
 
 	private void OnLittleReleased(object? sender, EventArgs e) => LittlePoo.SetPressed(false);
+
+	private void OnCelebrationShown(object? sender, CelebrationEffect effect)
+	{
+		StopCelebration();
+		var generation = _celebrationGeneration;
+
+		CelebrationText.Text = effect.Text;
+		foreach (var sparkle in effect.Sparkles)
+		{
+			var view = new BoxView
+			{
+				WidthRequest = CelebrationEffect.SparkleSize,
+				HeightRequest = CelebrationEffect.SparkleSize,
+				CornerRadius = CelebrationEffect.SparkleSize / 2,
+				HorizontalOptions = LayoutOptions.Center,
+				VerticalOptions = LayoutOptions.Center,
+				InputTransparent = true,
+			};
+			if (CelebrationEffect.HexOf(sparkle.Color) is { } hex)
+			{
+				view.Color = Color.FromArgb(hex);
+			}
+			else
+			{
+				view.SetAppThemeColor(BoxView.ColorProperty, Theme("AccentLight"), Theme("AccentDark"));
+			}
+			SparkleLayer.Children.Add(view);
+			_sparkles.Add((view, sparkle));
+		}
+
+		Apply(effect, TimeSpan.Zero);
+		CelebrationLayer.IsVisible = true;
+
+		if (effect.IsAnimated)
+		{
+			var total = effect.Duration.TotalMilliseconds;
+			new Animation(ms => Apply(effect, TimeSpan.FromMilliseconds(ms)), 0, total)
+				.Commit(this, CelebrationAnimation, 16, (uint)total, Easing.Linear, (_, cancelled) =>
+				{
+					if (!cancelled)
+					{
+						HideCelebration(generation);
+					}
+				});
+		}
+		else
+		{
+			// モーション軽減: 動かさずに文字だけを出し、時間が来たら消す。
+			// （Android の「アニメーションを削除」では Animation が即座に終わるので、タイマーで消す）
+			Dispatcher.StartTimer(effect.Duration, () =>
+			{
+				HideCelebration(generation);
+				return false;
+			});
+		}
+	}
+
+	private void Apply(CelebrationEffect effect, TimeSpan elapsed)
+	{
+		var pop = effect.PopAt(elapsed);
+		CelebrationBubble.Opacity = pop.Opacity;
+		CelebrationBubble.TranslationY = pop.OffsetY;
+		CelebrationBubble.Scale = pop.Scale;
+
+		foreach (var (view, sparkle) in _sparkles)
+		{
+			var frame = effect.SparkleAt(sparkle, elapsed);
+			view.Opacity = frame.Opacity;
+			view.TranslationX = frame.X;
+			view.TranslationY = frame.Y;
+			view.Scale = frame.Scale;
+		}
+	}
+
+	private void HideCelebration(int generation)
+	{
+		if (generation == _celebrationGeneration)
+		{
+			StopCelebration();
+		}
+	}
+
+	/// <summary>再生中の演出を止めて隠す（続けて押したときは前の演出を止めてから出し直す）。</summary>
+	private void StopCelebration()
+	{
+		_celebrationGeneration++;
+		this.AbortAnimation(CelebrationAnimation);
+		CelebrationLayer.IsVisible = false;
+		SparkleLayer.Children.Clear();
+		_sparkles.Clear();
+	}
+
+	private static Color Theme(string key) =>
+		Application.Current?.Resources.TryGetValue(key, out var value) == true && value is Color color
+			? color
+			: Colors.Transparent;
 }

@@ -168,3 +168,10 @@
 - 画面の確認: iPhone 17 シミュレータ（iOS 27.0）で未記録（`home-light-ios.png`）・今日「出た」（`home-done-ios.png`）・ダークで3日前に記録（`home-since-dark-ios.png`）を撮影し目視（崩れ・切れ・重なりなし、枠・取り消し・N日の表示切り替えを確認）。iOS はシミュレータ操作の許可が得られずタップできなかったので、DB に sqlite3 で記録を入れて表示を確認（確認後に消去）。Android エミュレータ（API 36）では adb のタップで出た→ちょっと出た→取り消しが動き、長押し中に縮むことを確認（`home-{light,done,pressed}-android.png`）
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: 演出は `HomeViewModel.Celebrated`（Kind / Style）を MainPage で購読し、ステータスの上あたりに重ねて出す。`PooView.SetPressed` は今は即時。モーション軽減時の扱いは次のタスクで決める。Android の `monkey` 起動が -5 で失敗することがあるので `adb shell am start -n com.kenmro.undeta/crc6432a411b9dea1f787.MainActivity` を使うとよい
+
+## 2026-11-28 3. 押下時の演出とモーション軽減
+- やったこと: Core に `Effects/CelebrationEffect`（文字・粒・各時点の見た目。PWA 版 styles.css の celebration-pop 1.4s／sparkle-burst 0.9s のキーフレームと CSS の ease-out を経過時間から計算、粒6つの位置・色は CSS と1対1をテストで固定、「ちょっと出た」は粒3つ、モーション軽減は粒なし・動きなしで文字だけを同じ時間）と `CelebrationFrames`（Frame / SparkleFrame / SparkleColor）を追加。`HomeTexts` に `CelebrationDone` / `CelebrationLittle`（required）、`HomeLabels` に `CelebrationShown`（HomeViewModel.Celebrated から文言つきの演出を作る、Dispose で解除）。MainPage は記録の欄を Grid にして演出のレイヤー（Surface の丸い吹き出し＋影、粒は BoxView をコードで追加）を重ね、Animation で毎フレーム当てる。テスト21件追加（計1240件）
+- 判断: 軽減時は Animation を使わずタイマーで消す（Android の「アニメーションを削除」では MAUI の Animation が即座に終わるため）。続けて押したら前の演出を止めて出し直す。演出は読み上げの対象外（状態の文字が読み上げを担う）。押している間に縮む動きは PWA 版と同じく軽減時も残す。英語の文言は仮（"Nice!" / "Nice, a little!"）で resx タスクで決める
+- 画面の確認: Android エミュレータ（API 36）で「出た」（`docs/screenshots/celebration-done-android.png`、粒6つが外へ飛ぶ・文字が弾む）、「ちょっと出た」（`celebration-little-android.png`、粒3つ）、animator_duration_scale=0 にして軽減時（`celebration-reduced-android.png`、粒なし・文字だけ、1.4s 後に消えることも確認。設定は元に戻した）を撮影し目視。崩れ・切れ（粒が欄の外へ出ても切れない）なし。iOS はシミュレータのタップができないため演出の目視はしていない（ビルドは通過）
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: 演出の文字は吹き出しがキャラクターの上端に少し重なる（PWA 版の top: 2.5rem と同じ）。resx タスクで `CelebrationDone`=「すっきり！」/ `CelebrationLittle`=「ちょっとすっきり」を AppResources に移す。次はカレンダー表示
