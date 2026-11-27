@@ -4,7 +4,7 @@
 完了したら `- [x]` にする。作業中に必要なタスクが見つかったら、適切な位置に追記してよい（既存タスクの削除・統合は禁止）。
 
 ## 0. 土台（スケルトンは作成済み: ソリューション、Core / App / Tests、NuGet のセキュリティ設定、ロックファイル）
-- [ ] スケルトンの確認: `dotnet restore --locked-mode`、`dotnet test --project tests/UnDeta.Core.Tests`、Android / iOS シミュレータのビルドが通り、ロックファイルが変わらないことを確認し、結果と環境（SDK・ワークロード・Xcode・JDK のバージョン）を PROGRESS.md に記録する
+- [x] スケルトンの確認: `dotnet restore --locked-mode`、`dotnet test --project tests/UnDeta.Core.Tests`、Android / iOS シミュレータのビルドが通り、ロックファイルが変わらないことを確認し、結果と環境（SDK・ワークロード・Xcode・JDK のバージョン）を PROGRESS.md に記録する
 - [ ] 時計の抽象（`IClock`: 今日のローカル日付・現在時刻）と、テスト用の固定時計。Core に DI しやすい形で置く
 
 ## 1. ロジック（Core、TDD）
