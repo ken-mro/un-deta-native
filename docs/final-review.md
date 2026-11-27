@@ -9,6 +9,8 @@ SPEC.md の各項目を、実装（`src/`）とテスト（`tests/UnDeta.Core.Te
 
 照合の中で見つかった未実装は1つ: カレンダーのマスの押せる範囲が、すき間と今日の外枠の余白のぶん小さく、幅 390pt の iPhone でも約 36pt だった。PLAN.md の「7. 仕上げ」にタスクを追記し、すき間と外枠も押せる範囲に含めるよう直した（`src/UnDeta.Core/Layout/CalendarTapTarget.cs`、確認 `docs/screenshots/calendar-tap-target-android.png`）。
 
+再確認（2026-11-28）: 上の修正の後に SPEC.md の全項目を改めて照合し、新たな未実装はなかった。`bash scripts/verify.sh` は全体で PASS。
+
 ## コンセプト
 
 | SPEC 項目 | 判定 | 実装 | テスト・確認 |
