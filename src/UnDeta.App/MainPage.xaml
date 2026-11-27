@@ -13,10 +13,21 @@
              x:Class="UnDeta.App.MainPage"
              x:DataType="vm:HomeLabels">
 
+    <!--
+      組み方は大きさで変わる（SPEC「折りたたみ端末・大画面・回転」）。3つの区画の位置・最大幅・列のすき間・記録ボタンの並べ方は
+      HomeLayoutPlan（Core）が決め、SizeChanged のたびにコードビハインドが当てる。
+      1列（Compact・Medium）: 上から PrimaryArea・SecondaryArea・FooterArea。2列（Expanded）: 左に PrimaryArea、右に SecondaryArea、下に FooterArea。
+    -->
     <ScrollView>
-        <VerticalStackLayout Padding="20,24,20,32"
-                             Spacing="16"
-                             MaximumWidthRequest="576">
+        <Grid x:Name="HomeGrid"
+              Padding="20,24,20,32"
+              RowDefinitions="Auto,Auto,Auto"
+              ColumnDefinitions="*"
+              RowSpacing="16">
+
+          <!-- 左の区画: 今日・ボタン・N日 -->
+          <VerticalStackLayout x:Name="PrimaryArea"
+                               Spacing="16">
 
             <!-- 見出し -->
             <VerticalStackLayout Spacing="4">
@@ -78,6 +89,14 @@
                            HorizontalTextAlignment="Center"
                            IsVisible="{Binding Home.HasStorageError}" />
 
+                    <!--
+                      記録ボタン。ふだんは縦に並べ、低い横向きでは横に並べる（Direction はコードビハインドが切り替える）
+                    -->
+                    <FlexLayout x:Name="RecordButtons"
+                                Direction="Column"
+                                AlignItems="Center"
+                                JustifyContent="Center">
+
                     <!-- 「出た」: 大きなキャラクター。記録済みなら枠で示す（PWA 版の aria-pressed） -->
                     <Border HorizontalOptions="Center"
                             Padding="8,8,8,4"
@@ -113,8 +132,10 @@
                         </Grid>
                     </Border>
 
-                    <!-- 「ちょっと出た」: 小さなキャラクターの丸いボタン -->
-                    <Border HorizontalOptions="Center"
+                    <!-- 「ちょっと出た」: 小さなキャラクターの丸いボタン（出たとの間はコードビハインドが Margin でとる） -->
+                    <Border x:Name="LittleButtonFrame"
+                            HorizontalOptions="Center"
+                            Margin="0,16,0,0"
                             Padding="4"
                             StrokeThickness="4"
                             Stroke="Transparent"
@@ -154,6 +175,8 @@
                             </Grid>
                         </Border>
                     </Border>
+
+                    </FlexLayout>
 
                 </VerticalStackLayout>
 
@@ -204,12 +227,24 @@
                     Command="{Binding Home.UndoTodayCommand}"
                     IsVisible="{Binding Home.IsRecorded}" />
 
+          </VerticalStackLayout>
+
+          <!-- 右の区画（1列では左の区画の下）: カレンダー・ヒートマップ -->
+          <VerticalStackLayout x:Name="SecondaryArea"
+                               Spacing="16">
+
             <!-- 月のカレンダー（BindingContext は CalendarLabels。コードビハインドで設定） -->
             <controls:CalendarView x:Name="MonthCalendar"
                                    Margin="0,16,0,0" />
 
             <!-- 直近1年のヒートマップ（BindingContext は HeatmapLabels。コードビハインドで設定） -->
             <controls:HeatmapView x:Name="HistoryHeatmap" />
+
+          </VerticalStackLayout>
+
+          <!-- 下の区画（2列ではまたがる）: 導線 -->
+          <VerticalStackLayout x:Name="FooterArea"
+                               Spacing="16">
 
             <!-- バックアップ画面への導線（BindingContext は BackupLabels。コードビハインドで設定） -->
             <Button x:Name="OpenBackupButton"
@@ -229,6 +264,8 @@
                     HorizontalOptions="Center"
                     Clicked="OnOpenAboutClicked" />
 
-        </VerticalStackLayout>
+          </VerticalStackLayout>
+
+        </Grid>
     </ScrollView>
 </ContentPage>

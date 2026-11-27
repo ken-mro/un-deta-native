@@ -6,6 +6,7 @@
 -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:layout="clr-namespace:UnDeta.Core.Layout;assembly=UnDeta.Core"
              xmlns:vm="clr-namespace:UnDeta.Core.ViewModels;assembly=UnDeta.Core"
              x:Class="UnDeta.App.LegalPage"
              x:DataType="vm:LegalPageViewModel"
@@ -17,7 +18,7 @@
 
         <Grid ColumnDefinitions="48,*,48"
               ColumnSpacing="8"
-              MaximumWidthRequest="576">
+              MaximumWidthRequest="{x:Static layout:AdaptiveLayout.MediumContentMaxWidth}">
             <Button Grid.Column="0"
                     Text="&#x2039;"
                     Style="{StaticResource CalendarNavButton}"
@@ -36,7 +37,7 @@
                Text="{Binding Texts.LoadError}"
                Style="{StaticResource ErrorText}"
                IsVisible="{Binding HasLoadError}"
-               MaximumWidthRequest="576" />
+               MaximumWidthRequest="{x:Static layout:AdaptiveLayout.MediumContentMaxWidth}" />
 
         <!-- 本文。Source はコードビハインドで同梱 HTML の文字列から作る（URL は渡さない） -->
         <WebView x:Name="DocumentView"

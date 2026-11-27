@@ -55,7 +55,7 @@
 - [x] 英語・日本語それぞれでスクリーンショットを撮って確認（端末の言語を切り替える）
 
 ## 5. 折りたたみ端末・大画面・回転
-- [ ] 画面に AdaptiveLayout を適用（Compact 1列 / Medium 中央寄せ / Expanded 同幅2列＋すき間）、低い横向きへの対応
+- [x] 画面に AdaptiveLayout を適用（Compact 1列 / Medium 中央寄せ / Expanded 同幅2列＋すき間）、低い横向きへの対応
 - [ ] 実行中のサイズ変化（回転・開閉・分割表示）への追従と、状態が保たれること
 - [ ] Android の設定（ConfigurationChanges、ResizeableActivity、向きを固定しない）と iOS の設定（UIRequiresFullScreen なし、全方向、マルチタスク）を確認
 - [ ] セーフエリア（ノッチ・Dynamic Island・システムバー）を守る

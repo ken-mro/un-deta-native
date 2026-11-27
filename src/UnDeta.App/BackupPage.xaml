@@ -7,6 +7,7 @@
 -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:layout="clr-namespace:UnDeta.Core.Layout;assembly=UnDeta.Core"
              xmlns:vm="clr-namespace:UnDeta.Core.ViewModels;assembly=UnDeta.Core"
              x:Class="UnDeta.App.BackupPage"
              x:DataType="vm:BackupLabels"
@@ -15,7 +16,7 @@
     <ScrollView>
         <VerticalStackLayout Padding="20,16,20,32"
                              Spacing="16"
-                             MaximumWidthRequest="576">
+                             MaximumWidthRequest="{x:Static layout:HomeLayoutPlan.PageMaxWidth}">
 
             <!--
               戻るボタンと見出し。ナビゲーションバーは使わない（ホームと同じくステータスバーを背景色のままにする）。

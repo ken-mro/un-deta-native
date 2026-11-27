@@ -1,0 +1,128 @@
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+
+namespace UnDeta.Core.Tests.Layout;
+
+/// <summary>
+/// 画面に AdaptiveLayout を当てていること（SPEC「折りたたみ端末・大画面・回転」）。
+/// App（MAUI）は Core のテストから参照できないので、XAML・C# をファイルとして読んで確かめる。
+/// </summary>
+public partial class AdaptiveLayoutXamlTests
+{
+    private const string MainXaml = "src/UnDeta.App/MainPage.xaml";
+    private const string MainCode = "src/UnDeta.App/MainPage.xaml.cs";
+
+    private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2009/xaml";
+
+    private static XDocument LoadMain() => XDocument.Load(RepoFiles.PathOf(MainXaml));
+
+    private static XElement Named(XDocument doc, string name) =>
+        doc.Descendants().SingleOrDefault(e => (string?)e.Attribute(X + "Name") == name)
+        ?? throw new Xunit.Sdk.XunitException($"MainPage.xaml に x:Name=\"{name}\" がありません");
+
+    private static bool Contains(XElement area, string name) =>
+        area.Descendants().Any(e => (string?)e.Attribute(X + "Name") == name);
+
+    [Fact]
+    public void Home_has_grid_with_three_areas()
+    {
+        var doc = LoadMain();
+        var grid = Named(doc, "HomeGrid");
+
+        Assert.Equal("Grid", grid.Name.LocalName);
+        var areas = grid.Elements().Where(e => e.Attribute(X + "Name") is not null)
+            .Select(e => (string)e.Attribute(X + "Name")!).ToList();
+        Assert.Equal(["PrimaryArea", "SecondaryArea", "FooterArea"], areas);
+    }
+
+    [Fact]
+    public void Primary_area_holds_today_buttons_and_days_since()
+    {
+        var doc = LoadMain();
+        var primary = Named(doc, "PrimaryArea");
+
+        Assert.True(Contains(primary, "RecordButtons"), "記録ボタンは左の区画に置く");
+        Assert.True(Contains(primary, "BackupReminder"), "催促は左の区画に置く");
+        Assert.Contains(primary.Descendants(), e => (string?)e.Attribute("Text") == "{Binding SinceText}");
+        Assert.Contains(primary.Descendants(), e => (string?)e.Attribute("Text") == "{Binding TodayText}");
+        Assert.Contains(primary.Descendants(), e => (string?)e.Attribute("Text") == "{Binding StatusText}");
+    }
+
+    [Fact]
+    public void Secondary_area_holds_calendar_and_heatmap()
+    {
+        var doc = LoadMain();
+        var secondary = Named(doc, "SecondaryArea");
+
+        Assert.True(Contains(secondary, "MonthCalendar"));
+        Assert.True(Contains(secondary, "HistoryHeatmap"));
+    }
+
+    [Fact]
+    public void Footer_area_holds_navigation_buttons()
+    {
+        var doc = LoadMain();
+        var footer = Named(doc, "FooterArea");
+
+        Assert.True(Contains(footer, "OpenBackupButton"));
+        Assert.True(Contains(footer, "OpenAboutButton"));
+    }
+
+    [Fact]
+    public void Record_buttons_container_can_switch_direction()
+    {
+        var doc = LoadMain();
+        var buttons = Named(doc, "RecordButtons");
+
+        Assert.Equal("FlexLayout", buttons.Name.LocalName);
+        Assert.Equal("Column", (string?)buttons.Attribute("Direction"));
+    }
+
+    [Fact]
+    public void Main_page_reevaluates_layout_on_size_change_and_applies_plan()
+    {
+        var code = RepoFiles.ReadText(MainCode);
+
+        Assert.Contains("SizeChanged", code, StringComparison.Ordinal);
+        Assert.Contains("AdaptiveLayout.For(", code, StringComparison.Ordinal);
+        Assert.Contains("HomeLayoutPlan.For(", code, StringComparison.Ordinal);
+        foreach (var member in new[] { "Primary", "Secondary", "Footer", "ColumnGap", "MaxWidth", "RecordButtonsHorizontal", "DoneCharacterWidth" })
+        {
+            Assert.Contains($"plan.{member}", code, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void Home_root_has_no_fixed_max_width_literal()
+    {
+        var doc = LoadMain();
+        var grid = Named(doc, "HomeGrid");
+
+        Assert.Null(grid.Attribute("MaximumWidthRequest"));
+        Assert.Equal("20,24,20,32", (string?)grid.Attribute("Padding"));
+    }
+
+    [Fact]
+    public void Pages_take_max_width_from_core_constants()
+    {
+        var pages = new[] { "BackupPage.xaml", "AboutPage.xaml", "LegalPage.xaml", "MainPage.xaml" };
+        foreach (var page in pages)
+        {
+            var text = RepoFiles.ReadText($"src/UnDeta.App/{page}");
+            foreach (Match m in MaxWidth().Matches(text))
+            {
+                Assert.Matches(StaticLayout(), m.Groups["value"].Value);
+            }
+        }
+
+        Assert.Contains("HomeLayoutPlan.PageMaxWidth", RepoFiles.ReadText("src/UnDeta.App/BackupPage.xaml"), StringComparison.Ordinal);
+        Assert.Contains("HomeLayoutPlan.PageMaxWidth", RepoFiles.ReadText("src/UnDeta.App/AboutPage.xaml"), StringComparison.Ordinal);
+        Assert.Contains("AdaptiveLayout.MediumContentMaxWidth", RepoFiles.ReadText("src/UnDeta.App/LegalPage.xaml"), StringComparison.Ordinal);
+    }
+
+    [GeneratedRegex("MaximumWidthRequest=\"(?<value>[^\"]*)\"")]
+    private static partial Regex MaxWidth();
+
+    [GeneratedRegex(@"^\{x:Static\s+layout:(HomeLayoutPlan|AdaptiveLayout)\.[A-Za-z]+\}$")]
+    private static partial Regex StaticLayout();
+}
