@@ -320,3 +320,8 @@
 - 問題なしと判断: Zip Slip（エントリ名は完全一致で照合し、展開先は GUID の名前）、ZIP 爆弾（読みながら 20MB/64KB/50MB で打ち切り）、ハッシュ・integrity_check・スキーマ・全行の検証と適用前の自動退避、記録データをログ・例外に出さない、外部通信なし。iOS の WKWebView の JavaScript は切っていない（CSP でスクリプト不可・遷移も停止。HUMAN_TODO に記載）
 - 画面の確認（Android API 36）: 2回目の書き出しの共有シート `docs/screenshots/security-export-share-android.png`。共有シート表示中も cache に ZIP が残り、2回目の書き出しで前の ZIP が消えて1つだけ、アプリの再起動で消えることを確認。端末の設定は変えていない（書き出しで付いた last_backup_at は削除して元に戻した）。iOS は操作できず未確認
 - 申し送り: verify.sh の NG は README なし・PLAN 残タスクのみ。次は README.md（日本語）
+
+## 2026-11-28 7. README.md（日本語）
+- やったこと: `tests/.../Docs/ReadmeTests`（83件、計2559件）を先に書いて Red（README なしで83件失敗）を確認してから README.md を作成。SPEC「品質」の必須項目（概要・使い方・プライバシー方針の要約・開発環境・ビルド/実行/テスト・プロジェクト構成・ストア公開前のチェックリスト）を ## 見出しで検査し、書いた事実が実際と一致すること（SDK 版↔global.json、依存5パッケージ↔Directory.Packages.props、アプリ ID・iOS 15/API 24↔csproj、問い合わせ先↔ExternalLinks.ContactEmail、バッククォートのパスが実在）、コマンド例に RuntimeIdentifier・依存追加コマンドがないこと、効能表現がないことも検査
+- 判断: 使い方の文言はアプリの resx に合わせた（PWA 版の引っ越しはアプリ内では「Web 版」表記である旨を併記）。チェックリストは HUMAN_TODO.md の「ストア公開前に必須」「実機での確認」を要約し、詳細は HUMAN_TODO.md を正とした。画面のタスクではないためスクリーンショットはなし
+- verify.sh: ユニットテスト・ビルドは NG なし。残りは PLAN 残タスク（最終レビュー）のみ。申し送り: 次は「最終レビュー」（SPEC.md の全項目の照合）
