@@ -244,3 +244,10 @@
 - 画面の確認: Android エミュレータ（API 36）の設定「アプリの言語」に English / 日本語 が出ること（`docs/screenshots/l10n-app-languages-android.png`）、日本語を選ぶと選択済みになること（`l10n-app-languages-ja-android.png`）、アプリが日本語で表示されること（`l10n-applocale-ja-home-android.png`）を目視。APK の `aapt2 dump badging` で `application-label-ja:'うん、出た。'`（既定は Un-deta）を確認。ランチャーのアプリ名は端末の言語に従うが、adb（root で persist.sys.locale / system_locales）では端末の言語が切り替わらず日本語のアプリ名は画面では未確認。設定は元に戻した
 - verify.sh: ユニットテスト・ビルド・Android の localeConfig は NG なし（残りは規約の必須項目・README・PLAN 残タスク＝後続タスク）
 - 申し送り: 次は英語・日本語での確認タスク。端末の言語の切り替えは adb の setprop では効かなかったので、設定アプリの UI（システム > 言語）で日本語を追加・先頭にするのがよさそう。終わったら英語に戻す
+
+## 2026-11-28 4. 英語・日本語それぞれでスクリーンショットを撮って確認
+- やったこと: `tests/.../Resources/LocalizationScreenshotTests`（`docs/screenshots/l10n-device-{en,ja}-{画面}-{android,ios}.png` がそろい、縦長の PNG として読め、英日で中身が違うこと）を先に書いて Red を確認。Android エミュレータ（API 36）で端末の言語を設定アプリの UI（言語を追加 → 日本語を先頭へドラッグ →「変更」）で切り替え、launcher / home / calendar / heatmap / backup / about / terms を英日で撮影（日本語は修正ダイアログ `l10n-device-ja-calendar-dialog-android.png` も）。iOS（iPhone 17 / iOS 27.0）は `simctl spawn … defaults write -g AppleLanguages`・`AppleLocale` と SpringBoard の再起動で切り替えて home を英日で撮影。テスト15件追加（計2141件）
+- 確認結果: 全画面で文言・日付（「Saturday, November 28, 2026」/「2026年11月28日（土）」）・月（「November 2026」/「2026年11月」）・曜日（Sun…/日…）・ヒートマップの月（Aug…/8月…）・件数（6 days / 6日）・規約 HTML（英語版は「Japanese version is the official version」）が端末の言語に追従。崩れ・切れ・重なりなし。ランチャーのアプリ名は英語「Un-deta」、日本語「うん、出た…」（ランチャーの幅で省略。HUMAN_TODO に記録）
+- 判断: コードの修正は不要だった。iOS はスワイプ・タップの許可が得られず、ホーム画面のアプリ名は前タスクの `appname-*-ios.png` に任せ、テストの対象を home に限定。日本語の「今日: 出た」などの半角コロンは resx 内で統一されているので変えない
+- 後始末: Android は言語を English (United States) のみに戻し（persist.sys.locale / system_locales = en-US を確認）、記録したテストデータは `pm clear` で消去。iOS は AppleLanguages (en-JP, ja-JP)・AppleLocale en_JP に戻した
+- 申し送り: verify.sh はユニットテスト・ビルド・多言語の検査に NG なし（残りは README・規約の必須項目・PLAN 残タスク＝後続タスク）。次は 5. AdaptiveLayout の適用。Android で端末の言語を切り替えるときは設定 UI の操作（`am start -a android.settings.LOCALE_SETTINGS` → `input draganddrop` で並べ替え）が確実

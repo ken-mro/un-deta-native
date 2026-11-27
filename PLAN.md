@@ -52,7 +52,7 @@
 - [x] 全表示文字列を resx に移し、XAML・C# の直書きをなくす
 - [x] iOS: `CFBundleLocalizations`（en, ja）、`en.lproj` / `ja.lproj` の `InfoPlist.strings`（アプリ名）
 - [x] Android: `values` / `values-ja` の `strings.xml`（アプリ名）、`locales_config.xml` と `android:localeConfig`
-- [ ] 英語・日本語それぞれでスクリーンショットを撮って確認（端末の言語を切り替える）
+- [x] 英語・日本語それぞれでスクリーンショットを撮って確認（端末の言語を切り替える）
 
 ## 5. 折りたたみ端末・大画面・回転
 - [ ] 画面に AdaptiveLayout を適用（Compact 1列 / Medium 中央寄せ / Expanded 同幅2列＋すき間）、低い横向きへの対応
