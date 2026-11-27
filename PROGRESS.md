@@ -307,3 +307,9 @@
 - テストの中身: 項目がそろう、ストアの文字数の上限（30/30/170/100/80/4000）、キーワードの形、アプリ名が strings.xml・InfoPlist.strings と同じ、連絡先が ExternalLinks.ContactEmail と同じ、説明文に医療機器ではない・端末の中だけ・インターネットに接続しない・状態名など、全ファイルに効能表現なし（便秘・健康・改善／constipation・health・improve 等を広めに禁止）、回答案が PrivacyInfo.xcprivacy（収集データの種類・トラッキングなし）と AndroidManifest（uses-permission なし）に食い違わない
 - 判断: 「収集」は Apple / Google の定義（端末の外へ送って保持）に沿って「なし」と回答。年齢区分・輸出コンプライアンス・カテゴリは参考として書き、人間の判断に回した（HUMAN_TODO に追記）
 - 申し送り: verify.sh の NG は README なし・PLAN 残タスクのみ。次は「7. 仕上げ」の日本語 LegalPage ヘッダーの折り返しの修正
+
+## 2026-11-28 7. 日本語の LegalPage ヘッダーの折り返しを直す
+- やったこと: Core に `Layout/PageHeaderLayout`（余白 20・左右の列 48・すき間 8、題名は 20・字間 0、題名の列の幅と題名の幅の見積もり〔全角 1em・半角 0.62em〕、1行に収まるかの判定）を追加し、LegalPage の題名に `FontSize` / `CharacterSpacing` を x:Static で指定（Headline スタイルの 24・字間 2 を上書き）。テスト `Layout/PageHeaderLayoutTests`（15件、計2455件）: 字間 0・大きさ 18〜22、列の幅の計算と Medium の頭打ち、全角／半角の見積もり、以前の値では 411dp でも収まらないこと、日英の題名（利用規約・プライバシーポリシー／Terms of Use・Privacy Policy）が幅 360dp で1行、XAML の列・余白・題名の指定が Core の値どおりで MaxLines / LineBreakMode なし。Red は仮実装（24・字間 2・見積もり 0）で10件失敗を確認
+- 判断: 原因は Headline の CharacterSpacing=2（Android では約 0.125em）で全角10文字が題名の列（411dp 端末で 259dp）を超えていたこと。ホームなどの Headline は変えず、LegalPage の題名だけ小さく・字間なしにした。文字サイズを大きくしたときは省略せず折り返す
+- 画面の確認（Android API 36、1080x2400・420dpi）: 日本語 `docs/screenshots/legal-header-privacy-ja-android.png`（「プライバシーポリシー」が1行）・`legal-header-terms-ja-android.png`、英語 `legal-header-privacy-en-android.png`。崩れ・切れ・重なりなし。アプリの言語は `--locales ""` で戻した（iOS は未確認）
+- 申し送り: verify.sh の NG は README なし・PLAN 残タスクのみ。次は「セキュリティの見直し」

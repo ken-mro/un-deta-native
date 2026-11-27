@@ -17,6 +17,7 @@
           Padding="20,16,20,0"
           RowSpacing="8">
 
+        <!-- 寸法と題名の文字は PageHeaderLayout（Core）。字間を広げず、日本語の題名も 360dp 幅で1行に収める -->
         <Grid ColumnDefinitions="48,*,48"
               ColumnSpacing="8"
               MaximumWidthRequest="{x:Static layout:AdaptiveLayout.MediumContentMaxWidth}">
@@ -29,6 +30,8 @@
             <Label Grid.Column="1"
                    Text="{Binding Title}"
                    Style="{StaticResource Headline}"
+                   FontSize="{x:Static layout:PageHeaderLayout.TitleFontSize}"
+                   CharacterSpacing="{x:Static layout:PageHeaderLayout.TitleCharacterSpacing}"
                    VerticalOptions="Center"
                    SemanticProperties.HeadingLevel="Level1" />
         </Grid>
