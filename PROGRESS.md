@@ -123,3 +123,9 @@
 - 判断: SPEC どおり見るだけなのでコマンドを持たない（テストで ICommand のプロパティがないことを固定）。読み上げはまとめの件数だけ（個々の日付は読まない）。同期は一方向（ヒートマップは記録を変えないので RecordsChanged を持たない）。コンストラクタでは DB に触れず記録なしの1年を表示、読み込み失敗時は今日も含めて表示中の値を変えない。凡例の文言は resx タスクで
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: App 側は `heatmap.SyncWith(home)` と `heatmap.SyncWith(calendar)` を保持、表示・Resume で `Refresh()`、日付変化のタイマーで `RefreshIfDateChanged()`。グリッド全体に `SemanticProperties.Description = AccessibleSummary` を付け、マスは読み上げ対象外にする。次は BackupViewModel
+
+## 2026-11-27 2. BackupViewModel（分割1: 書き出し・最終バックアップ日時・催促）
+- やったこと: 親タスクが大きいので PLAN.md で3分割（書き出し／ZIP の復元／PWA 文字列）し、分割1を実施。`src/UnDeta.Core/ViewModels/BackupViewModel.cs`（LastBackupAt（UTC、不正値は null）/ HasBackedUp / ShouldRemind / IsBusy / HasStorageError、`Refresh()`、`ExportCommand`＝作成 → 共有シート → ZIP を削除、`DismissReminderCommand`、イベント `BackupCompleted`）と `BackupTexts`（required の init プロパティ、App が resx から渡す）を追加。テスト33件追加（計945件）
+- 判断: 共有シートが例外で失敗したら（キャンセルの例外も含む）`last_backup_at` を書き出し前の値に戻す（なければ削除）＝ファイルを渡せていないのでバックアップしたことにしない。共有の例外は型がプラットフォームで違うので全部「渡せなかった」として扱う（CA1031 を局所的に抑止）。ZIP は成否にかかわらず共有後に消し、キャッシュのほかのファイルには触れない。処理中は Export / Dismiss とも実行不可。催促は `BackupReminder` を内部で作る（タイムゾーンは引数、省略時は端末）
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: 分割2（ZIP の復元）は同じ BackupViewModel に `RestoreCommand` を足す: `IFilePickerService.PickBackupFileAsync` → `OpenReadAsync` → `BackupReader.Load(stream, workDir)`（`BackupValidationException.Error` で文言）→ 件数・最初と最後の日付を確認 → 上書き／統合を選ぶ → `repo.AnalyzeImport` で衝突があれば確認 → `BackupRestorer.Overwrite/Merge`（`SafetyBackupException` なら「退避に失敗したので復元していない」）→ `RecordsChanged` で他画面へ通知。文言は `BackupTexts` に required を足す（テストの Texts も更新）
