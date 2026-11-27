@@ -301,3 +301,9 @@
 - Red: 英語版プライバシーポリシーの復元前の退避が "keeps one copy" で日本語版の「1つだけ」（上書き）と食い違っていたため失敗 → "keeps only one copy ... (replacing any earlier copy)" に直して Green。ほかのテストは一時的に ACCESS_NETWORK_STATE 権限・allowBackup=false・英語の h1 と制定日の変更を入れて4件失敗することを確認し、元に戻した
 - PLAN: 指示により「7. 仕上げ」の先頭に「日本語の LegalPage ヘッダー『プライバシーポリシー』が2行になり『ー』だけ次の行に出る」問題のタスクを追記（今回は直していない）
 - verify.sh: ユニットテスト・ビルドは NG なし（残りは README なし・PLAN 残タスク＝後続タスク）。申し送り: 次は `docs/store/` のストア申請用の下書き（データの収集なし・データセーフティの回答案は、このテストで結んだ実装の事実＝権限なし・外部送信なし・OS バックアップは既定のまま、に合わせる）
+
+## 2026-11-28 6. ストア申請用の下書き docs/store/
+- やったこと: `tests/.../Store/StoreDraftsTests`（68件、計2440件）を先に書いて Red（ファイルがなく65件失敗）を確認してから、`docs/store/app-store-privacy.md`（Do you … collect data → No＝データの収集なし、トラッキングなし、プライバシーポリシー URL・サポート URL は要設定）、`google-play-data-safety.md`（collect or share → No、広告 No、権限なし・SDK なし・バックアップ ZIP は利用者が選ぶ先へ）、`listing.ja.md` / `listing.en.md`（「## key」ごとにアプリ名・サブタイトル・プロモーション用テキスト・キーワード・簡単な説明・詳しい説明・連絡先）を作成
+- テストの中身: 項目がそろう、ストアの文字数の上限（30/30/170/100/80/4000）、キーワードの形、アプリ名が strings.xml・InfoPlist.strings と同じ、連絡先が ExternalLinks.ContactEmail と同じ、説明文に医療機器ではない・端末の中だけ・インターネットに接続しない・状態名など、全ファイルに効能表現なし（便秘・健康・改善／constipation・health・improve 等を広めに禁止）、回答案が PrivacyInfo.xcprivacy（収集データの種類・トラッキングなし）と AndroidManifest（uses-permission なし）に食い違わない
+- 判断: 「収集」は Apple / Google の定義（端末の外へ送って保持）に沿って「なし」と回答。年齢区分・輸出コンプライアンス・カテゴリは参考として書き、人間の判断に回した（HUMAN_TODO に追記）
+- 申し送り: verify.sh の NG は README なし・PLAN 残タスクのみ。次は「7. 仕上げ」の日本語 LegalPage ヘッダーの折り返しの修正
