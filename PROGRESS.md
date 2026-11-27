@@ -283,3 +283,9 @@
 - 未撮影（simctl で操作できないため。HUMAN_TODO に記録）: iPhone 横向き（左右のセーフエリア含む）、iPad 横向き、iPad 分割表示（Split View / Slide Over / Stage Manager）、iPhone Duo の外画面／内画面。Android の実機の折りたたみ AVD（ヒンジの姿勢）も未使用（wm size で模擬）
 - 後始末: Android は wm size reset・font_scale 1.0（density 420 のまま）を確認。iPhone 17 と iPad Pro 13 の content_size は large に戻し、iPad は停止（iPad に入れたアプリは削除）
 - 申し送り: 次は 6. 規約・ポリシー（terms.ja.html / terms.en.html）。verify.sh の NG は README・規約の必須項目・PLAN 残タスクのみ
+
+## 2026-11-28 6. terms.ja.html / terms.en.html
+- やったこと: `tests/.../Legal/TermsContentTests`（ja/en の必須見出し〔サービス内容・医療機器・免責・禁止事項・規約の変更・準拠法／Service・Medical device・Disclaimer・Prohibited・Changes・Governing law〕、本文の必須内容〔医療機器ではない・診断・治療・医療機関・データの消失・故意又は重大な過失・消費者契約法・日本法・合意管轄・端末の中だけ、英語は "not a medical device" 等〕、英語版に日本語版が正本、運営者・mailto・制定日、下書きの印なし、インライン style のみ＋color-scheme＋prefers-color-scheme: dark、lang、効能表現なし、日英の見出し数一致）を先に書いて Red（17件失敗）を確認し、全8条の規約を ja/en で書いた（テスト計2280件）
+- 判断: 免責は消費者契約法に配慮し「故意又は重大な過失を除く」＋軽過失は通常生ずべき直接の損害に限る形に。規約の変更は民法の定型約款の変更の規定に従う形、合意管轄は運営者の住所地の地方裁判所（住所を出さないため裁判所名は書かない）。制定日は仮に 2026年11月28日（HUMAN_TODO に追記）
+- 画面の確認（Android API 36）: 英語 `docs/screenshots/terms-en-{top,middle,bottom}-android.png`、ダーク `terms-en-dark{,-bottom}-android.png`、日本語（`cmd locale set-app-locales` でアプリの言語だけ ja-JP）`terms-ja-{top,bottom}-android.png`。崩れ・切れ・重なりなし、ダークでも読める。アプリの言語・ダークモードは元に戻した（iOS は未確認）
+- 申し送り: verify.sh の規約（terms）の NG は解消。残りは README・privacy の必須項目・PLAN 残タスク。次は privacy.ja.html / privacy.en.html（アプリの言語の切り替えは `adb shell cmd locale set-app-locales com.kenmro.undeta --locales ja-JP`、戻すときは `--locales ""` が手軽）

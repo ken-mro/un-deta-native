@@ -62,7 +62,7 @@
 - [x] スクリーンショットで確認: iPhone 縦・横、iPad（全画面・分割表示）、Android 折りたたみエミュレータ（閉じた状態・開いた状態）、文字サイズ最大。`docs/screenshots/` に保存し、確認結果を PROGRESS.md に記録（環境がなければ HUMAN_TODO.md へ）
 
 ## 6. 規約・ポリシー
-- [ ] terms.ja.html / terms.en.html（SPEC の必須項目、インラインスタイルのみ、ダークモード）
+- [x] terms.ja.html / terms.en.html（SPEC の必須項目、インラインスタイルのみ、ダークモード）
 - [ ] privacy.ja.html / privacy.en.html（SPEC の必須項目、App Store / Google Play、OS のバックアップ、バックアップ ZIP の扱い）
 - [ ] 規約・ポリシーの記述と実装の整合を確認するテスト（必須見出し、問い合わせ先、外部リソースなし）
 - [ ] ストア申請用の下書き `docs/store/`（App Store の App のプライバシー「データの収集なし」、Google Play のデータセーフティ「収集・共有なし」の回答案、説明文 ja/en）。効能表現なし
