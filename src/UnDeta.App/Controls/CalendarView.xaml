@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  月のカレンダー（SPEC「機能」4）: 見出し・前後の月への移動（今月より先へは進めない）・その月の「出た N日（ちょっと M日）」、
+  日曜始まりの曜日、日のマス（「出た」は塗り、「ちょっと出た」は薄い塗り＋枠、今日は外枠、未来は押せない）。
+  マスは CalendarLabels.Cells からコードで並べる。タップで Calendar.EditDayCommand（修正ダイアログ）。
+-->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:UnDeta.Core.ViewModels;assembly=UnDeta.Core"
+             x:Class="UnDeta.App.Controls.CalendarView"
+             x:DataType="vm:CalendarLabels">
+
+    <Border Style="{StaticResource Card}">
+        <VerticalStackLayout Spacing="8">
+
+            <Label Text="{Binding Texts.SectionTitle}"
+                   Style="{StaticResource SubHeadline}" />
+
+            <!-- 前の月・見出しとまとめ・次の月 -->
+            <Grid ColumnDefinitions="48,*,48" ColumnSpacing="8">
+                <Button Grid.Column="0"
+                        Text="&#x2039;"
+                        Style="{StaticResource CalendarNavButton}"
+                        VerticalOptions="Center"
+                        Command="{Binding Calendar.PreviousMonthCommand}"
+                        SemanticProperties.Description="{Binding Texts.PreviousMonth}" />
+                <VerticalStackLayout Grid.Column="1"
+                                     VerticalOptions="Center"
+                                     Spacing="2">
+                    <Label Text="{Binding MonthTitle}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding MonthSummary}"
+                           Style="{StaticResource Caption}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+                <Button Grid.Column="2"
+                        Text="&#x203A;"
+                        Style="{StaticResource CalendarNavButton}"
+                        VerticalOptions="Center"
+                        Command="{Binding Calendar.NextMonthCommand}"
+                        SemanticProperties.Description="{Binding Texts.NextMonth}" />
+            </Grid>
+
+            <!-- 保存・読み込みの失敗 -->
+            <Label Text="{Binding Texts.StorageError}"
+                   Style="{StaticResource ErrorText}"
+                   HorizontalTextAlignment="Center"
+                   IsVisible="{Binding Calendar.HasStorageError}" />
+
+            <!-- 曜日（日曜始まり。マスの読み上げに曜日が入るので、読み上げの対象外） -->
+            <Grid x:Name="WeekdayGrid"
+                  ColumnSpacing="4"
+                  Margin="0,4,0,0"
+                  AutomationProperties.IsInAccessibleTree="False" />
+
+            <!-- 日のマス -->
+            <Grid x:Name="DayGrid"
+                  ColumnSpacing="4"
+                  RowSpacing="4" />
+
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

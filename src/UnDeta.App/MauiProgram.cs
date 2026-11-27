@@ -67,6 +67,7 @@ public static class MauiProgram
 			sp.GetRequiredService<IClock>(),
 			sp.GetRequiredService<IDialogService>(),
 			AppTexts.Calendar()));
+		services.AddSingleton(sp => new CalendarLabels(sp.GetRequiredService<CalendarViewModel>(), AppTexts.CalendarView()));
 		services.AddSingleton(sp => new HeatmapViewModel(
 			sp.GetRequiredService<RecordRepository>(),
 			sp.GetRequiredService<IClock>(),

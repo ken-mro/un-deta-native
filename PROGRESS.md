@@ -175,3 +175,10 @@
 - 画面の確認: Android エミュレータ（API 36）で「出た」（`docs/screenshots/celebration-done-android.png`、粒6つが外へ飛ぶ・文字が弾む）、「ちょっと出た」（`celebration-little-android.png`、粒3つ）、animator_duration_scale=0 にして軽減時（`celebration-reduced-android.png`、粒なし・文字だけ、1.4s 後に消えることも確認。設定は元に戻した）を撮影し目視。崩れ・切れ（粒が欄の外へ出ても切れない）なし。iOS はシミュレータのタップができないため演出の目視はしていない（ビルドは通過）
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: 演出の文字は吹き出しがキャラクターの上端に少し重なる（PWA 版の top: 2.5rem と同じ）。resx タスクで `CelebrationDone`=「すっきり！」/ `CelebrationLittle`=「ちょっとすっきり」を AppResources に移す。次はカレンダー表示
+
+## 2026-11-28 3. 月のカレンダー表示と修正ダイアログ
+- やったこと: Core に `ViewModels/CalendarTexts`（required、曜日の見出しはちょうど7つ・写して読み取り専用）・`CalendarCell`（行・列・日の数字・読み上げ・IsToday・IsEnabled）・`CalendarLabels`（CalendarViewModel から月の見出し・その月のまとめ・マス・行数を作り、Calendar が変わったときだけ作り直して通知、Dispose で解除）と `Theme/CalendarCellAppearance`（PWA 版 .cal-day と同じ: 出た＝Accent の塗り・太字、ちょっと出た＝LittleBg＋Accent の 2px 枠、未記録＝Secondary、未来＝塗りなし・TextMuted・0.6、今日＝Text の 2px 外枠、最小の高さ 48、すき間 4）を追加。App に `Controls/CalendarView`（Card の中に見出し・前後の月（CalendarNavButton、押せないときは 0.35）・見出しとまとめ・保存エラー・曜日・マスの Button を7等分の Grid にコードで並べ、EditDayCommand に CalendarDay を渡す）、Styles に `CalendarNavButton` / `CalendarDayButton`（VSM を持たない明示スタイル、最小幅 0）、AppTexts.CalendarView（仮の英語）、DI に CalendarLabels、MainPage の下にカレンダー。テスト28件追加（計1268件）
+- 判断: マスの見た目の判断は Core（CalendarCellAppearance）に置き、App は色キーを当てるだけ。未来の日に記録があっても押せない見た目を優先（PWA の :disabled と同じ）。曜日の見出しはマスの読み上げに日付・曜日が入るので読み上げ対象外。マスの読み上げは「日付, 状態[, 今日]」
+- 画面の確認: Android エミュレータ（API 36）で `docs/screenshots/calendar-light-android.png`（今月、今日の外枠、次の月は薄く押せない）、`calendar-dialog-android.png`（タップで修正ダイアログ）、`calendar-edited-android.png`（出た＝塗り、ちょっと出た＝薄い塗り＋枠、まとめ・ホームの N日が同期、未来の 29 日のタップで何も出ない）、`calendar-prev-android.png`（10月、木曜始まり・次の月が押せる）、`calendar-dark-android.png` を目視。崩れ・切れ・重なりなし。iOS（iPhone 17 / iOS 27.0）は `calendar-ios.png` で見出し・移動ボタン・曜日まで目視（シミュレータの操作の許可が得られずスクロールできないのでマスの部分は未確認）。確認後に記録は消した
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: 次はヒートマップ表示。CalendarView と同じく `HeatmapViewModel` の上に表示用のクラスを Core に置き、MainPage の CalendarView の下に足す。resx タスクで `CalendarTexts`（見出し・まとめ・前後の月・曜日・マスの読み上げ・保存エラー）を AppResources に移す

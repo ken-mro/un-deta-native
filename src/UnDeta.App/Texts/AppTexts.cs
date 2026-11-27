@@ -1,6 +1,7 @@
 using System.Globalization;
 using UnDeta.Core.Backup;
 using UnDeta.Core.Formatting;
+using UnDeta.Core.Records;
 using UnDeta.Core.ViewModels;
 
 namespace UnDeta.App.Texts;
@@ -30,6 +31,29 @@ public static class AppTexts
         StorageError = "Could not save the record.",
         CelebrationDone = "Nice!",
         CelebrationLittle = "Nice, a little!",
+    };
+
+    public static CalendarTexts CalendarView() => new()
+    {
+        SectionTitle = "Calendar",
+        MonthTitle = (year, month) => DisplayFormat.MonthHeading(year, month, Language),
+        MonthSummary = (done, little) =>
+            $"Done {DisplayFormat.DayCount(done, Language)} (a little: {DisplayFormat.DayCount(little, Language)})",
+        PreviousMonth = "Previous month",
+        NextMonth = "Next month",
+        WeekdayHeaders = DisplayFormat.WeekdayHeaders(Language),
+        DayDescription = (date, status, isToday) =>
+        {
+            var state = status switch
+            {
+                RecordStatus.Done => "Done",
+                RecordStatus.Little => "A little",
+                _ => "Not recorded",
+            };
+            var text = $"{DisplayFormat.LongDate(date, Language)}, {state}";
+            return isToday ? text + ", today" : text;
+        },
+        StorageError = "Could not load or save the records.",
     };
 
     public static CalendarEditTexts Calendar() => new(
