@@ -12,7 +12,7 @@
 		<!-- XAML をビルド時に C# へ変換する（実行時のエラーを減らす） -->
 		<MauiXamlInflator>SourceGen</MauiXamlInflator>
 
-		<!-- 表示名（多言語化はタスクで対応: iOS は InfoPlist.strings、Android は strings.xml） -->
+		<!-- 既定の表示名。端末の言語ごとのアプリ名は iOS は Platforms/iOS/Resources/*.lproj/InfoPlist.strings、Android は strings.xml -->
 		<ApplicationTitle>Un-deta</ApplicationTitle>
 
 		<!-- アプリ ID は仮。ストア公開前に人間が確定する（HUMAN_TODO.md） -->

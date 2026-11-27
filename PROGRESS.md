@@ -230,3 +230,10 @@
 - 画面の確認: Android エミュレータ（API 36）でアプリ単位の言語を `adb shell cmd locale set-app-locales com.kenmro.undeta --locales ja-JP` にして `docs/screenshots/l10n-home-ja-android.png` / `l10n-heatmap-ja-android.png` / `l10n-backup-ja-android.png` / `l10n-about-ja-android.png`、戻して `l10n-home-en-android.png` を目視（日本語・英語とも全文言が切り替わり、崩れ・切れ・重なりなし）。iOS（iPhone 17 / iOS 27.0）は `-AppleLanguages (ja)` で起動して `l10n-home-ja-ios.png` を目視
 - verify.sh: ユニットテスト・ビルド・resx・XAML の日本語直書き検査は NG なし（残りは iOS/Android の言語設定ファイル・規約の必須項目・README・PLAN 残タスク＝後続タスク）
 - 申し送り: 新しい文言は2つの resx に同じキーを足し、LocalizedTexts から引く（App に文字列リテラルを書くと LocalizedTextsTests が検出）。次は iOS の CFBundleLocalizations と InfoPlist.strings
+
+## 2026-11-28 4. iOS の CFBundleLocalizations と InfoPlist.strings
+- やったこと: Info.plist に `CFBundleDevelopmentRegion`（en）と `CFBundleLocalizations`（en, ja）を追加し、`Platforms/iOS/Resources/en.lproj` / `ja.lproj` の `InfoPlist.strings`（`CFBundleDisplayName` / `CFBundleName` = 「Un-deta」/「うん、出た。」、BOM なし UTF-8）を作成（MAUI が Platforms/iOS/Resources を自動で同梱）。テスト `Resources/IosLocalizationTests`（plist の値・各言語のアプリ名・キーは2つだけ・書式・リストした言語ごとに lproj がある）9件追加（計2097件）
+- 判断: csproj の `ApplicationTitle`（Un-deta）は既定の名前としてそのまま残し、コメントだけ更新。Info.plist の変更は増分ビルドでは .app に反映されないことがあった（`--no-incremental` で反映を確認）
+- 画面の確認: iOS（iPhone 17 / iOS 27.0）のホーム画面で、英語では `docs/screenshots/appname-en-ios.png`「Un-deta」、端末の言語を日本語（`defaults write -g AppleLanguages` → SpringBoard 再起動）にして `appname-ja-ios.png`「うん、出た。」を目視（切れなし）。言語設定は元（en-JP, ja-JP）に戻した
+- verify.sh: ユニットテスト・ビルド・iOS の CFBundleLocalizations／InfoPlist.strings は NG なし（残りは Android の strings.xml・localeConfig・規約の必須項目・README・PLAN 残タスク＝後続タスク）
+- 申し送り: 次は Android の `values` / `values-ja` の strings.xml（アプリ名）と `locales_config.xml`・`android:localeConfig`。MainActivity の Label もリソース参照にする必要がある
