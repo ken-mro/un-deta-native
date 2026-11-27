@@ -1,5 +1,6 @@
 using UnDeta.Core.Backup;
 using UnDeta.Core.Storage;
+using UnDeta.Core.Time;
 using UnDeta.Core.ViewModels;
 
 namespace UnDeta.Core.Startup;
@@ -132,6 +133,39 @@ public sealed class AppSession : IDisposable
         _backup.Refresh();
         return true;
     }
+
+    /// <summary>
+    /// 復帰時（Resume）: 各画面を今日の日付で読み直す。初期化前は false。
+    /// 日付が変わっていれば <see cref="RefreshIfDateChanged"/> と同じく、今月を表示していたカレンダーは新しい今月に移る。
+    /// 同じ日でも、記録やバックアップの状態を読み直す。
+    /// </summary>
+    public bool Resume() => RefreshIfDateChanged() || RefreshAll();
+
+    /// <summary>
+    /// アプリを開いたまま日付が変わっていれば、日付に関わる画面（ホーム・カレンダー・ヒートマップ・バックアップの催促）を
+    /// 読み直して true。同じ日なら DB に触れずに false。初期化前も false。
+    /// </summary>
+    public bool RefreshIfDateChanged()
+    {
+        if (!IsStarted)
+        {
+            return false;
+        }
+
+        // 短絡させずに全画面を確認する
+        var changed = _home.RefreshIfDateChanged();
+        changed |= _calendar.RefreshIfDateChanged();
+        changed |= _heatmap.RefreshIfDateChanged();
+        if (changed)
+        {
+            _backup.Refresh();
+        }
+
+        return changed;
+    }
+
+    /// <summary>次に <see cref="RefreshIfDateChanged"/> で確認するまでの時間（画面側のタイマーに使う）。</summary>
+    public TimeSpan NextDateCheckDelay => DateChangeSchedule.NextCheckDelay(_home.TimeUntilNextDay);
 
     /// <summary>画面どうしの同期を解除する。</summary>
     public void Dispose()

@@ -203,3 +203,10 @@
 - 画面の確認: Android エミュレータ（API 36）で `docs/screenshots/about-link-android.png`（ホームの導線）、`about-light-android.png` / `about-dark-android.png`、`legal-privacy-android.png` / `legal-privacy-dark-android.png`、`legal-terms-android.png` を目視（崩れ・切れ・重なりなし）。WebView 内の https リンクで Chrome が開き WebView は元の文書のまま（`legal-after-link-android.png`）、mailto リンクと「Contact us by email」で Gmail が開くこと、ページ内リンクで何も壊れないことを dumpsys で確認。iOS（iPhone 17 / iOS 27.0）はビルド・起動まで（シミュレータ操作の許可がなく、ホームの下の導線まで進めないため未確認、HUMAN_TODO に記載）
 - verify.sh: ユニットテスト・ビルド・外部通信の禁止は NG なし（残りは後続タスクのファイル・規約の必須項目・PLAN 残タスクのみ）
 - 申し送り: 規約のタスクでは HTML の CSP メタ・`<script>`/`src=`/`<link>` なし・512KB 以下を保つ（`LegalDocumentsTests` が検出）。resx タスクで `AboutTexts` を AppResources に移す。次は日付が変わったとき・復帰時の表示更新
+
+## 2026-11-28 3. 日付が変わったとき・復帰時の表示更新
+- やったこと: Core に `Time/DateChangeSchedule`（次の 0 時の 1 秒後か、最長 1 分ごとに確認する間隔、0 時までの時間）を追加し、`HomeViewModel.TimeUntilNextDay` はこれを使うようにした。`AppSession` に `RefreshIfDateChanged()`（初期化前・同じ日は何もしない。日付が変わればホーム・カレンダー（今月を表示していたら新しい今月へ）・ヒートマップを読み直し、バックアップの催促も読み直す）、`Resume()`（日付が変わっていれば同じ処理、同じ日でも全画面を読み直す）、`NextDateCheckDelay` を追加。App は OnStart の初期化後と OnResume で、繰り返さない DispatcherTimer で確認を回し、OnSleep で止める。テスト23件追加（計1417件）
+- 判断: タイムゾーンや時計の変更にも追いつけるよう 0 時のタイマー1本ではなく最長 1 分ごとに確認する（確認は日付の比較だけで DB には触れない）。バックグラウンドではタイマーを止め、復帰時に読み直す。復帰時、今月を表示していたカレンダーは新しい今月に移し、ユーザーが選んだ過去の月はそのままにする
+- 画面の確認: Android エミュレータ（API 36、root で時計を変更）で 23:59:35 に起動して「Done」を記録（`docs/screenshots/date-before-midnight-android.png` / `date-recorded-before-midnight-android.png`）→ 開いたまま 0 時を過ぎると 11/29・未記録・「1 day since the last time」に変わった（`date-after-midnight-android.png`）。11/30 に起動→ホームへ→12/2 に変えて復帰すると日付・「4 days」・カレンダーが December 2026 で今日の外枠つきに変わった（`date-resume-android.png`）。崩れなし。確認後にアプリのデータを消して自動時刻に戻した。iOS（iPhone 17 / iOS 27.0）は起動→設定アプリ→復帰で落ちずに表示されること（`date-resume-ios.png`）まで（シミュレータは Mac の時計を使うので日付の変化は未確認）
+- verify.sh: ユニットテスト・ビルドは NG なし（残りは後続タスクのファイル・規約の必須項目・PLAN 残タスクのみ）
+- 申し送り: 次はアクセシビリティ。Android で時計を動かして確認するときは `adb root` → `adb shell settings put global auto_time 0` → `adb shell date MMDDhhmmYYYY.ss`、終わったら `auto_time 1` と `adb unroot`

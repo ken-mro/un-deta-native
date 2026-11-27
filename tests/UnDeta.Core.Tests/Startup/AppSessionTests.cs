@@ -286,6 +286,162 @@ public sealed class AppSessionTests : IDisposable
         Assert.NotNull(p.Backup.LastBackupAt);
     }
 
+    // ---- 日付の変化・復帰 ----
+
+    [Fact]
+    public void RefreshIfDateChanged_BeforeStart_DoesNothing()
+    {
+        var p = Create();
+        _clock.Advance(TimeSpan.FromDays(1));
+
+        Assert.False(p.Session.RefreshIfDateChanged());
+
+        Assert.Equal(Day, p.Home.Today);
+        Assert.False(File.Exists(_dbPath));
+    }
+
+    [Fact]
+    public async Task RefreshIfDateChanged_SameDay_ReturnsFalseAndDoesNotReload()
+    {
+        var p = Create();
+        await p.Session.StartAsync();
+        p.Repository.Set(Day, RecordStatus.Done); // 画面を通さずに変えた（同じ日なら読み直さない）
+        _clock.Advance(TimeSpan.FromHours(1));
+
+        Assert.False(p.Session.RefreshIfDateChanged());
+
+        Assert.Equal(RecordStatus.None, p.Home.TodayStatus);
+        Assert.Equal(0, p.Heatmap.DoneCount);
+    }
+
+    [Fact]
+    public async Task RefreshIfDateChanged_NextDay_UpdatesEveryDateScreen()
+    {
+        var p = Create();
+        await p.Session.StartAsync();
+        p.Home.RecordDoneCommand.Execute(null);
+        // 開いたまま 0 時を過ぎた
+        _clock.Set(new DateTimeOffset(2026, 11, 28, 0, 0, 1, TimeSpan.FromHours(9)));
+
+        Assert.True(p.Session.RefreshIfDateChanged());
+
+        var next = Day.AddDays(1);
+        Assert.Equal(next, p.Home.Today);
+        Assert.Equal(RecordStatus.None, p.Home.TodayStatus);
+        Assert.Equal(1, p.Home.DaysSinceLast);
+        Assert.Equal(next, p.Calendar.Today);
+        Assert.Equal(next, p.Heatmap.Today);
+        Assert.Equal(1, p.Heatmap.DoneCount);
+    }
+
+    [Fact]
+    public async Task RefreshIfDateChanged_NewMonth_MovesCalendarToNewMonth()
+    {
+        var p = Create();
+        await p.Session.StartAsync();
+        _clock.Set(new DateTimeOffset(2026, 12, 1, 0, 0, 5, TimeSpan.FromHours(9)));
+
+        Assert.True(p.Session.RefreshIfDateChanged());
+
+        Assert.Equal(12, p.Calendar.Calendar.Month);
+        Assert.True(p.Calendar.IsCurrentMonth);
+    }
+
+    [Fact]
+    public async Task RefreshIfDateChanged_NextDay_UpdatesBackupReminder()
+    {
+        var p = Create();
+        await p.Session.StartAsync();
+        p.Repository.SetMeta(MetaKeys.LastBackupAt, "2026-11-26T00:00:00.000Z");
+        p.Session.RefreshAll();
+        Assert.False(p.Backup.ShouldRemind);
+        // 記録はあるがバックアップから日が経った（30日後）
+        p.Repository.Set(Day, RecordStatus.Done);
+        _clock.Advance(TimeSpan.FromDays(40));
+
+        Assert.True(p.Session.RefreshIfDateChanged());
+
+        Assert.True(p.Backup.ShouldRemind);
+    }
+
+    [Fact]
+    public async Task Resume_AfterStart_ReloadsEveryScreenWithTodaysDate()
+    {
+        var p = Create();
+        await p.Session.StartAsync();
+        p.Repository.Set(Day.AddDays(2), RecordStatus.Little);
+        _clock.Advance(TimeSpan.FromDays(2));
+
+        Assert.True(p.Session.Resume());
+
+        Assert.Equal(Day.AddDays(2), p.Home.Today);
+        Assert.Equal(RecordStatus.Little, p.Home.TodayStatus);
+        Assert.Equal(Day.AddDays(2), p.Calendar.Today);
+        Assert.Equal(1, p.Heatmap.LittleCount);
+    }
+
+    [Fact]
+    public async Task Resume_IntoNewMonth_MovesCalendarFromCurrentMonth()
+    {
+        // 今月を表示したまま中断し、翌月に復帰したら新しい今月を表示する
+        var p = Create();
+        await p.Session.StartAsync();
+        _clock.Set(new DateTimeOffset(2026, 12, 2, 10, 0, 0, TimeSpan.FromHours(9)));
+
+        Assert.True(p.Session.Resume());
+
+        Assert.Equal(12, p.Calendar.Calendar.Month);
+        Assert.True(p.Calendar.IsCurrentMonth);
+    }
+
+    [Fact]
+    public async Task Resume_IntoNewMonth_KeepsPastMonthTheUserChose()
+    {
+        var p = Create();
+        await p.Session.StartAsync();
+        p.Calendar.PreviousMonthCommand.Execute(null);
+        _clock.Set(new DateTimeOffset(2026, 12, 2, 10, 0, 0, TimeSpan.FromHours(9)));
+
+        Assert.True(p.Session.Resume());
+
+        Assert.Equal(10, p.Calendar.Calendar.Month);
+    }
+
+    [Fact]
+    public async Task Resume_SameDay_ReloadsChangedRecords()
+    {
+        var p = Create();
+        await p.Session.StartAsync();
+        p.Repository.Set(Day, RecordStatus.Done);
+
+        Assert.True(p.Session.Resume());
+
+        Assert.Equal(RecordStatus.Done, p.Home.TodayStatus);
+        Assert.Equal(1, p.Calendar.DoneCount);
+    }
+
+    [Fact]
+    public void Resume_BeforeStart_DoesNothing()
+    {
+        var p = Create();
+
+        Assert.False(p.Session.Resume());
+
+        Assert.False(p.Home.HasStorageError);
+        Assert.False(File.Exists(_dbPath));
+    }
+
+    [Fact]
+    public void NextDateCheckDelay_FollowsClock()
+    {
+        var p = Create();
+        _clock.Set(new DateTimeOffset(2026, 11, 27, 23, 59, 30, TimeSpan.FromHours(9)));
+        Assert.Equal(TimeSpan.FromSeconds(31), p.Session.NextDateCheckDelay);
+
+        _clock.Set(new DateTimeOffset(2026, 11, 27, 12, 0, 0, TimeSpan.FromHours(9)));
+        Assert.Equal(DateChangeSchedule.MaxInterval, p.Session.NextDateCheckDelay);
+    }
+
     // ---- 画面どうしの同期 ----
 
     [Fact]

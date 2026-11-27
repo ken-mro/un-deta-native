@@ -65,16 +65,7 @@ public sealed partial class HomeViewModel : ObservableObject
     public bool HasDaysSinceLast => DaysSinceLast is not null;
 
     /// <summary>次のローカル日付の 0 時までの時間（常に正）。画面側で日付の変化を待つタイマーに使う。</summary>
-    public TimeSpan TimeUntilNextDay
-    {
-        get
-        {
-            var now = _clock.Now;
-            var midnight = DateOnly.FromDateTime(now.DateTime).AddDays(1).ToDateTime(TimeOnly.MinValue);
-            var remaining = midnight - now.DateTime;
-            return remaining > TimeSpan.Zero ? remaining : TimeSpan.FromTicks(1);
-        }
-    }
+    public TimeSpan TimeUntilNextDay => DateChangeSchedule.TimeUntilNextDay(_clock.Now);
 
     /// <summary>今日の日付と記録を読み直す（表示時・復帰時・ほかの画面での変更後）。</summary>
     public void Refresh() => TryStorage(() => Load(_clock.Today));
