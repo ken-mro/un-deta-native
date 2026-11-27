@@ -105,3 +105,9 @@
 - 判断: 偽物は製品に入れないようテスト側に置いた（FixedClock は既存どおり Core）。選択ダイアログは同じ文言でも区別できるよう添字を返す。設定保存（SPEC に例示）は meta テーブルで足りるので今回は作らない
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: App 側の実装（タスク 3 の DI）では Launcher 実装の先頭で `ExternalLinks.IsAllowedWebUri` / `IsValidEmailAddress` / `IsValidEmailSubject` を判定してから `Browser.OpenAsync` / `Email.ComposeAsync` を呼ぶ。次は HomeViewModel（`IClock`・`RecordRepository`・`IMotionPreferences` を注入）
+
+## 2026-11-27 2. HomeViewModel
+- やったこと: `src/UnDeta.Core/ViewModels/` に `HomeViewModel`（CommunityToolkit.Mvvm の部分プロパティ: Today / TodayStatus / DaysSinceLast / HasStorageError、IsRecorded・IsDone・IsLittle・HasDaysSinceLast、`RecordDoneCommand` / `RecordLittleCommand` / `UndoTodayCommand`（記録済みのときだけ実行可）、`Refresh()` / `RefreshIfDateChanged()`、`TimeUntilNextDay`、イベント `Celebrated` / `RecordsChanged`）と `Celebration`（Kind＝Done/Little、Style＝Normal/Reduced）を追加。テスト40件追加（計834件）
+- 判断: コンストラクタでは DB に触れない（読み込みは Refresh、起動を妨げない）。記録は押した時点の `clock.Today` に行う（表示が前日のままでも）。取り消しは表示中の日と今日が違えば消さずに表示を新しい日にする。演出の強さは押すたびに IMotionPreferences を読む。保存の失敗（Sqlite/IO/未初期化/新しいスキーマ）は例外にせず HasStorageError を立て、表示中の値は変えず演出もしない。表示文字列は持たない（書式・resx は後続タスク）
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: CalendarViewModel はホームの `RecordsChanged` を購読して読み直し、カレンダーで修正したらホームの `Refresh()` を呼ぶ（同期）。App 側はページ表示・Resume で `Refresh()`、`TimeUntilNextDay` 後（＋少しの余裕）にタイマーで `RefreshIfDateChanged()`、`Celebrated` で演出、`HasStorageError` で保存失敗の表示
