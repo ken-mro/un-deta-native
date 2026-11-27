@@ -63,7 +63,7 @@
 
 ## 6. 規約・ポリシー
 - [x] terms.ja.html / terms.en.html（SPEC の必須項目、インラインスタイルのみ、ダークモード）
-- [ ] privacy.ja.html / privacy.en.html（SPEC の必須項目、App Store / Google Play、OS のバックアップ、バックアップ ZIP の扱い）
+- [x] privacy.ja.html / privacy.en.html（SPEC の必須項目、App Store / Google Play、OS のバックアップ、バックアップ ZIP の扱い）
 - [ ] 規約・ポリシーの記述と実装の整合を確認するテスト（必須見出し、問い合わせ先、外部リソースなし）
 - [ ] ストア申請用の下書き `docs/store/`（App Store の App のプライバシー「データの収集なし」、Google Play のデータセーフティ「収集・共有なし」の回答案、説明文 ja/en）。効能表現なし
 

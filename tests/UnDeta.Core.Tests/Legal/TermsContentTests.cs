@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using UnDeta.Core.Services;
+using static UnDeta.Core.Tests.Legal.LegalHtml;
 
 namespace UnDeta.Core.Tests.Legal;
 
@@ -7,7 +8,7 @@ namespace UnDeta.Core.Tests.Legal;
 /// 利用規約（terms.ja.html / terms.en.html）の中身（SPEC「利用規約・プライバシーポリシー」の必須項目）と、
 /// インラインのスタイルのみ・ダークモードで読めること。
 /// </summary>
-public sealed partial class TermsContentTests
+public sealed class TermsContentTests
 {
     private const string JaPath = "src/UnDeta.App/Resources/Raw/legal/terms.ja.html";
     private const string EnPath = "src/UnDeta.App/Resources/Raw/legal/terms.en.html";
@@ -137,27 +138,4 @@ public sealed partial class TermsContentTests
         Assert.Equal(Headings(Ja).Count, Headings(En).Count);
         Assert.True(Headings(Ja).Count >= 8);
     }
-
-    private static List<string> Headings(string html) =>
-        HeadingRegex().Matches(html).Select(m => TagRegex().Replace(m.Groups[1].Value, string.Empty).Trim()).ToList();
-
-    private static string BodyText(string html)
-    {
-        var start = html.IndexOf("<body>", StringComparison.Ordinal);
-        var body = start >= 0 ? html[start..] : html;
-        body = CommentRegex().Replace(body, string.Empty);
-        return Regex.Replace(TagRegex().Replace(body, " "), @"\s+", " ");
-    }
-
-    [GeneratedRegex("<h[23][^>]*>(.*?)</h[23]>", RegexOptions.Singleline)]
-    private static partial Regex HeadingRegex();
-
-    [GeneratedRegex("<[^>]+>")]
-    private static partial Regex TagRegex();
-
-    [GeneratedRegex("<!--.*?-->", RegexOptions.Singleline)]
-    private static partial Regex CommentRegex();
-
-    [GeneratedRegex(@"20\d\d年\d{1,2}月\d{1,2}日|[A-Z][a-z]+ \d{1,2}, 20\d\d")]
-    private static partial Regex DateRegex();
 }
