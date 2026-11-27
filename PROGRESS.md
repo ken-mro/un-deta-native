@@ -51,3 +51,9 @@
 - 判断: 「低い横向き」は 高さ < 480 かつ 幅 > 高さ（縦長の小さい窓は対象外）。MAUI の Window はレイアウト前に -1 を返すため、0 以下・NaN・無限大は例外にせず、幅なら Compact、高さなら低い横向きではないとして扱う。判定結果が等しければ組み直し不要にできるよう値型（record struct）にした
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: 画面側（PLAN「画面に AdaptiveLayout を適用」）では `Window.SizeChanged` で `AdaptiveLayout.For(Width, Height)` を呼び、前回と違うときだけ反映する。次は SQLite のリポジトリ
+
+## 2026-11-27 1. SQLite のリポジトリ（RecordRepository）
+- やったこと: `src/UnDeta.Core/Storage/` に `RecordRepository`（`Initialize` / `Get` / `Set` / `Delete` / `GetRange`（両端含む）/ `GetAll` / `Count` / `GetMeta` / `SetMeta` / `DeleteMeta`）、`SchemaMigrator`（`user_version` を読んで未適用の段を1段ずつトランザクションで適用）、`SchemaMigration`、`UnsupportedSchemaVersionException`、`MetaKeys.LastBackupAt` を追加。テスト52件追加（計355件）: 列定義・CHECK 制約（0/2/4/-1 を拒否）・新しい user_version の拒否・移行失敗時のロールバック・上書き時の updated_at・うるう日／年跨ぎの期間・SQL 風の meta 値・操作後にファイルを移動できること
+- 判断: API は同期（Microsoft.Data.Sqlite の非同期は実質同期のため。ViewModel 側で必要なら Task.Run）。接続は操作ごとに開閉し `Pooling=false`（復元で DB ファイルを差し替えられるように）。PRAGMA はパラメータ化できないので、各移行の SQL 末尾に `PRAGMA user_version = N` をリテラルで書き、適用後に値を検証（設定し忘れはロールバック）。`updated_at` は JS の toISOString と同じ `yyyy-MM-ddTHH:mm:ss.fffZ`。DB 内の不正な日付・状態は `InvalidDataException`（値を含めない）。戻り値は日付順の読み取り専用辞書
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: 統合・上書きのタスクでは `internal OpenInitialized()` で接続を取り、1つのトランザクションで適用する。`FormatUtc` も internal で再利用可。App 側は `Path.Combine(FileSystem.AppDataDirectory, "undeta.db3")` で生成し、起動時に `Initialize` を例外を握りつぶさずに（起動は妨げずに）呼ぶ
