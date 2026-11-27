@@ -66,6 +66,22 @@ public static class AppTexts
     public static HeatmapTexts Heatmap() => new((done, little) =>
         $"Days with Done in the past year: {DisplayFormat.DayCount(done, Language)} (a little: {DisplayFormat.DayCount(little, Language)})");
 
+    public static HeatmapSectionTexts HeatmapSection() => new()
+    {
+        SectionTitle = "History",
+        Hint = "Days with Done and A little are shown in color (view only). To fix or undo a record, use the calendar above.",
+        MonthLabel = month => Language == DisplayLanguage.Japanese
+            ? month.ToString(CultureInfo.InvariantCulture) + "\u6708"
+            : CultureInfo.InvariantCulture.DateTimeFormat.GetAbbreviatedMonthName(month),
+        WeekdayLabels = Language == DisplayLanguage.Japanese
+            ? ["", "\u6708", "", "\u6c34", "", "\u91d1", ""]
+            : ["", "Mon", "", "Wed", "", "Fri", ""],
+        LegendDone = "Done",
+        LegendLittle = "A little",
+        LegendNone = "Not recorded",
+        StorageError = "Could not load the records.",
+    };
+
     public static BackupTexts Backup() => new()
     {
         ShareTitle = "Save backup",

@@ -18,10 +18,11 @@ public partial class MainPage : ContentPage
 	private readonly List<(BoxView View, CelebrationSparkle Sparkle)> _sparkles = [];
 	private int _celebrationGeneration;
 
-	public MainPage(HomeLabels labels, CalendarLabels calendar, AppSession session)
+	public MainPage(HomeLabels labels, CalendarLabels calendar, HeatmapLabels heatmap, AppSession session)
 	{
 		ArgumentNullException.ThrowIfNull(labels);
 		ArgumentNullException.ThrowIfNull(calendar);
+		ArgumentNullException.ThrowIfNull(heatmap);
 		ArgumentNullException.ThrowIfNull(session);
 
 		InitializeComponent();
@@ -29,6 +30,7 @@ public partial class MainPage : ContentPage
 		_labels = labels;
 		BindingContext = labels;
 		MonthCalendar.BindingContext = calendar;
+		HistoryHeatmap.BindingContext = heatmap;
 		CelebrationLayer.Margin = new Thickness(0, CelebrationEffect.TopOffset, 0, 0);
 		CelebrationText.SetAppThemeColor(Label.TextColorProperty, Theme("TextLight"), Theme("TextDark"));
 	}

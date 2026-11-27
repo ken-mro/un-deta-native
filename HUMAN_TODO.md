@@ -27,3 +27,4 @@
 - [ ] 依存は `Directory.Packages.props` の5パッケージだけ。定期的に `dotnet list package --vulnerable --include-transitive` と `dotnet list package --outdated` を確認し、更新は人間が行う（公開から7日以上たった版を選ぶ。更新後は `dotnet restore --force-evaluate` でロックファイルを作り直す）
 - [ ] .NET / MAUI ワークロード / Xcode の更新（MAUI の対応 Xcode バージョンに注意）
 - [ ] 効果音・触覚フィードバックは未決定（PWA 版で検討中）。入れる場合は仕様を更新する
+- （ヒートマップ表示）iOS シミュレータの操作（スクロール）の許可がなく、ヒートマップ部分の iOS での見た目は未確認。Android では確認済み。シミュレータの操作を許可するか、手元で下までスクロールして確認してください

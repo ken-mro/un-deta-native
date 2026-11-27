@@ -1,0 +1,64 @@
+namespace UnDeta.Core.ViewModels;
+
+/// <summary>
+/// ヒートマップの欄の文言（SPEC「機能」5）。App が resx から作って渡す（Core は表示文字列を直書きしない）。
+/// 読み上げのまとめの文言は <see cref="HeatmapTexts"/>（<see cref="HeatmapViewModel"/> が使う）。
+/// </summary>
+public sealed record HeatmapSectionTexts
+{
+    private const int DaysPerWeek = 7;
+
+    private readonly string _sectionTitle = null!;
+    private readonly string _hint = null!;
+    private readonly Func<int, string> _monthLabel = null!;
+    private readonly IReadOnlyList<string> _weekdayLabels = null!;
+    private readonly string _legendDone = null!;
+    private readonly string _legendLittle = null!;
+    private readonly string _legendNone = null!;
+    private readonly string _storageError = null!;
+
+    /// <summary>欄の見出し（「これまでの記録」）。</summary>
+    public required string SectionTitle { get => _sectionTitle; init => _sectionTitle = NotNull(value); }
+
+    /// <summary>説明（見るだけで、修正はカレンダーから）。</summary>
+    public required string Hint { get => _hint; init => _hint = NotNull(value); }
+
+    /// <summary>列の上の月の見出し（月の番号 1〜12）→「12月」/「Dec」。</summary>
+    public required Func<int, string> MonthLabel { get => _monthLabel; init => _monthLabel = NotNull(value); }
+
+    /// <summary>
+    /// 行の左の曜日の見出し（日曜始まりでちょうど7つ。出さない行は空文字）。渡した配列は写して読み取り専用にする。
+    /// </summary>
+    public required IReadOnlyList<string> WeekdayLabels
+    {
+        get => _weekdayLabels;
+        init
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (value.Count != DaysPerWeek || value.Any(v => v is null))
+            {
+                throw new ArgumentException("曜日の見出しは7つ必要です。", nameof(value));
+            }
+            _weekdayLabels = Array.AsReadOnly(value.ToArray());
+        }
+    }
+
+    /// <summary>凡例「出た」。</summary>
+    public required string LegendDone { get => _legendDone; init => _legendDone = NotNull(value); }
+
+    /// <summary>凡例「ちょっと出た」。</summary>
+    public required string LegendLittle { get => _legendLittle; init => _legendLittle = NotNull(value); }
+
+    /// <summary>凡例「未記録」。</summary>
+    public required string LegendNone { get => _legendNone; init => _legendNone = NotNull(value); }
+
+    /// <summary>記録を読み込めなかった。</summary>
+    public required string StorageError { get => _storageError; init => _storageError = NotNull(value); }
+
+    private static T NotNull<T>(T value)
+        where T : class
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        return value;
+    }
+}

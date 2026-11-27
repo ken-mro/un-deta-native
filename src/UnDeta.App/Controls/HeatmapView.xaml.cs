@@ -1,0 +1,195 @@
+using System.ComponentModel;
+using UnDeta.Core.Theme;
+using UnDeta.Core.ViewModels;
+
+namespace UnDeta.App.Controls;
+
+/// <summary>
+/// 直近1年のヒートマップ。BindingContext は <see cref="HeatmapLabels"/>。マスの位置・状態は
+/// <see cref="HeatmapLabels.Cells"/>、大きさ・色は <see cref="HeatmapCellAppearance"/>（どちらも Core）から決め、
+/// ここは描くだけ。見るだけなので、グリッドは入力を受けない。
+/// </summary>
+public partial class HeatmapView : ContentView
+{
+	private readonly HeatmapDrawable _drawable = new();
+	private HeatmapLabels? _labels;
+	private bool _scrollPending = true;
+
+	public HeatmapView()
+	{
+		InitializeComponent();
+		HeatmapGrid.Drawable = _drawable;
+		GridScroll.SizeChanged += (_, _) => ScrollToLatest();
+	}
+
+	protected override void OnHandlerChanged()
+	{
+		base.OnHandlerChanged();
+		if (Application.Current is { } app)
+		{
+			// 色はライト／ダークで描き直す（GraphicsView は AppThemeBinding を使えないため）
+			app.RequestedThemeChanged -= OnThemeChanged;
+			if (Handler is not null)
+			{
+				app.RequestedThemeChanged += OnThemeChanged;
+			}
+		}
+	}
+
+	private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => HeatmapGrid.Invalidate();
+
+	protected override void OnBindingContextChanged()
+	{
+		base.OnBindingContextChanged();
+		if (_labels is not null)
+		{
+			_labels.PropertyChanged -= OnLabelsChanged;
+		}
+
+		_labels = BindingContext as HeatmapLabels;
+		if (_labels is not null)
+		{
+			_labels.PropertyChanged += OnLabelsChanged;
+		}
+		_drawable.Labels = _labels;
+		BuildLegend();
+		HeatmapGrid.Invalidate();
+		_scrollPending = true;
+		ScrollToLatest();
+	}
+
+	private void OnLabelsChanged(object? sender, PropertyChangedEventArgs e)
+	{
+		if (e.PropertyName is nameof(HeatmapLabels.Cells) or null or "")
+		{
+			HeatmapGrid.Invalidate();
+		}
+		if (e.PropertyName is nameof(HeatmapLabels.ColumnCount) or null or "")
+		{
+			// 日付が変わって列が増えたら、もう一度最新の週を見せる
+			_scrollPending = true;
+			Dispatcher.Dispatch(ScrollToLatest);
+		}
+	}
+
+	/// <summary>最新の週（右端）が見えるようにずらす（表示の最初と列が変わったときだけ。ユーザーのスクロールは保つ）。</summary>
+	private void ScrollToLatest()
+	{
+		if (!_scrollPending || _labels is null || GridScroll.Width <= 0)
+		{
+			return;
+		}
+		_scrollPending = false;
+		var offset = HeatmapCellAppearance.ScrollOffsetToEnd(_labels.ColumnCount, GridScroll.Width);
+		Dispatcher.Dispatch(async () => await GridScroll.ScrollToAsync(offset, 0, false));
+	}
+
+	private void BuildLegend()
+	{
+		LegendLayout.Children.Clear();
+		if (_labels is null)
+		{
+			return;
+		}
+
+		foreach (var item in _labels.Legend)
+		{
+			var swatch = new BoxView
+			{
+				WidthRequest = HeatmapCellAppearance.CellSize,
+				HeightRequest = HeatmapCellAppearance.CellSize,
+				CornerRadius = HeatmapCellAppearance.CornerRadius,
+				VerticalOptions = LayoutOptions.Center,
+			};
+			swatch.SetAppThemeColor(BoxView.ColorProperty, Theme(item.Color.LightKey), Theme(item.Color.DarkKey));
+			AutomationProperties.SetIsInAccessibleTree(swatch, false);
+
+			var text = new Label
+			{
+				Text = item.Text,
+				Style = (Style)Application.Current!.Resources["Caption"],
+				VerticalTextAlignment = TextAlignment.Center,
+			};
+
+			var entry = new HorizontalStackLayout
+			{
+				Spacing = 6,
+				Margin = new Thickness(0, 2, 16, 2),
+				Children = { swatch, text },
+			};
+			LegendLayout.Children.Add(entry);
+		}
+	}
+
+	internal static Color Theme(string key) =>
+		Application.Current?.Resources.TryGetValue(key, out var value) == true && value is Color color
+			? color
+			: Colors.Transparent;
+
+	/// <summary>グリッドの描画（月の見出し・曜日・マス・今日の外枠）。</summary>
+	private sealed class HeatmapDrawable : IDrawable
+	{
+		public HeatmapLabels? Labels { get; set; }
+
+		public void Draw(ICanvas canvas, RectF dirtyRect)
+		{
+			if (Labels is not { } labels)
+			{
+				return;
+			}
+
+			var dark = Application.Current?.RequestedTheme == AppTheme.Dark;
+			Color Pick(ThemeColor c) => Theme(dark ? c.DarkKey : c.LightKey);
+
+			const float cell = (float)HeatmapCellAppearance.CellSize;
+			const float radius = (float)HeatmapCellAppearance.CornerRadius;
+
+			// 月・曜日の見出し
+			canvas.FontColor = Pick(HeatmapCellAppearance.LabelColor);
+			canvas.FontSize = (float)HeatmapCellAppearance.LabelFontSize;
+			foreach (var header in labels.MonthHeaders)
+			{
+				var (x, _) = HeatmapCellAppearance.CellOrigin(header.Column, 0);
+				canvas.DrawString(header.Text, (float)x, (float)HeatmapCellAppearance.Padding,
+					(float)HeatmapCellAppearance.MonthLabelMinWidth * 2, (float)HeatmapCellAppearance.MonthRowHeight,
+					HorizontalAlignment.Left, VerticalAlignment.Center);
+			}
+			for (var row = 0; row < labels.WeekdayLabels.Count; row++)
+			{
+				var text = labels.WeekdayLabels[row];
+				if (text.Length == 0)
+				{
+					continue;
+				}
+				var centerY = (float)HeatmapCellAppearance.RowCenterY(row);
+				canvas.DrawString(text, (float)HeatmapCellAppearance.Padding, centerY - cell,
+					(float)HeatmapCellAppearance.WeekdayColumnWidth, cell * 2,
+					HorizontalAlignment.Left, VerticalAlignment.Center);
+			}
+
+			// マス
+			HeatmapCell? today = null;
+			foreach (var c in labels.Cells)
+			{
+				var (x, y) = HeatmapCellAppearance.CellOrigin(c.Column, c.Row);
+				canvas.FillColor = Pick(c.Color);
+				canvas.FillRoundedRectangle((float)x, (float)y, cell, cell, radius);
+				if (c.IsToday)
+				{
+					today = c;
+				}
+			}
+
+			// 今日の外枠（outline: 2px、outline-offset: 1px）
+			if (today is not null)
+			{
+				var (x, y) = HeatmapCellAppearance.CellOrigin(today.Column, today.Row);
+				var width = (float)HeatmapCellAppearance.OutlineWidth;
+				var inset = (float)HeatmapCellAppearance.OutlineOffset + (width / 2);
+				canvas.StrokeColor = Pick(HeatmapCellAppearance.TodayOutline);
+				canvas.StrokeSize = width;
+				canvas.DrawRoundedRectangle((float)x - inset, (float)y - inset, cell + (inset * 2), cell + (inset * 2), radius + inset);
+			}
+		}
+	}
+}

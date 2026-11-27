@@ -72,6 +72,7 @@ public static class MauiProgram
 			sp.GetRequiredService<RecordRepository>(),
 			sp.GetRequiredService<IClock>(),
 			AppTexts.Heatmap()));
+		services.AddSingleton(sp => new HeatmapLabels(sp.GetRequiredService<HeatmapViewModel>(), AppTexts.HeatmapSection()));
 		services.AddSingleton(sp => new BackupViewModel(
 			sp.GetRequiredService<RecordRepository>(),
 			sp.GetRequiredService<IClock>(),
