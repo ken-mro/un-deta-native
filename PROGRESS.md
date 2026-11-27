@@ -23,3 +23,8 @@
 - やったこと: `src/UnDeta.Core/Time/DateKey.cs` に `ToKey` / `IsValid` / `TryParse` / `Parse` / `AddDays` / `DiffDays`（b - a）を追加。`DateOnly` の DayNumber で計算し夏時間の影響なし。テスト63件追加（計70件）: 月末・うるう年（2000/1900/2024）・年跨ぎ・往復・不正形式
 - 判断: 数字は ASCII の 0〜9 のみ受け付ける（.NET の `\d`・`char.IsDigit` は全角やアラビア数字も通すため）。末尾改行も拒否。年 0000 は `DateOnly` で表せないため無効（PWA は有効だが実用上影響なし）。範囲外の加算は `ArgumentOutOfRangeException`、不正キーは `FormatException`（メッセージに値を含めない）
 - 申し送り: 今日のキーは `DateKey.ToKey(clock.Today)` で得る。次は記録の型（状態 0/1/3、旧値 2 の正規化）
+
+## 2026-11-27 1. 記録の型（RecordStatus）
+- やったこと: `src/UnDeta.Core/Records/` に `RecordStatus`（None=0 / Done=1 / Little=3、2 は定義しない）と `RecordStatuses`（`IsRecorded` / `IsDefined` / `IsValidStoredValue` / `TryNormalize` / `ToStoredValue` / `FromStoredValue` / `Normalize`）を追加。テスト51件追加（計121件）
+- 判断: 外部入力は `TryNormalize(long)` で 0〜3 を受け付け、旧値 2 と 0 は None に、その他は false（呼び出し側で拒否）。DB 値は 1 / 3 のみ（SPEC の CHECK 制約と同じ）。`Normalize` は日付キー→生の値の集まりを検証し、不正な日付・状態は `FormatException`（メッセージに値を含めない、`ArgumentOutOfRangeException.ActualValue` も設定しない）
+- 申し送り: SQLite リポジトリでは `ToStoredValue` / `FromStoredValue`、バックアップ ZIP・PWA 文字列の読み込みでは `TryNormalize` / `Normalize` を使う。次は「前回の『出た』から N日」（since.js）
