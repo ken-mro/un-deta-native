@@ -111,3 +111,9 @@
 - 判断: コンストラクタでは DB に触れない（読み込みは Refresh、起動を妨げない）。記録は押した時点の `clock.Today` に行う（表示が前日のままでも）。取り消しは表示中の日と今日が違えば消さずに表示を新しい日にする。演出の強さは押すたびに IMotionPreferences を読む。保存の失敗（Sqlite/IO/未初期化/新しいスキーマ）は例外にせず HasStorageError を立て、表示中の値は変えず演出もしない。表示文字列は持たない（書式・resx は後続タスク）
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: CalendarViewModel はホームの `RecordsChanged` を購読して読み直し、カレンダーで修正したらホームの `Refresh()` を呼ぶ（同期）。App 側はページ表示・Resume で `Refresh()`、`TimeUntilNextDay` 後（＋少しの余裕）にタイマーで `RefreshIfDateChanged()`、`Celebrated` で演出、`HasStorageError` で保存失敗の表示
+
+## 2026-11-27 2. CalendarViewModel
+- やったこと: `src/UnDeta.Core/ViewModels/CalendarViewModel.cs`（Today / Calendar（MonthCalendar）/ Year・Month・MonthKey・Weeks・DoneCount・LittleCount・IsCurrentMonth、`PreviousMonthCommand` / `NextMonthCommand` / `ShowCurrentMonthCommand`、`EditDayCommand`（未来・空きマスは実行不可）、`SetStatus` / `ClearRecord`、`Refresh` / `RefreshIfDateChanged`、`SyncWith(HomeViewModel)`＝双方向の読み直し（IDisposable で解除）、`RecordsChanged`）と `CalendarEditTexts`（ダイアログの文言は App が resx から渡す）、保存失敗の判定を共通化した `StorageFailures`（HomeViewModel も使う）を追加。テスト56件追加（計890件）
+- 判断: 修正ダイアログは常に「出た／ちょっと出た／記録を消す」＋キャンセル（「記録を消す」を破壊的に表示、添字で判定）。未来の日は押した時点の `clock.Today` で再判定して触らない（時計を戻して残った未来の記録も消さない）。同じ状態への変更・記録なしの削除は書き込まず通知もしない。表示する月は今月より先にしない（Load で今月に抑える）。日付が変わったとき今月を表示していれば新しい今月へ、過去の月なら維持。ホームからの同期では演出しない（Refresh のみ）。読み込み失敗時は月を移動しない
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: App 側は `calendar.SyncWith(home)` を1回呼んで保持、ページ表示・Resume で `Refresh()`、日付変化のタイマーで `RefreshIfDateChanged()`。マスのタップは `EditDayCommand`（CommandParameter に CalendarDay）。次は HeatmapViewModel（`YearHeatmap`、読み上げ用の集計。ホーム・カレンダーの RecordsChanged で読み直す）

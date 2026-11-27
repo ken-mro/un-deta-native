@@ -1,6 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Data.Sqlite;
 using UnDeta.Core.Records;
 using UnDeta.Core.Services;
 using UnDeta.Core.Storage;
@@ -155,8 +154,7 @@ public sealed partial class HomeViewModel : ObservableObject
         {
             action();
         }
-        catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException
-            or InvalidOperationException or UnsupportedSchemaVersionException or FormatException)
+        catch (Exception ex) when (StorageFailures.IsStorageFailure(ex))
         {
             HasStorageError = true;
             return false;
