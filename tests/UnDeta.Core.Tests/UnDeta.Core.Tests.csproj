@@ -13,4 +13,8 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- PWA 版のバックアップ文字列のテストベクタ（reference/ は読むだけ。テストの出力先にコピーして使う） -->
+    <None Include="..\..\reference\pwa\backup-string-vectors.json" Link="TestVectors\backup-string-vectors.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

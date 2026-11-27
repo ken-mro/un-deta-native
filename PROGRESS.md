@@ -87,3 +87,9 @@
 - 判断: 入力の検証は退避の前（不正な入力で前回の退避を消さない）。退避の失敗として IOException / UnauthorizedAccessException / SqliteException / InvalidOperationException を `SafetyBackupException` に包み、適用時の例外（SqliteException など）はそのまま投げる。退避から戻す操作も通常の `Overwrite`（その時点の状態が新しい退避になる）
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: BackupViewModel は `new BackupRestorer(repo, exporter, FileSystem.AppDataDirectory)` を使い、`SafetyBackupException` なら「退避に失敗したので復元していない」旨を出す。次は PWA 版バックアップ文字列のデコード（`reference/pwa/src/lib/backup-codec.js`、テストベクタ `backup-string-vectors.json`）
+
+## 2026-11-27 1. PWA 版バックアップ文字列のデコード（PwaBackupString）
+- やったこと: `src/UnDeta.Core/Backup/` に `PwaBackupString`（`Decode`＝旧値 2 を捨てた「出た」「ちょっと出た」だけ／`DecodeRaw`＝JS の decodeBackup と同じ生の 1/2/3、どちらも日付順・読み取り専用）、`PwaBackupStringError`（Empty / TooLong / Malformed / UnknownVersion / Checksum＝JS の code と1対1）、`PwaBackupStringException`（文言は PWA と同じ、入力を含めない）を追加。テストは `reference/pwa/backup-string-vectors.json` をテスト csproj でリンクして出力先にコピーし、cases 6・invalid 4・legacy 1 の全件を検証。ほかに空白・長さの境界（50,000／100,000）・版・余りビット・CRC・開始日／記録が 9999-12-31 を超える場合など、テスト65件追加（計659件）
+- 判断: JS の `\s` と .NET の `\s`/`char.IsWhiteSpace` は U+0085・U+FEFF の扱いが違うため、空白は JS と同じ集合（Zs＋\t\n\v\f\r・U+2028/2029/FEFF）を自前で判定。base64url の文字も ASCII だけを受け付ける。エンコードはネイティブ版では使わないので移植しない（テストでは独立に実装した組み立てヘルパーで境界の文字列を作り、ベクタと一致することも確認）。文言の resx 化は後続の resx タスクで（Error から引く）
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: BackupViewModel の「PWA 文字列の読み込み」は `PwaBackupString.Decode(text)` → `PwaBackupStringException.Error` で文言を出し分け → 件数確認 → `repo.AnalyzeImport(records)` → `BackupRestorer.Overwrite/Merge`（ZIP の復元と同じ流れ）。次はバックアップ催促の判定（`reference/pwa/src/lib/backup-reminder.js`、`MetaKeys.LastBackupAt`）
