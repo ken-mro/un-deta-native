@@ -39,3 +39,9 @@
 - 判断: 月キーの年は 1〜9999（DateKey と揃え、PWA の 0000 は無効）。`CanGoPrev` は PWA では常に true だが、0001-01 だけ false にした（AddMonths が範囲外になるため）。不正な月・日付キーは `FormatException`、範囲外の年月は `ArgumentOutOfRangeException`（メッセージに値を含めない）。Weeks は読み取り専用コレクション
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: CalendarViewModel では `MonthCalendar.Build(records, monthKey, DateKey.ToKey(clock.Today))` と `MonthKey.AddMonths` を使い、`CanGoNext` で次ボタンを無効化する。次はヒートマップのモデル（heatmap.js、`dayOfWeek` は `DateOnly.DayOfWeek` で代用可）
+
+## 2026-11-27 1. ヒートマップのモデル（YearHeatmap）
+- やったこと: `src/UnDeta.Core/Heatmap/` に `HeatmapDay`（日付キー・日付・状態・今日）と `YearHeatmap.Build`（文字列キー版／`DateOnly` 版）を追加。heatmap.js と同じ: 今日を含む直近365日を日曜始まり7マスの週の列に並べ、範囲外は null、未記録扱い（0・旧値 2・未知の値）、列数は JS のループと同じ。読み上げ用に範囲内の `DoneCount` / `LittleCount` / `RecordedCount`。テスト31件追加（計265件）: 今日が金・土・日曜、うるう日を含む範囲、範囲前後・未来の記録を数えない、月見出し
+- 判断: 月見出しは PWA の「N月」文字列ではなく月の番号（int?）で持つ（言語別の書式化は後の「表示用の書式」タスクで）。9999-12-31 でもグリッドの先の日付を作らず null にする。グリッドの開始が 0001-01-01 より前になる今日は `ArgumentOutOfRangeException`、不正な今日キーは `FormatException`（値を含めない）
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: HeatmapViewModel では `YearHeatmap.Build(records, clock.Today)` を使い、読み上げ文言は `DoneCount` / `LittleCount` から作る。次はレイアウト判定 `AdaptiveLayout`（SPEC「折りたたみ端末・大画面・回転」の 600 / 840 / 高さ 480 の境界）
