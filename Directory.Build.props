@@ -1,0 +1,21 @@
+<Project>
+  <!-- 全プロジェクト共通の設定。依存のセキュリティ設定を弱めないこと（CLAUDE.md） -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+
+    <!-- ロックファイル（packages.lock.json）で依存を固定する。verify.sh は locked-mode で復元する -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <!-- 既知の脆弱性を直接・推移的依存の両方で監査し、見つかったら失敗させる -->
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <WarningsAsErrors>$(WarningsAsErrors);NU1900;NU1901;NU1902;NU1903;NU1904;NU1605</WarningsAsErrors>
+
+    <!-- XAML はコンパイル済みバインディング（x:DataType）を必須にする -->
+    <WarningsAsErrors>$(WarningsAsErrors);XC0022;XC0023;XC0025</WarningsAsErrors>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="うんちが出たかどうかだけを、1タップで記録する日記アプリ。">
+  <meta name="theme-color" content="#fbf8f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1714" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="うん、出た。">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>うん、出た。</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./src/styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <h1 class="app-title">うん、出た。</h1>
+    <p class="today" data-testid="today"></p>
+    <p class="local-only">データはこの端末の中だけに保存されます。どこにも送信しません。</p>
+  </header>
+
+  <main class="app-main">
+    <section class="install-banner" id="install-banner" aria-labelledby="install-heading" hidden>
+      <h2 id="install-heading">ホーム画面に追加してください</h2>
+      <p><strong>このままだと記録が消える可能性があります。</strong>ブラウザは、しばらく開かなかったサイトのデータを自動で削除することがあります。ホーム画面に追加して、そこから開いて使ってください。</p>
+      <details class="install-guide" data-testid="install-guide" data-os="other">
+        <summary>追加のしかた</summary>
+        <ol data-guide-os="ios" hidden>
+          <li>このページを <strong>Safari</strong> で開きます（ほかのアプリの中のブラウザでは追加できないことがあります）。</li>
+          <li>画面下（iPad は右上）の<strong>共有</strong>ボタン（四角から矢印が出ているアイコン）を押します。</li>
+          <li>メニューを下へスクロールして<strong>「ホーム画面に追加」</strong>を選び、「追加」を押します。</li>
+          <li>以後は、ホーム画面の「うん、出た。」アイコンから開いてください。</li>
+        </ol>
+        <ol data-guide-os="android" hidden>
+          <li>このページを <strong>Chrome</strong> で開きます。</li>
+          <li>右上の<strong>メニュー</strong>（︙）を押します。</li>
+          <li><strong>「ホーム画面に追加」</strong>または<strong>「アプリをインストール」</strong>を選び、画面の案内に従って追加します。</li>
+          <li>以後は、ホーム画面の「うん、出た。」アイコンから開いてください。</li>
+        </ol>
+        <ol data-guide-os="other" hidden>
+          <li>スマートフォンで開いて、ホーム画面に追加して使うのがおすすめです。</li>
+          <li>パソコンの Chrome / Edge では、アドレスバー右側のインストールアイコン、またはメニューの「アプリをインストール」から追加できます。</li>
+          <li>追加できない環境では、こまめにバックアップ（下の「バックアップ」）をとってください。</li>
+        </ol>
+      </details>
+    </section>
+
+    <section class="reminder" id="backup-reminder" aria-labelledby="reminder-heading" hidden>
+      <h2 id="reminder-heading">バックアップしておく？</h2>
+      <p id="reminder-text"></p>
+      <div class="row">
+        <button type="button" class="btn-secondary" id="btn-reminder-go">バックアップする</button>
+        <button type="button" class="btn-link" id="btn-reminder-later">あとで</button>
+      </div>
+    </section>
+
+    <section class="record" aria-labelledby="record-heading">
+      <h2 id="record-heading" class="visually-hidden">今日の記録</h2>
+      <p class="today-status" data-testid="today-status" role="status" aria-live="polite"></p>
+      <div class="celebration" data-testid="celebration" aria-hidden="true" hidden>
+        <span class="celebration-text"></span>
+        <span class="sparkle"></span><span class="sparkle"></span><span class="sparkle"></span><span class="sparkle"></span><span class="sparkle"></span><span class="sparkle"></span>
+      </div>
+      <div class="record-buttons">
+        <button type="button" class="btn-done" id="btn-done" aria-pressed="false">
+          <svg class="poo" viewBox="112 76 288 334" aria-hidden="true" focusable="false">
+            <g class="poo-body">
+              <rect x="128" y="300" width="256" height="96" rx="48"/>
+              <rect x="164" y="222" width="184" height="90" rx="45"/>
+              <rect x="200" y="156" width="112" height="76" rx="38"/>
+              <path d="M212 180Q220 120 262 92Q252 118 270 132Q300 150 300 180Z"/>
+            </g>
+            <g class="poo-shine">
+              <rect x="150" y="314" width="70" height="14" rx="7"/>
+              <rect x="184" y="236" width="50" height="12" rx="6"/>
+              <rect x="218" y="170" width="30" height="10" rx="5"/>
+            </g>
+            <g class="poo-face">
+              <circle cx="218" cy="334" r="13"/>
+              <circle cx="294" cy="334" r="13"/>
+              <path d="M232 362q24 20 48 0" fill="none" stroke-width="10" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <span class="btn-label">出た</span>
+        </button>
+        <button type="button" class="btn-little" id="btn-little" aria-pressed="false">
+          <svg class="poo poo-mini" viewBox="0 2 64 50" aria-hidden="true" focusable="false">
+            <g class="poo-body">
+              <rect x="6" y="22" width="52" height="26" rx="13"/>
+              <path d="M19 30Q21 18 33 9Q31 16 36 19Q44 23 45 30Z"/>
+            </g>
+            <g class="poo-face">
+              <circle cx="24" cy="34" r="3"/>
+              <circle cx="40" cy="34" r="3"/>
+            </g>
+          </svg>
+          <span class="btn-label">ちょっと出た</span>
+        </button>
+      </div>
+      <p class="since" data-testid="since" hidden></p>
+      <button type="button" class="btn-link" id="btn-clear-today" hidden>今日の記録を取り消す</button>
+      <p class="save-error" id="save-error" role="alert" hidden>記録を保存できませんでした。ブラウザの設定（プライベートブラウズなど）をご確認ください。</p>
+    </section>
+
+    <section class="calendar" id="calendar" aria-labelledby="calendar-heading">
+      <h2 id="calendar-heading">カレンダー</h2>
+      <div class="calendar-nav">
+        <button type="button" class="calendar-nav-btn" data-cal-nav="prev" aria-label="前の月">‹</button>
+        <p class="calendar-heading-text" aria-live="polite">
+          <span class="calendar-title" data-testid="calendar-title"></span>
+          <span class="calendar-summary" data-testid="calendar-summary"></span>
+        </p>
+        <button type="button" class="calendar-nav-btn" data-cal-nav="next" aria-label="次の月">›</button>
+      </div>
+      <div class="calendar-weekdays" data-testid="calendar-weekdays" aria-hidden="true">
+        <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+      </div>
+      <div class="calendar-grid" role="group"></div>
+    </section>
+
+    <section class="history" aria-labelledby="history-heading">
+      <h2 id="history-heading">これまでの記録</h2>
+      <p class="hint">「出た」「ちょっと出た」日を色で表示します（見るだけです）。修正や取り消しは上の「カレンダー」から行えます。</p>
+      <div class="heatmap-scroll" id="heatmap"></div>
+      <ul class="legend" aria-label="凡例">
+        <li><span class="legend-swatch" data-status="1" aria-hidden="true"></span>出た</li>
+        <li><span class="legend-swatch" data-status="3" aria-hidden="true"></span>ちょっと出た</li>
+        <li><span class="legend-swatch" data-status="0" aria-hidden="true"></span>未記録</li>
+      </ul>
+    </section>
+
+    <section class="backup" id="backup" aria-labelledby="backup-heading">
+      <h2 id="backup-heading">バックアップ</h2>
+      <p class="hint">記録を短い文字列にして保存できます。機種変更や、もしものときに使います。</p>
+
+      <h3>書き出す</h3>
+      <label class="field-label" for="export-text">バックアップ用の文字列</label>
+      <textarea id="export-text" class="code-box" rows="3" readonly spellcheck="false" autocomplete="off"></textarea>
+      <div class="row">
+        <button type="button" class="btn-secondary" id="btn-copy">コピー</button>
+        <span class="muted" id="last-backup"></span>
+      </div>
+      <details class="qr-details">
+        <summary>QRコードで表示</summary>
+        <div class="qr-box" id="qr-box"></div>
+        <p class="hint" data-testid="qr-note">別の端末のカメラで読み取ると、同じ文字列を取り出せます。取り出した文字列は、その端末の<strong>このアプリの中</strong>で「読み込む」に貼り付けてください（QR を開いただけでは記録は移りません）。</p>
+      </details>
+
+      <h3>読み込む</h3>
+      <label class="field-label" for="import-text">バックアップの文字列を貼り付け</label>
+      <textarea id="import-text" class="code-box" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      <div class="row">
+        <button type="button" class="btn-secondary" id="btn-import">読み込む</button>
+      </div>
+      <p class="form-error" id="import-error" role="alert"></p>
+      <p class="form-status" id="backup-status" role="status" aria-live="polite"></p>
+
+      <details class="device-change">
+        <summary>機種変更するときは</summary>
+        <ol data-testid="device-change-steps">
+          <li><strong>今の端末</strong>で、このアプリを開いて「書き出す」の<strong>「コピー」</strong>を押し、文字列をメモやメールなどに保存します（QR コードを表示しておく方法もあります）。</li>
+          <li><strong>新しい端末</strong>でこのページを開き、<strong>ホーム画面に追加</strong>します（手順は画面上部の案内を参照）。</li>
+          <li>新しい端末の<strong>ホーム画面のアイコンから</strong>アプリを開きます。</li>
+          <li>「読み込む」に保存しておいた文字列を<strong>貼り付け</strong>て、「読み込む」を押します。</li>
+        </ol>
+        <p class="note" data-testid="ios-storage-note"><strong>iPhone・iPad の注意:</strong> Safari で開いたページと、ホーム画面に追加したアプリでは、記録の保存場所が<strong>別々</strong>です。QR コードをカメラで読み取って Safari で開いても、ホーム画面のアプリには反映されません。必ず<strong>ホーム画面のアプリを開いてから</strong>、その中で文字列を貼り付けてください。</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <nav aria-label="規約とポリシー">
+      <a href="./terms.html">利用規約</a>
+      <a href="./privacy.html">プライバシーポリシー</a>
+    </nav>
+    <p>運営: ken_mro</p>
+  </footer>
+
+  <dialog class="day-dialog" id="import-dialog" aria-labelledby="import-dialog-title">
+    <h2 id="import-dialog-title" class="day-dialog-title">バックアップの読み込み</h2>
+    <div id="import-step-choose">
+      <p class="dialog-text" id="import-summary"></p>
+      <div class="day-dialog-actions">
+        <button type="button" class="btn-done-small" data-action="merge">統合する</button>
+        <button type="button" class="btn-pill" data-action="overwrite">上書きする</button>
+        <button type="button" class="btn-link" data-action="cancel">やめる</button>
+      </div>
+    </div>
+    <div id="import-step-conflict" hidden>
+      <p class="dialog-text" id="conflict-text"></p>
+      <div class="day-dialog-actions">
+        <button type="button" class="btn-done-small" data-action="prefer-incoming">読み込む側を優先</button>
+        <button type="button" class="btn-pill" data-action="prefer-current">今の記録を優先</button>
+        <button type="button" class="btn-link" data-action="cancel">やめる</button>
+      </div>
+    </div>
+    <div id="import-step-overwrite" hidden>
+      <p class="dialog-text" id="overwrite-warning"></p>
+      <div class="day-dialog-actions">
+        <button type="button" class="btn-danger" data-action="overwrite-confirm">上書きを実行</button>
+        <button type="button" class="btn-link" data-action="cancel">やめる</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="day-dialog" id="day-dialog" aria-labelledby="day-dialog-title">
+    <h2 id="day-dialog-title" class="day-dialog-title">日付の記録を修正</h2>
+    <p class="day-dialog-current" id="day-dialog-current"></p>
+    <div class="day-dialog-actions">
+      <button type="button" class="btn-done-small" data-set="1">出た</button>
+      <button type="button" class="btn-little" data-set="3">ちょっと出た</button>
+      <button type="button" class="btn-link" data-set="0">記録を消す</button>
+      <button type="button" class="btn-link" data-action="cancel">キャンセル</button>
+    </div>
+  </dialog>
+</body>
+</html>

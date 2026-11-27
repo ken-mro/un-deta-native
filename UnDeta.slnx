@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/UnDeta.App/UnDeta.App.csproj" />
+    <Project Path="src/UnDeta.Core/UnDeta.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UnDeta.Core.Tests/UnDeta.Core.Tests.csproj" />
+  </Folder>
+</Solution>

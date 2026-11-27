@@ -1,0 +1,29 @@
+# HUMAN_TODO — 人間の確認・対応が必要な事項
+
+エージェントが判断できない／してはいけない事項です。対応したら `- [x]` にしてください。
+
+## ストア公開前に必須
+- [ ] **アプリ ID の確定**: 仮で `com.kenmro.undeta`（`src/UnDeta.App/UnDeta.App.csproj` の `ApplicationId`）。App Store Connect / Google Play Console で使う ID に合わせる
+- [ ] **署名**: iOS（Apple Developer Program、証明書・プロビジョニングプロファイル）、Android（アップロード鍵の作成と安全な保管）。エージェントは行いません
+- [ ] **利用規約・プライバシーポリシーの内容確認**（日本語・英語）。エージェントが作成した下書きです。必要に応じて専門家に確認してください
+  - ストアにはプライバシーポリシーの公開 URL が必要です。PWA 版の GitHub Pages（`privacy.html`）をネイティブ版の内容に合わせて更新するか、別ページを用意してください
+- [ ] **ストアの申告**: App Store の「App のプライバシー」、Google Play の「データセーフティ」（エージェントが `docs/store/` に回答案を作ります）
+- [ ] **OS のバックアップの扱い**: 仕様では iCloud バックアップ・Android の自動バックアップを OS の既定のまま（記録が含まれうる）にしています。含めたくない場合は仕様を変更してください
+- [ ] ストアの説明文・スクリーンショット・年齢区分の確認（効能表現がないこと）
+
+## 実機での確認
+- [ ] iPhone: 記録・修正・取り消し、バックアップの作成（"ファイル"に保存）と復元、PWA 版からの引っ越し
+- [ ] 折りたたみ iPhone（iPhone Duo）: 外画面・内画面・開き途中で表示が崩れないこと（キット作成時点で手元のシミュレータに iPhone Duo がありません）
+- [ ] iPad: 分割表示・Stage Manager でのサイズ変更
+- [ ] Android: 一般的なスマホ、折りたたみ（Galaxy Z Fold / Flip、Pixel Fold など）の開閉・回転・分割表示
+- [ ] 英語・日本語の表示（端末の言語、アプリごとの言語設定）
+- [ ] 機種変更の流れ（古い端末で ZIP 作成 → iCloud Drive / Google ドライブ / AirDrop → 新しい端末で復元）
+- [ ] VoiceOver / TalkBack での操作
+
+## 開発環境
+- [ ] Android の折りたたみエミュレータ（AVD）の作成（任意。エージェントがスクリーンショットで確認するため）: 例 `avdmanager create avd -n fold-api36 -k "system-images;android-36;google_apis;arm64-v8a" --device pixel_9_pro_fold`（`avdmanager list device` で折りたたみの端末名を確認）
+
+## 依存パッケージ・開発環境の保守
+- [ ] 依存は `Directory.Packages.props` の5パッケージだけ。定期的に `dotnet list package --vulnerable --include-transitive` と `dotnet list package --outdated` を確認し、更新は人間が行う（公開から7日以上たった版を選ぶ。更新後は `dotnet restore --force-evaluate` でロックファイルを作り直す）
+- [ ] .NET / MAUI ワークロード / Xcode の更新（MAUI の対応 Xcode バージョンに注意）
+- [ ] 効果音・触覚フィードバックは未決定（PWA 版で検討中）。入れる場合は仕様を更新する

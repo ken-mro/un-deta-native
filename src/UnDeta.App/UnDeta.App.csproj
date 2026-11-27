@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<!-- 対象は iOS と Android のみ（Mac Catalyst / Windows は対象外） -->
+		<TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>
+
+		<OutputType>Exe</OutputType>
+		<RootNamespace>UnDeta.App</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+
+		<!-- XAML をビルド時に C# へ変換する（実行時のエラーを減らす） -->
+		<MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+		<!-- 表示名（多言語化はタスクで対応: iOS は InfoPlist.strings、Android は strings.xml） -->
+		<ApplicationTitle>Un-deta</ApplicationTitle>
+
+		<!-- アプリ ID は仮。ストア公開前に人間が確定する（HUMAN_TODO.md） -->
+		<ApplicationId>com.kenmro.undeta</ApplicationId>
+
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- App Icon / Splash（デザインはタスクで PWA 版のアイコンに置き換える） -->
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#9A5B1E" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#9A5B1E" BaseSize="128,128" />
+
+		<MauiImage Include="Resources\Images\*" />
+		<MauiFont Include="Resources\Fonts\*" />
+
+		<!-- Raw Assets（"Resources\Raw" の接頭辞を外す）。規約・ポリシーの HTML はここ -->
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\UnDeta.Core\UnDeta.Core.csproj" />
+	</ItemGroup>
+
+</Project>

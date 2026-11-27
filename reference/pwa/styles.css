@@ -1,0 +1,873 @@
+:root {
+  --bg: #fbf8f3;
+  --surface: #ffffff;
+  --text: #2b2420;
+  --text-muted: #5f554d;
+  --accent: #9a5b1e;
+  --accent-text: #ffffff;
+  --secondary: #ece5da;
+  --secondary-text: #3d342d;
+  --focus: #1f6feb;
+  --danger: #a3261b;
+  --border: #cfc5b6;
+  --cell-none: #e6dfd3;
+  --little-bg: #e9cfae;
+  --little-text: #3d2a14;
+  --cell-little: #d8a46a;
+  --warn-bg: #fff3d6;
+  --warn-text: #4a3500;
+  --warn-border: #e8c66a;
+  --radius: 16px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1714;
+    --surface: #2a231d;
+    --text: #f2ebe3;
+    --text-muted: #c4b8aa;
+    --accent: #d99455;
+    --accent-text: #1b1714;
+    --secondary: #3a3029;
+    --secondary-text: #f2ebe3;
+    --focus: #7ab0ff;
+    --danger: #ff8f80;
+    --border: #5c4f44;
+    --warn-bg: #3a2f12;
+    --warn-text: #f6e4b4;
+    --warn-border: #8a6d1f;
+    --cell-none: #3a3029;
+    --little-bg: #6a4a2b;
+    --little-text: #f6e6d2;
+    --cell-little: #8a5f36;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+  line-height: 1.6;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.app-header,
+.app-main {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.app-header {
+  padding-top: 1.5rem;
+  text-align: center;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+}
+
+.today {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+}
+
+.record {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.today-status {
+  margin: 0 0 1rem;
+  font-weight: 600;
+  min-height: 1.6em;
+}
+
+.record-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  width: min(15rem, 72vw);
+  padding: 0.5rem 0.5rem 0.25rem;
+  border: none;
+  border-radius: 28px;
+  background: transparent;
+  color: var(--text);
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+}
+
+/* うんちのキャラクター（アイコンと同じ形）。色は変数でダークモードに追従 */
+.poo {
+  display: block;
+  overflow: visible;
+}
+
+.poo-body {
+  fill: var(--accent);
+}
+
+.poo-shine {
+  fill: #fff;
+  opacity: 0.22;
+}
+
+.poo-face {
+  fill: var(--accent-text);
+  stroke: var(--accent-text);
+}
+
+.btn-done .poo {
+  width: 82%;
+  height: auto;
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.16));
+  transform-origin: 50% 100%;
+  transition: transform 0.12s ease;
+}
+
+/* 押すと少しつぶれる */
+.btn-done:active .poo {
+  transform: scale(1.06, 0.88);
+}
+
+.btn-pill {
+  min-width: 10rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.5rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--secondary-text);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.btn-little {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 3rem;
+  padding: 0.4rem 1.3rem 0.4rem 0.9rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--little-bg);
+  color: var(--little-text);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.poo-mini {
+  width: 1.9rem;
+  height: auto;
+  transform-origin: 50% 100%;
+  transition: transform 0.12s ease;
+}
+
+.btn-little:active .poo-mini {
+  transform: scale(1.08, 0.86);
+}
+
+/* 「ちょっと出た」は粒を少なめに（控えめな演出） */
+.celebration.is-quiet .sparkle:nth-of-type(n + 5) {
+  display: none;
+}
+
+.btn-done[aria-pressed="true"],
+.btn-little[aria-pressed="true"] {
+  outline: 4px solid var(--text);
+  outline-offset: 4px;
+}
+
+.btn-done[aria-pressed="true"]:focus-visible,
+.btn-little[aria-pressed="true"]:focus-visible {
+  outline-color: var(--focus);
+}
+
+.btn-link {
+  margin-top: 1rem;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  text-decoration: underline;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+}
+
+.save-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* ---- 押下時の演出 ---- */
+.record {
+  position: relative;
+}
+
+.celebration {
+  position: absolute;
+  left: 50%;
+  top: 2.5rem;
+  z-index: 2;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: celebration-pop 1.4s ease-out both;
+}
+
+.celebration-text {
+  display: inline-block;
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  white-space: nowrap;
+}
+
+.sparkle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  animation: sparkle-burst 0.9s ease-out both;
+}
+
+.sparkle:nth-of-type(2) { --dx: -4.5rem; --dy: -2rem; }
+.sparkle:nth-of-type(3) { --dx: 4.5rem; --dy: -2rem; background: #d9a441; }
+.sparkle:nth-of-type(4) { --dx: -3rem; --dy: 2.5rem; background: #6aa56f; }
+.sparkle:nth-of-type(5) { --dx: 3rem; --dy: 2.5rem; }
+.sparkle:nth-of-type(6) { --dx: 0; --dy: -3.5rem; background: #6aa56f; }
+.sparkle:nth-of-type(7) { --dx: 0; --dy: 3.5rem; background: #d9a441; }
+
+@keyframes celebration-pop {
+  0% { opacity: 0; transform: translate(-50%, 0.75rem) scale(0.6); }
+  20% { opacity: 1; transform: translate(-50%, 0) scale(1.1); }
+  35% { transform: translate(-50%, 0) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -1rem) scale(1); }
+}
+
+@keyframes sparkle-burst {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .celebration .sparkle {
+    display: none;
+  }
+
+  .btn-done:active {
+    transform: none;
+  }
+}
+
+/* ---- 前回の「出た」からの日数 ---- */
+.since {
+  margin: 1.25rem 0 0;
+  color: var(--text-muted);
+}
+
+/* ---- ヒートマップ ---- */
+:root {
+  --cell: 14px;
+  --cell-gap: 3px;
+}
+
+.history {
+  margin: 2.5rem 0 2rem;
+}
+
+.history h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.hint {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.heatmap-scroll {
+  overflow-x: auto;
+  padding: 4px 4px 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: 1.5em repeat(var(--weeks), var(--cell));
+  grid-template-rows: 1.4em repeat(7, var(--cell));
+  gap: var(--cell-gap);
+  width: max-content;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.heatmap-corner {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.heatmap-month {
+  grid-row: 1;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.heatmap-weekday {
+  grid-column: 1;
+  line-height: var(--cell);
+}
+
+.heatmap-cell,
+.legend-swatch {
+  display: block;
+  width: var(--cell);
+  height: var(--cell);
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--cell-none);
+}
+
+.heatmap-cell[data-status="1"],
+.legend-swatch[data-status="1"] {
+  background: var(--accent);
+}
+
+.heatmap-cell[data-status="3"],
+.legend-swatch[data-status="3"] {
+  background: var(--cell-little);
+}
+
+
+.heatmap-cell.is-today {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+.legend {
+  display: flex;
+  gap: 1rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* ---- 日付の修正ダイアログ ---- */
+.day-dialog {
+  width: min(22rem, calc(100vw - 2rem));
+  border: none;
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+}
+
+.day-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.day-dialog-title {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.day-dialog-current {
+  margin: 0.25rem 0 1rem;
+  color: var(--text-muted);
+}
+
+.day-dialog-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.btn-done-small {
+  min-width: 10rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.5rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.day-dialog .btn-link {
+  margin-top: 0;
+}
+
+/* ---- ホーム画面追加の案内 ---- */
+.install-banner {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border: 1px solid var(--warn-border);
+  font-size: 0.92rem;
+}
+
+.install-banner h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.install-banner p {
+  margin: 0;
+}
+
+.install-guide {
+  margin-top: 0.5rem;
+}
+
+.install-guide summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+}
+
+.install-guide ol {
+  margin: 0.25rem 0 0;
+  padding-left: 1.4rem;
+}
+
+/* ---- バックアップ ---- */
+.backup {
+  margin: 2.5rem 0 2rem;
+}
+
+.backup h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.backup h3 {
+  font-size: 1rem;
+  margin: 1.25rem 0 0.4rem;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.code-box {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  word-break: break-all;
+  resize: vertical;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.btn-secondary {
+  min-height: 2.75rem;
+  padding: 0.4rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--secondary-text);
+  font-weight: 600;
+}
+
+.btn-danger {
+  min-width: 10rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.5rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.form-error {
+  margin: 0.5rem 0 0;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.form-error:empty,
+.form-status:empty {
+  margin: 0;
+}
+
+.form-status {
+  margin: 0.5rem 0 0;
+}
+
+.dialog-text {
+  text-align: left;
+  margin: 0.75rem 0 1rem;
+}
+
+/* ---- QR コード ---- */
+.qr-details {
+  margin-top: 0.75rem;
+}
+
+.qr-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+}
+
+.qr-box {
+  width: min(18rem, 100%);
+  margin: 0.5rem auto;
+}
+
+/* QR は暗所・ダークモードでも読み取れるよう常に白地に黒 */
+.qr {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* ---- 機種変更の手順 ---- */
+.device-change {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--secondary);
+  color: var(--secondary-text);
+}
+
+.device-change summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+}
+
+.device-change ol {
+  margin: 0.25rem 0 0.75rem;
+  padding-left: 1.4rem;
+}
+
+.device-change li + li {
+  margin-top: 0.35rem;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+/* ---- バックアップ催促 ---- */
+.reminder {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  font-size: 0.92rem;
+}
+
+.reminder h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.reminder p {
+  margin: 0;
+}
+
+.reminder .btn-link {
+  margin-top: 0;
+}
+
+/* ---- 端末内保存の表示・フッター ---- */
+.local-only {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.app-footer {
+  max-width: 36rem;
+  margin: 1rem auto 0;
+  padding: 1.5rem 1.25rem 2.5rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.app-footer nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.app-footer a {
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.app-footer p {
+  margin: 0.25rem 0 0;
+}
+
+/* ---- 規約・ポリシーページ ---- */
+.legal {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.legal a {
+  color: var(--text);
+}
+
+.legal-back {
+  margin: 0 0 1rem;
+}
+
+.legal-back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.legal h1 {
+  font-size: 1.5rem;
+  margin: 0 0 1rem;
+}
+
+.legal h2 {
+  font-size: 1.1rem;
+  margin: 2rem 0 0.5rem;
+}
+
+.legal ul {
+  padding-left: 1.4rem;
+}
+
+.legal li + li {
+  margin-top: 0.3rem;
+}
+
+.legal-date {
+  margin-top: 2.5rem;
+  color: var(--text-muted);
+}
+
+/* ---- 月のカレンダー ---- */
+.calendar {
+  margin: 2.5rem 0 0;
+}
+
+.calendar h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.calendar-heading-text {
+  margin: 0;
+  text-align: center;
+}
+
+.calendar-title {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.calendar-summary {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.calendar-nav-btn {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.calendar-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  /* 狭い画面でもはみ出さないよう、列は画面幅に合わせて7等分する（最小幅を固定しない） */
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.calendar-weekdays {
+  margin-top: 0.75rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.calendar-grid {
+  margin-top: 0.25rem;
+}
+
+.cal-day {
+  position: relative;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: var(--secondary);
+  color: var(--secondary-text);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 「出た」の日: 濃い塗りつぶし */
+.cal-day[data-status="1"] {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+
+/* 「ちょっと出た」の日: 薄い塗り＋細い枠（色だけに頼らず区別） */
+.cal-day[data-status="3"] {
+  background: var(--little-bg);
+  color: var(--little-text);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.cal-day[aria-current="date"] {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+.cal-day:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.cal-day:disabled {
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.6;
+  cursor: default;
+}

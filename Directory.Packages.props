@@ -1,0 +1,22 @@
+<Project>
+  <!--
+    依存バージョンの一元管理（Central Package Management）。
+    ここに無いパッケージは使えない（verify.sh が許可リストと照合する）。追加・更新は人間が行う。
+    採用基準: 公開から7日以上経過・既知の脆弱性なし・発行元が Microsoft / .NET Foundation / xUnit.net。
+    2026-11-27 に nuget.org で公開日と脆弱性情報を確認済み。
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup Label="App">
+    <PackageVersion Include="Microsoft.Maui.Controls" Version="10.0.130" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="10.0.15" />
+  </ItemGroup>
+  <ItemGroup Label="Core">
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+  </ItemGroup>
+  <ItemGroup Label="Test">
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+</Project>
