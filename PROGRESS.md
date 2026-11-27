@@ -18,3 +18,8 @@
 - やったこと: `src/UnDeta.Core/Time/` に `IClock`（`Now`: ローカルのオフセット付き現在時刻、`Today`: ローカル日付）、`SystemClock`（`TimeProvider` を注入可、既定は `TimeProvider.System`）、テスト用の `FixedClock`（`Set` / `Advance` / `At(DateOnly)`）を追加。テスト7件（日付跨ぎ・うるう日・UTC との日付ずれ）
 - 判断: 追加パッケージ（FakeTimeProvider）は使えないため、BCL の `TimeProvider` を受ける形にした。`Today` は `Now` のローカル日付から求める
 - 申し送り: ViewModel には `IClock` をコンストラクタで注入する。MauiProgram では `SystemClock` をシングルトン登録する予定。次は日付ユーティリティ
+
+## 2026-11-27 0. 日付ユーティリティ（DateKey）
+- やったこと: `src/UnDeta.Core/Time/DateKey.cs` に `ToKey` / `IsValid` / `TryParse` / `Parse` / `AddDays` / `DiffDays`（b - a）を追加。`DateOnly` の DayNumber で計算し夏時間の影響なし。テスト63件追加（計70件）: 月末・うるう年（2000/1900/2024）・年跨ぎ・往復・不正形式
+- 判断: 数字は ASCII の 0〜9 のみ受け付ける（.NET の `\d`・`char.IsDigit` は全角やアラビア数字も通すため）。末尾改行も拒否。年 0000 は `DateOnly` で表せないため無効（PWA は有効だが実用上影響なし）。範囲外の加算は `ArgumentOutOfRangeException`、不正キーは `FormatException`（メッセージに値を含めない）
+- 申し送り: 今日のキーは `DateKey.ToKey(clock.Today)` で得る。次は記録の型（状態 0/1/3、旧値 2 の正規化）
