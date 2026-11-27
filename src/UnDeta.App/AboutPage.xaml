@@ -48,9 +48,11 @@
                            Style="{StaticResource SubHeadline}"
                            SemanticProperties.HeadingLevel="Level2" />
                     <Button Text="{Binding Texts.TermsTitle}"
+                            SemanticProperties.Description="{Binding Texts.TermsTitle}"
                             Style="{StaticResource SecondaryButton}"
                             Command="{Binding OpenTermsCommand}" />
                     <Button Text="{Binding Texts.PrivacyTitle}"
+                            SemanticProperties.Description="{Binding Texts.PrivacyTitle}"
                             Style="{StaticResource SecondaryButton}"
                             Command="{Binding OpenPrivacyCommand}" />
                 </VerticalStackLayout>
@@ -65,6 +67,7 @@
                     <Label Text="{Binding ContactEmail}"
                            Style="{StaticResource Muted}" />
                     <Button Text="{Binding Texts.ContactButton}"
+                            SemanticProperties.Description="{Binding Texts.ContactButton}"
                             Style="{StaticResource SecondaryButton}"
                             Command="{Binding ContactCommand}" />
                 </VerticalStackLayout>

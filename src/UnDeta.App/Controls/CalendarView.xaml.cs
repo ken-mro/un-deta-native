@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using UnDeta.Core.Calendar;
 using UnDeta.Core.Theme;
 using UnDeta.Core.ViewModels;
 
@@ -15,6 +16,10 @@ public partial class CalendarView : ContentView
 
 	private CalendarLabels? _labels;
 
+	private readonly List<Label> _weekdayLabels = new(DaysPerWeek);
+
+	private bool _fittingWeekdays;
+
 	public CalendarView()
 	{
 		InitializeComponent();
@@ -23,6 +28,9 @@ public partial class CalendarView : ContentView
 			WeekdayGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
 			DayGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
 		}
+
+		// 文字サイズを大きくしたとき・幅が変わったとき、曜日が途中で折り返さないかを確かめ直す
+		WeekdayGrid.SizeChanged += (_, _) => FitWeekdays();
 	}
 
 	protected override void OnBindingContextChanged()
@@ -53,6 +61,7 @@ public partial class CalendarView : ContentView
 	private void BuildWeekdays()
 	{
 		WeekdayGrid.Children.Clear();
+		_weekdayLabels.Clear();
 		if (_labels is null)
 		{
 			return;
@@ -67,6 +76,46 @@ public partial class CalendarView : ContentView
 				HorizontalTextAlignment = TextAlignment.Center,
 			};
 			WeekdayGrid.Add(label, i, 0);
+			_weekdayLabels.Add(label);
+		}
+
+		FitWeekdays();
+	}
+
+	/// <summary>
+	/// 曜日の見出しが列に収まらない（「Mon」が「Mo / n」になる）なら頭の1文字にそろえる。判断は Core の
+	/// <see cref="WeekdayHeaderFit"/>、ここは実際の文字の幅を測って渡すだけ。
+	/// </summary>
+	private void FitWeekdays()
+	{
+		if (_fittingWeekdays || _labels is null || _weekdayLabels.Count != DaysPerWeek || WeekdayGrid.Width <= 0)
+		{
+			return;
+		}
+
+		_fittingWeekdays = true;
+		try
+		{
+			var probe = _weekdayLabels[0];
+			var current = probe.Text;
+			var column = WeekdayHeaderFit.ColumnWidth(WeekdayGrid.Width, WeekdayGrid.ColumnSpacing, DaysPerWeek);
+			var chosen = WeekdayHeaderFit.Choose(_labels.WeekdayHeaders, column, text =>
+			{
+				probe.Text = text;
+				return probe.Measure(double.PositiveInfinity, double.PositiveInfinity).Width;
+			});
+			probe.Text = current;
+			for (var i = 0; i < DaysPerWeek; i++)
+			{
+				if (_weekdayLabels[i].Text != chosen[i])
+				{
+					_weekdayLabels[i].Text = chosen[i];
+				}
+			}
+		}
+		finally
+		{
+			_fittingWeekdays = false;
 		}
 	}
 

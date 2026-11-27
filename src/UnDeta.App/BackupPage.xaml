@@ -55,6 +55,7 @@
                     <Label Text="{Binding Texts.ExportHint}"
                            Style="{StaticResource Caption}" />
                     <Button Text="{Binding Texts.ExportButton}"
+                            SemanticProperties.Description="{Binding Texts.ExportButton}"
                             Command="{Binding Backup.ExportCommand}"
                             Margin="0,4,0,0" />
                     <Label Text="{Binding LastBackupText}"
@@ -71,6 +72,7 @@
                     <Label Text="{Binding Texts.RestoreHint}"
                            Style="{StaticResource Caption}" />
                     <Button Text="{Binding Texts.RestoreButton}"
+                            SemanticProperties.Description="{Binding Texts.RestoreButton}"
                             Style="{StaticResource SecondaryButton}"
                             Command="{Binding Backup.RestoreCommand}"
                             Margin="0,4,0,0" />
@@ -98,6 +100,7 @@
                                 IsTextPredictionEnabled="False" />
                     </Border>
                     <Button Text="{Binding Texts.PwaImportButton}"
+                            SemanticProperties.Description="{Binding Texts.PwaImportButton}"
                             Style="{StaticResource SecondaryButton}"
                             Command="{Binding Backup.ImportPwaStringCommand}" />
                 </VerticalStackLayout>

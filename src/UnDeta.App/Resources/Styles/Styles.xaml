@@ -165,8 +165,6 @@
         <Setter Property="CornerRadius" Value="24" />
         <Setter Property="FontSize" Value="22" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="WidthRequest" Value="48" />
-        <Setter Property="HeightRequest" Value="48" />
         <Setter Property="MinimumHeightRequest" Value="48" />
         <Setter Property="MinimumWidthRequest" Value="48" />
         <Style.Triggers>

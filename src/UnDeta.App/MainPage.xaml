@@ -50,10 +50,12 @@
                                 AlignItems="Center"
                                 Margin="0,4,0,0">
                         <Button Text="{Binding Texts.ReminderGo}"
+                                SemanticProperties.Description="{Binding Texts.ReminderGo}"
                                 Style="{StaticResource SecondaryButton}"
                                 Margin="0,0,12,0"
                                 Clicked="OnOpenBackupClicked" />
                         <Button Text="{Binding Texts.ReminderLater}"
+                                SemanticProperties.Description="{Binding Texts.ReminderLater}"
                                 Style="{StaticResource LinkButton}"
                                 Command="{Binding Backup.DismissReminderCommand}" />
                     </FlexLayout>
@@ -177,7 +179,7 @@
                         <Label x:Name="CelebrationText"
                                FontSize="20"
                                FontAttributes="Bold"
-                               LineBreakMode="NoWrap"
+                               LineBreakMode="WordWrap"
                                HorizontalTextAlignment="Center" />
                     </Border>
                     <Grid x:Name="SparkleLayer"
@@ -196,6 +198,7 @@
 
             <!-- 今日の記録を取り消す（記録済みのときだけ） -->
             <Button Text="{Binding Texts.UndoToday}"
+                    SemanticProperties.Description="{Binding Texts.UndoToday}"
                     Style="{StaticResource LinkButton}"
                     HorizontalOptions="Center"
                     Command="{Binding Home.UndoTodayCommand}"
@@ -212,6 +215,7 @@
             <Button x:Name="OpenBackupButton"
                     x:DataType="vm:BackupLabels"
                     Text="{Binding Texts.OpenBackup}"
+                    SemanticProperties.Description="{Binding Texts.OpenBackup}"
                     Style="{StaticResource SecondaryButton}"
                     HorizontalOptions="Center"
                     Clicked="OnOpenBackupClicked" />
@@ -220,6 +224,7 @@
             <Button x:Name="OpenAboutButton"
                     x:DataType="vm:AboutViewModel"
                     Text="{Binding Texts.OpenAbout}"
+                    SemanticProperties.Description="{Binding Texts.OpenAbout}"
                     Style="{StaticResource LinkButton}"
                     HorizontalOptions="Center"
                     Clicked="OnOpenAboutClicked" />
