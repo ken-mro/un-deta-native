@@ -61,6 +61,7 @@ public static class MauiProgram
 
 		// ViewModel（画面どうしで状態を共有するので1つずつ）
 		services.AddSingleton<HomeViewModel>();
+		services.AddSingleton(sp => new HomeLabels(sp.GetRequiredService<HomeViewModel>(), AppTexts.Home()));
 		services.AddSingleton(sp => new CalendarViewModel(
 			sp.GetRequiredService<RecordRepository>(),
 			sp.GetRequiredService<IClock>(),

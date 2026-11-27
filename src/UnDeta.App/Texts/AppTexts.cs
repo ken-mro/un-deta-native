@@ -13,6 +13,23 @@ public static class AppTexts
 {
     private static DisplayLanguage Language => DisplayFormat.LanguageOf(CultureInfo.CurrentUICulture);
 
+    public static HomeTexts Home() => new()
+    {
+        AppTitle = "Un-deta",
+        LocalOnly = "Your data is stored only on this device. Nothing is sent anywhere.",
+        TodayDate = date => DisplayFormat.LongDate(date, Language),
+        DoneButton = "Done",
+        DoneDescription = "Record Done for today",
+        LittleButton = "A little",
+        LittleDescription = "Record A little for today",
+        StatusNone = "Not recorded yet today",
+        StatusDone = "Today: Done",
+        StatusLittle = "Today: A little",
+        DaysSince = days => $"{DisplayFormat.DayCount(days, Language)} since the last time",
+        UndoToday = "Undo today's record",
+        StorageError = "Could not save the record.",
+    };
+
     public static CalendarEditTexts Calendar() => new(
         Title: date => DisplayFormat.LongDate(date, Language),
         Done: "Done",

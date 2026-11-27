@@ -1,10 +1,136 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
-<!-- Skeleton placeholder page. Replace it in the home screen task. -->
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  ホーム（SPEC「機能」1〜3）: アプリ名・今日の日付・端末内だけの表示、今日の状態、
+  「出た」「ちょっと出た」のキャラクターボタン（押すと縮む）、前回からの日数、今日の記録の取り消し。
+  文字はすべて HomeLabels（Texts は resx から作る）から。カレンダー・ヒートマップ・バックアップは後続のタスクでこの下に足す。
+-->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="UnDeta.App.MainPage">
-    <Label Text="Un-deta"
-           HorizontalOptions="Center"
-           VerticalOptions="Center"
-           Style="{StaticResource Headline}" />
+             xmlns:vm="clr-namespace:UnDeta.Core.ViewModels;assembly=UnDeta.Core"
+             xmlns:characters="clr-namespace:UnDeta.Core.Characters;assembly=UnDeta.Core"
+             xmlns:controls="clr-namespace:UnDeta.App.Controls"
+             x:Class="UnDeta.App.MainPage"
+             x:DataType="vm:HomeLabels">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,24,20,32"
+                             Spacing="16"
+                             MaximumWidthRequest="576">
+
+            <!-- 見出し -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{Binding Texts.AppTitle}"
+                       Style="{StaticResource Headline}" />
+                <Label Text="{Binding TodayText}"
+                       Style="{StaticResource Muted}"
+                       HorizontalTextAlignment="Center" />
+                <Label Text="{Binding Texts.LocalOnly}"
+                       Style="{StaticResource Caption}"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <!-- 今日の状態 -->
+            <Label Text="{Binding StatusText}"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center"
+                   Margin="0,8,0,0" />
+
+            <!-- 保存の失敗 -->
+            <Label Text="{Binding Texts.StorageError}"
+                   Style="{StaticResource ErrorText}"
+                   HorizontalTextAlignment="Center"
+                   IsVisible="{Binding Home.HasStorageError}" />
+
+            <!-- 「出た」: 大きなキャラクター。記録済みなら枠で示す（PWA 版の aria-pressed） -->
+            <Border HorizontalOptions="Center"
+                    Padding="8,8,8,4"
+                    StrokeThickness="4"
+                    Stroke="Transparent"
+                    StrokeShape="RoundRectangle 28">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding Home.IsDone}" Value="True">
+                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Grid>
+                    <VerticalStackLayout Spacing="2" InputTransparent="True">
+                        <controls:PooView x:Name="DonePoo"
+                                          Character="{x:Static characters:PooCharacter.Large}"
+                                          WidthRequest="200"
+                                          ShadowOffset="6"
+                                          HorizontalOptions="Center"
+                                          BodyColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}"
+                                          FaceColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                        <Label Text="{Binding Texts.DoneButton}"
+                               FontSize="38"
+                               FontAttributes="Bold"
+                               CharacterSpacing="2"
+                               HorizontalTextAlignment="Center"
+                               AutomationProperties.IsInAccessibleTree="False" />
+                    </VerticalStackLayout>
+                    <Button Style="{StaticResource OverlayButton}"
+                            Command="{Binding Home.RecordDoneCommand}"
+                            SemanticProperties.Description="{Binding Texts.DoneDescription}"
+                            Pressed="OnDonePressed"
+                            Released="OnDoneReleased" />
+                </Grid>
+            </Border>
+
+            <!-- 「ちょっと出た」: 小さなキャラクターの丸いボタン -->
+            <Border HorizontalOptions="Center"
+                    Padding="4"
+                    StrokeThickness="4"
+                    Stroke="Transparent"
+                    StrokeShape="RoundRectangle 999">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding Home.IsLittle}" Value="True">
+                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Border StrokeThickness="0"
+                        StrokeShape="RoundRectangle 999"
+                        MinimumHeightRequest="48"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource LittleBgLight}, Dark={StaticResource LittleBgDark}}">
+                    <Grid>
+                        <HorizontalStackLayout Padding="14,6,20,6"
+                                               Spacing="8"
+                                               VerticalOptions="Center"
+                                               InputTransparent="True">
+                            <controls:PooView x:Name="LittlePoo"
+                                              Character="{x:Static characters:PooCharacter.Mini}"
+                                              WidthRequest="30"
+                                              VerticalOptions="Center"
+                                              BodyColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}"
+                                              FaceColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                            <Label Text="{Binding Texts.LittleButton}"
+                                   FontSize="17"
+                                   FontAttributes="Bold"
+                                   VerticalTextAlignment="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource LittleTextLight}, Dark={StaticResource LittleTextDark}}"
+                                   AutomationProperties.IsInAccessibleTree="False" />
+                        </HorizontalStackLayout>
+                        <Button Style="{StaticResource OverlayButton}"
+                                Command="{Binding Home.RecordLittleCommand}"
+                                SemanticProperties.Description="{Binding Texts.LittleDescription}"
+                                Pressed="OnLittlePressed"
+                                Released="OnLittleReleased" />
+                    </Grid>
+                </Border>
+            </Border>
+
+            <!-- 前回の「出た」から N日（今日記録済み・記録なしなら出さない） -->
+            <Label Text="{Binding SinceText}"
+                   Style="{StaticResource Muted}"
+                   HorizontalTextAlignment="Center"
+                   IsVisible="{Binding Home.HasDaysSinceLast}" />
+
+            <!-- 今日の記録を取り消す（記録済みのときだけ） -->
+            <Button Text="{Binding Texts.UndoToday}"
+                    Style="{StaticResource LinkButton}"
+                    HorizontalOptions="Center"
+                    Command="{Binding Home.UndoTodayCommand}"
+                    IsVisible="{Binding Home.IsRecorded}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

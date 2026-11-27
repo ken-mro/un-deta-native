@@ -138,6 +138,24 @@
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
     </Style>
 
+    <!-- 文字だけの控えめなボタン（「今日の記録を取り消す」など。PWA 版の .btn-link） -->
+    <Style TargetType="Button" x:Key="LinkButton">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="FontAttributes" Value="None" />
+        <Setter Property="Padding" Value="8" />
+    </Style>
+
+    <!-- 見た目を持つまとまり（キャラクターのボタンなど）の上に重ねる、透明な押す領域。読み上げはこのボタンが持つ -->
+    <Style TargetType="Button" x:Key="OverlayButton">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Shadow" Value="{x:Null}" />
+    </Style>
+
     <!-- 画像だけのボタン（キャラクターのボタンなど。背景なし） -->
     <Style TargetType="ImageButton">
         <Setter Property="BackgroundColor" Value="Transparent" />
