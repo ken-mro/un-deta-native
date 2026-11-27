@@ -117,3 +117,9 @@
 - 判断: 修正ダイアログは常に「出た／ちょっと出た／記録を消す」＋キャンセル（「記録を消す」を破壊的に表示、添字で判定）。未来の日は押した時点の `clock.Today` で再判定して触らない（時計を戻して残った未来の記録も消さない）。同じ状態への変更・記録なしの削除は書き込まず通知もしない。表示する月は今月より先にしない（Load で今月に抑える）。日付が変わったとき今月を表示していれば新しい今月へ、過去の月なら維持。ホームからの同期では演出しない（Refresh のみ）。読み込み失敗時は月を移動しない
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: App 側は `calendar.SyncWith(home)` を1回呼んで保持、ページ表示・Resume で `Refresh()`、日付変化のタイマーで `RefreshIfDateChanged()`。マスのタップは `EditDayCommand`（CommandParameter に CalendarDay）。次は HeatmapViewModel（`YearHeatmap`、読み上げ用の集計。ホーム・カレンダーの RecordsChanged で読み直す）
+
+## 2026-11-27 2. HeatmapViewModel
+- やったこと: `src/UnDeta.Core/ViewModels/HeatmapViewModel.cs`（Today / Heatmap（YearHeatmap）/ Weeks・MonthLabels・StartDate・EndDate・DoneCount・LittleCount・RecordedCount・AccessibleSummary・HasStorageError、`Refresh` / `RefreshIfDateChanged`、`SyncWith(HomeViewModel)` / `SyncWith(CalendarViewModel)`＝相手の RecordsChanged で読み直す・IDisposable で解除）と `HeatmapTexts`（読み上げ文を「出た」「ちょっと出た」の日数から作る関数、App が resx から渡す）を追加。テスト22件追加（計912件）
+- 判断: SPEC どおり見るだけなのでコマンドを持たない（テストで ICommand のプロパティがないことを固定）。読み上げはまとめの件数だけ（個々の日付は読まない）。同期は一方向（ヒートマップは記録を変えないので RecordsChanged を持たない）。コンストラクタでは DB に触れず記録なしの1年を表示、読み込み失敗時は今日も含めて表示中の値を変えない。凡例の文言は resx タスクで
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: App 側は `heatmap.SyncWith(home)` と `heatmap.SyncWith(calendar)` を保持、表示・Resume で `Refresh()`、日付変化のタイマーで `RefreshIfDateChanged()`。グリッド全体に `SemanticProperties.Description = AccessibleSummary` を付け、マスは読み上げ対象外にする。次は BackupViewModel
