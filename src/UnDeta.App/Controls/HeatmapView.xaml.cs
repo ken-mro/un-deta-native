@@ -13,13 +13,15 @@ public partial class HeatmapView : ContentView
 {
 	private readonly HeatmapDrawable _drawable = new();
 	private HeatmapLabels? _labels;
-	private bool _scrollPending = true;
+	private readonly HeatmapScrollAnchor _scrollAnchor = new();
 
 	public HeatmapView()
 	{
 		InitializeComponent();
 		HeatmapGrid.Drawable = _drawable;
-		GridScroll.SizeChanged += (_, _) => ScrollToLatest();
+		// 回転・開閉・分割表示で見える幅が変わったら、右端（最新の週）からの距離を保ってずらし直す
+		GridScroll.SizeChanged += (_, _) => KeepScrollPosition();
+		GridScroll.Scrolled += OnGridScrolled;
 	}
 
 	protected override void OnHandlerChanged()
@@ -54,8 +56,8 @@ public partial class HeatmapView : ContentView
 		_drawable.Labels = _labels;
 		BuildLegend();
 		HeatmapGrid.Invalidate();
-		_scrollPending = true;
-		ScrollToLatest();
+		_scrollAnchor.Reset();
+		KeepScrollPosition();
 	}
 
 	private void OnLabelsChanged(object? sender, PropertyChangedEventArgs e)
@@ -66,22 +68,30 @@ public partial class HeatmapView : ContentView
 		}
 		if (e.PropertyName is nameof(HeatmapLabels.ColumnCount) or null or "")
 		{
-			// 日付が変わって列が増えたら、もう一度最新の週を見せる
-			_scrollPending = true;
-			Dispatcher.Dispatch(ScrollToLatest);
+			// 日付が変わって列が増えたら、もう一度最新の週を見せる（HeatmapScrollAnchor が決める）
+			Dispatcher.Dispatch(KeepScrollPosition);
 		}
 	}
 
-	/// <summary>最新の週（右端）が見えるようにずらす（表示の最初と列が変わったときだけ。ユーザーのスクロールは保つ）。</summary>
-	private void ScrollToLatest()
+	/// <summary>
+	/// 最初は最新の週（右端）を見せ、その後は見える幅・列が変わるたびに、ユーザーが選んだ位置（右端からの距離）を保ってずらし直す。
+	/// どこまでずらすかは <see cref="HeatmapScrollAnchor"/>（Core）が決める。
+	/// </summary>
+	private void KeepScrollPosition()
 	{
-		if (!_scrollPending || _labels is null || GridScroll.Width <= 0)
+		if (_labels is null || _scrollAnchor.Arrange(_labels.ColumnCount, GridScroll.Width) is not { } offset)
 		{
 			return;
 		}
-		_scrollPending = false;
-		var offset = HeatmapCellAppearance.ScrollOffsetToEnd(_labels.ColumnCount, GridScroll.Width);
 		Dispatcher.Dispatch(async () => await GridScroll.ScrollToAsync(offset, 0, false));
+	}
+
+	private void OnGridScrolled(object? sender, ScrolledEventArgs e)
+	{
+		if (_labels is not null)
+		{
+			_scrollAnchor.Scrolled(_labels.ColumnCount, GridScroll.Width, e.ScrollX);
+		}
 	}
 
 	private void BuildLegend()
