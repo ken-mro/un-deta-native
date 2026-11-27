@@ -1,9 +1,11 @@
+using UnDeta.Core.Backup;
+
 namespace UnDeta.Core.ViewModels;
 
 /// <summary>
-/// バックアップ画面のダイアログ・共有シートの文言（SPEC「バックアップ」）。
+/// バックアップ画面のダイアログ・共有シート・ファイル選択の文言（SPEC「バックアップ」）。
 /// 文言は App 側が resx から渡す（Core の ViewModel は表示文字列を直書きしない）。
-/// 復元・PWA 文字列の読み込みの文言は後続のタスクで足す（必須プロパティを増やす）。
+/// PWA 文字列の読み込みの文言は後続のタスクで足す（必須プロパティを増やす）。
 /// </summary>
 public sealed record BackupTexts
 {
@@ -22,6 +24,51 @@ public sealed record BackupTexts
     /// <summary>ダイアログを閉じるボタン。</summary>
     public required string Ok { get; init; }
 
+    /// <summary>復元: ファイル選択の見出し。</summary>
+    public required string PickTitle { get; init; }
+
+    /// <summary>復元: 選んだファイルを開けなかった・ファイル選択が使えなかったとき（何も変えていない）。</summary>
+    public required string OpenFailed { get; init; }
+
+    /// <summary>復元: 検証に失敗したときの文言を、問題の種類から選ぶ（何も変えていない）。</summary>
+    public required Func<BackupError, string> ValidationFailed { get; init; }
+
+    /// <summary>
+    /// 復元: 内容の確認（「上書き」「統合」を選ぶダイアログの見出し）を、件数・最初の日付・最後の日付から作る。
+    /// 記録が0件なら日付は null。
+    /// </summary>
+    public required Func<int, DateOnly?, DateOnly?, string> RestoreSummary { get; init; }
+
+    /// <summary>復元: 「上書き」（今の記録を読み込む内容で置き換える）。</summary>
+    public required string Overwrite { get; init; }
+
+    /// <summary>復元: 「統合」（両方の記録を合わせる）。</summary>
+    public required string Merge { get; init; }
+
+    /// <summary>選択ダイアログのキャンセル。</summary>
+    public required string Cancel { get; init; }
+
+    /// <summary>復元（統合）: 同じ日に別の記録がある日数から、どちらを優先するかを聞く見出しを作る。</summary>
+    public required Func<int, string> ConflictSummary { get; init; }
+
+    /// <summary>復元（統合）: 読み込む側を優先する。</summary>
+    public required string PreferIncoming { get; init; }
+
+    /// <summary>復元（統合）: 今の記録を優先する。</summary>
+    public required string PreferCurrent { get; init; }
+
+    /// <summary>復元: 適用前の自動退避に失敗したので復元しなかったとき（記録は変わっていない）。</summary>
+    public required string SafetyBackupFailed { get; init; }
+
+    /// <summary>復元: 適用に失敗したとき（記録は元のまま）。</summary>
+    public required string RestoreFailed { get; init; }
+
+    /// <summary>復元が終わったときのダイアログの見出し。</summary>
+    public required string RestoreCompletedTitle { get; init; }
+
+    /// <summary>復元が終わったときの文言。</summary>
+    public required string RestoreCompleted { get; init; }
+
     internal void Validate()
     {
         ArgumentException.ThrowIfNullOrEmpty(ShareTitle);
@@ -29,5 +76,19 @@ public sealed record BackupTexts
         ArgumentException.ThrowIfNullOrEmpty(ExportFailed);
         ArgumentException.ThrowIfNullOrEmpty(ShareFailed);
         ArgumentException.ThrowIfNullOrEmpty(Ok);
+        ArgumentException.ThrowIfNullOrEmpty(PickTitle);
+        ArgumentException.ThrowIfNullOrEmpty(OpenFailed);
+        ArgumentNullException.ThrowIfNull(ValidationFailed);
+        ArgumentNullException.ThrowIfNull(RestoreSummary);
+        ArgumentException.ThrowIfNullOrEmpty(Overwrite);
+        ArgumentException.ThrowIfNullOrEmpty(Merge);
+        ArgumentException.ThrowIfNullOrEmpty(Cancel);
+        ArgumentNullException.ThrowIfNull(ConflictSummary);
+        ArgumentException.ThrowIfNullOrEmpty(PreferIncoming);
+        ArgumentException.ThrowIfNullOrEmpty(PreferCurrent);
+        ArgumentException.ThrowIfNullOrEmpty(SafetyBackupFailed);
+        ArgumentException.ThrowIfNullOrEmpty(RestoreFailed);
+        ArgumentException.ThrowIfNullOrEmpty(RestoreCompletedTitle);
+        ArgumentException.ThrowIfNullOrEmpty(RestoreCompleted);
     }
 }

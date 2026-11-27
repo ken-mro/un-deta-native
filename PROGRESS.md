@@ -129,3 +129,9 @@
 - 判断: 共有シートが例外で失敗したら（キャンセルの例外も含む）`last_backup_at` を書き出し前の値に戻す（なければ削除）＝ファイルを渡せていないのでバックアップしたことにしない。共有の例外は型がプラットフォームで違うので全部「渡せなかった」として扱う（CA1031 を局所的に抑止）。ZIP は成否にかかわらず共有後に消し、キャッシュのほかのファイルには触れない。処理中は Export / Dismiss とも実行不可。催促は `BackupReminder` を内部で作る（タイムゾーンは引数、省略時は端末）
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: 分割2（ZIP の復元）は同じ BackupViewModel に `RestoreCommand` を足す: `IFilePickerService.PickBackupFileAsync` → `OpenReadAsync` → `BackupReader.Load(stream, workDir)`（`BackupValidationException.Error` で文言）→ 件数・最初と最後の日付を確認 → 上書き／統合を選ぶ → `repo.AnalyzeImport` で衝突があれば確認 → `BackupRestorer.Overwrite/Merge`（`SafetyBackupException` なら「退避に失敗したので復元していない」）→ `RecordsChanged` で他画面へ通知。文言は `BackupTexts` に required を足す（テストの Texts も更新）
+
+## 2026-11-27 2. BackupViewModel（分割2: ZIP からの復元）
+- やったこと: `BackupViewModel` に `RestoreCommand`（ファイル選択 → `BackupReader.Load`（Task.Run、作業ディレクトリは cacheDirectory）→ 件数・最初と最後の日付を見出しにした「上書き／統合」の選択（上書きを破壊的表示）→ 統合で衝突があれば「読み込む側／今の記録」を選択 → `BackupRestorer` で退避してから適用 → 読み直し・`RecordsChanged`・完了のお知らせ）を追加。コンストラクタに `BackupRestorer` と `IFilePickerService` を追加、`BackupTexts` に復元の文言（検証エラーは `Func<BackupError,string>`、内容の確認・衝突の見出しは関数）を required で追加。Home／Calendar／Heatmap に `SyncWith(BackupViewModel)`（復元で読み直す）、Subscription を共通の `EventSubscription` に整理。テスト28件追加（計973件）
+- 判断: キャンセル（選択・内容の確認・衝突の確認）は黙って終了し何も変えない（退避も作らない）。ファイル選択・オープンの失敗は型を問わず「開けなかった」（CA1031 を局所抑止）、検証失敗は Error ごとの文言、退避失敗（SafetyBackupException）と適用・集計の保存失敗は別の文言。`last_backup_at` は変えないが催促は読み直す。衝突の選択ダイアログは閉じたら中止（確認ダイアログの false だと「今の記録を優先」と区別できないため ChooseAsync を使用）
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: 分割3（PWA 文字列）は同じ流れを再利用する: `PwaBackupString.Decode(text)` → `PwaBackupStringException.Error` で文言（`BackupTexts` に `Func<PwaBackupStringError,string>` などを足す）→ 内容の確認以降は `RestoreAsync` の後半（選択〜ApplyAsync）を共通メソッドに切り出して使う。App 側は `home/calendar/heatmap.SyncWith(backup)` を保持する

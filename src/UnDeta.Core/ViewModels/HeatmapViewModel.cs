@@ -98,7 +98,7 @@ public sealed partial class HeatmapViewModel : ObservableObject
 
         EventHandler handler = (_, _) => Refresh();
         home.RecordsChanged += handler;
-        return new Subscription(() => home.RecordsChanged -= handler);
+        return new EventSubscription(() => home.RecordsChanged -= handler);
     }
 
     /// <summary>カレンダーで記録が変わったら読み直す。返り値を Dispose すると同期をやめる。</summary>
@@ -108,7 +108,17 @@ public sealed partial class HeatmapViewModel : ObservableObject
 
         EventHandler handler = (_, _) => Refresh();
         calendar.RecordsChanged += handler;
-        return new Subscription(() => calendar.RecordsChanged -= handler);
+        return new EventSubscription(() => calendar.RecordsChanged -= handler);
+    }
+
+    /// <summary>バックアップの復元で記録が変わったら読み直す。返り値を Dispose すると同期をやめる。</summary>
+    public IDisposable SyncWith(BackupViewModel backup)
+    {
+        ArgumentNullException.ThrowIfNull(backup);
+
+        EventHandler handler = (_, _) => Refresh();
+        backup.RecordsChanged += handler;
+        return new EventSubscription(() => backup.RecordsChanged -= handler);
     }
 
     /// <summary>今日までの直近1年を読み込んで表示する。失敗したら表示中の値は変えない。</summary>
@@ -136,12 +146,5 @@ public sealed partial class HeatmapViewModel : ObservableObject
         }
         HasStorageError = false;
         return true;
-    }
-
-    private sealed class Subscription(Action unsubscribe) : IDisposable
-    {
-        private Action? _unsubscribe = unsubscribe;
-
-        public void Dispose() => Interlocked.Exchange(ref _unsubscribe, null)?.Invoke();
     }
 }

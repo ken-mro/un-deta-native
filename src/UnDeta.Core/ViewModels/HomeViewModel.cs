@@ -79,6 +79,18 @@ public sealed partial class HomeViewModel : ObservableObject
     /// <summary>今日の日付と記録を読み直す（表示時・復帰時・ほかの画面での変更後）。</summary>
     public void Refresh() => TryStorage(() => Load(_clock.Today));
 
+    /// <summary>
+    /// バックアップの復元で記録が変わったら読み直す（演出はしない）。返り値を Dispose すると同期をやめる。
+    /// </summary>
+    public IDisposable SyncWith(BackupViewModel backup)
+    {
+        ArgumentNullException.ThrowIfNull(backup);
+
+        EventHandler handler = (_, _) => Refresh();
+        backup.RecordsChanged += handler;
+        return new EventSubscription(() => backup.RecordsChanged -= handler);
+    }
+
     /// <summary>日付が変わっていれば読み直して true。同じ日なら何もしない。</summary>
     public bool RefreshIfDateChanged()
     {

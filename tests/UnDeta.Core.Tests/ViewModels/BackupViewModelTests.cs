@@ -19,19 +19,13 @@ public sealed class BackupViewModelTests : IDisposable
 {
     private static readonly TimeZoneInfo Tokyo = TimeZoneInfo.CreateCustomTimeZone("test-jst", TimeSpan.FromHours(9), "JST", "JST");
 
-    private static readonly BackupTexts Texts = new()
-    {
-        ShareTitle = "share-title",
-        ErrorTitle = "error-title",
-        ExportFailed = "export-failed",
-        ShareFailed = "share-failed",
-        Ok = "ok",
-    };
+    private static readonly BackupTexts Texts = TestBackupTexts.Default;
 
     private readonly TempDirectory _dir = new();
     private readonly FixedClock _clock = new(new DateTimeOffset(2026, 11, 27, 9, 30, 15, 123, TimeSpan.FromHours(9)));
     private readonly FakeDialogService _dialogs = new();
     private readonly FakeFileShareService _share = new();
+    private readonly FakeFilePickerService _picker = new();
     private readonly string _dbPath;
     private readonly string _cacheDir;
     private readonly RecordRepository _repo;
@@ -50,7 +44,8 @@ public sealed class BackupViewModelTests : IDisposable
     {
         var r = repo ?? _repo;
         var exporter = new BackupExporter(r, _clock, "1.0.0");
-        return new BackupViewModel(r, _clock, exporter, share ?? _share, _dialogs, _cacheDir, Texts, Tokyo);
+        var restorer = new BackupRestorer(r, exporter, _dir.File("appdata"));
+        return new BackupViewModel(r, _clock, exporter, restorer, share ?? _share, _picker, _dialogs, _cacheDir, Texts, Tokyo);
     }
 
     private BackupViewModel CreateLoaded(RecordRepository? repo = null, IFileShareService? share = null)
@@ -82,14 +77,17 @@ public sealed class BackupViewModelTests : IDisposable
     public void Constructor_RejectsNullDependencies()
     {
         var exporter = new BackupExporter(_repo, _clock, "1.0.0");
-        Assert.Throws<ArgumentNullException>(() => new BackupViewModel(null!, _clock, exporter, _share, _dialogs, _cacheDir, Texts));
-        Assert.Throws<ArgumentNullException>(() => new BackupViewModel(_repo, null!, exporter, _share, _dialogs, _cacheDir, Texts));
-        Assert.Throws<ArgumentNullException>(() => new BackupViewModel(_repo, _clock, null!, _share, _dialogs, _cacheDir, Texts));
-        Assert.Throws<ArgumentNullException>(() => new BackupViewModel(_repo, _clock, exporter, null!, _dialogs, _cacheDir, Texts));
-        Assert.Throws<ArgumentNullException>(() => new BackupViewModel(_repo, _clock, exporter, _share, null!, _cacheDir, Texts));
-        Assert.Throws<ArgumentNullException>(() => new BackupViewModel(_repo, _clock, exporter, _share, _dialogs, _cacheDir, null!));
-        Assert.ThrowsAny<ArgumentException>(() => new BackupViewModel(_repo, _clock, exporter, _share, _dialogs, "", Texts));
-        Assert.ThrowsAny<ArgumentException>(() => new BackupViewModel(_repo, _clock, exporter, _share, _dialogs, null!, Texts));
+        var restorer = new BackupRestorer(_repo, exporter, _dir.File("appdata"));
+        Assert.Throws<ArgumentNullException>(() => new BackupViewModel(null!, _clock, exporter, restorer, _share, _picker, _dialogs, _cacheDir, Texts));
+        Assert.Throws<ArgumentNullException>(() => new BackupViewModel(_repo, null!, exporter, restorer, _share, _picker, _dialogs, _cacheDir, Texts));
+        Assert.Throws<ArgumentNullException>(() => new BackupViewModel(_repo, _clock, null!, restorer, _share, _picker, _dialogs, _cacheDir, Texts));
+        Assert.Throws<ArgumentNullException>(() => new BackupViewModel(_repo, _clock, exporter, null!, _share, _picker, _dialogs, _cacheDir, Texts));
+        Assert.Throws<ArgumentNullException>(() => new BackupViewModel(_repo, _clock, exporter, restorer, null!, _picker, _dialogs, _cacheDir, Texts));
+        Assert.Throws<ArgumentNullException>(() => new BackupViewModel(_repo, _clock, exporter, restorer, _share, null!, _dialogs, _cacheDir, Texts));
+        Assert.Throws<ArgumentNullException>(() => new BackupViewModel(_repo, _clock, exporter, restorer, _share, _picker, null!, _cacheDir, Texts));
+        Assert.Throws<ArgumentNullException>(() => new BackupViewModel(_repo, _clock, exporter, restorer, _share, _picker, _dialogs, _cacheDir, null!));
+        Assert.ThrowsAny<ArgumentException>(() => new BackupViewModel(_repo, _clock, exporter, restorer, _share, _picker, _dialogs, "", Texts));
+        Assert.ThrowsAny<ArgumentException>(() => new BackupViewModel(_repo, _clock, exporter, restorer, _share, _picker, _dialogs, null!, Texts));
     }
 
     [Fact]

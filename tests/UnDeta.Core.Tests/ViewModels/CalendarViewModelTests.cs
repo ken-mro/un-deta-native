@@ -720,7 +720,7 @@ public sealed class CalendarViewModelTests : IDisposable
     {
         var calendar = CreateLoaded();
 
-        Assert.Throws<ArgumentNullException>(() => calendar.SyncWith(null!));
+        Assert.Throws<ArgumentNullException>(() => calendar.SyncWith((HomeViewModel)null!));
     }
 
     // ---- 保存の失敗 ----

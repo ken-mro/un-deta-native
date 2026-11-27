@@ -143,11 +143,21 @@ public sealed partial class CalendarViewModel : ObservableObject
         EventHandler onCalendarChanged = (_, _) => home.Refresh();
         home.RecordsChanged += onHomeChanged;
         RecordsChanged += onCalendarChanged;
-        return new Subscription(() =>
+        return new EventSubscription(() =>
         {
             home.RecordsChanged -= onHomeChanged;
             RecordsChanged -= onCalendarChanged;
         });
+    }
+
+    /// <summary>バックアップの復元で記録が変わったら読み直す。返り値を Dispose すると同期をやめる。</summary>
+    public IDisposable SyncWith(BackupViewModel backup)
+    {
+        ArgumentNullException.ThrowIfNull(backup);
+
+        EventHandler handler = (_, _) => Refresh();
+        backup.RecordsChanged += handler;
+        return new EventSubscription(() => backup.RecordsChanged -= handler);
     }
 
     [RelayCommand(CanExecute = nameof(CanGoPrevious))]
@@ -277,12 +287,5 @@ public sealed partial class CalendarViewModel : ObservableObject
         }
         HasStorageError = false;
         return true;
-    }
-
-    private sealed class Subscription(Action unsubscribe) : IDisposable
-    {
-        private Action? _unsubscribe = unsubscribe;
-
-        public void Dispose() => Interlocked.Exchange(ref _unsubscribe, null)?.Invoke();
     }
 }
