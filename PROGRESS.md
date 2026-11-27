@@ -135,3 +135,9 @@
 - 判断: キャンセル（選択・内容の確認・衝突の確認）は黙って終了し何も変えない（退避も作らない）。ファイル選択・オープンの失敗は型を問わず「開けなかった」（CA1031 を局所抑止）、検証失敗は Error ごとの文言、退避失敗（SafetyBackupException）と適用・集計の保存失敗は別の文言。`last_backup_at` は変えないが催促は読み直す。衝突の選択ダイアログは閉じたら中止（確認ダイアログの false だと「今の記録を優先」と区別できないため ChooseAsync を使用）
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: 分割3（PWA 文字列）は同じ流れを再利用する: `PwaBackupString.Decode(text)` → `PwaBackupStringException.Error` で文言（`BackupTexts` に `Func<PwaBackupStringError,string>` などを足す）→ 内容の確認以降は `RestoreAsync` の後半（選択〜ApplyAsync）を共通メソッドに切り出して使う。App 側は `home/calendar/heatmap.SyncWith(backup)` を保持する
+
+## 2026-11-27 2. BackupViewModel（分割3: PWA 文字列の読み込み）
+- やったこと: `BackupViewModel` に入力欄 `PwaBackupText`（null は空）と `ImportPwaStringCommand`（`PwaBackupString.Decode` → 読めなければ `BackupTexts.PwaStringInvalid(PwaBackupStringError)` の文言 → 以降は ZIP の復元と同じ流れ）を追加。`RestoreAsync` の後半（内容の確認〜衝突の確認〜退避して適用）を `ConfirmAndApplyAsync` に切り出して共通化（`ApplyAsync` は成否を返す）。`BackupTexts.PwaStringInvalid` を required で追加。テスト32件追加（計1005件、テストベクタ empty / one-done / one-little / mixed-gaps / legacy を使用）。親タスク BackupViewModel も完了
+- 判断: 空・空白だけでもコマンドは実行でき、Empty の文言を出す（CanExecute は処理中かどうかだけ）。読めなかったとき・キャンセル・失敗のときは入力を残し（直せるように）、適用できたら入力を空にする。デコードは軽い（5万字上限）ので UI スレッドで行い、キャッシュディレクトリ・ファイル選択は使わない。エラー文言に入力文字列は含めない
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: 画面側は複数行の Editor を `PwaBackupText` に双方向バインドし、「読み込む」ボタンを `ImportPwaStringCommand` に。resx タスクで `PwaBackupStringError` ごとの文言（Empty / TooLong / Malformed / UnknownVersion＝「PWA 版を最新にして」等 / Checksum＝「一部が欠けている」）を用意する。次は表示用の書式（ja / en）

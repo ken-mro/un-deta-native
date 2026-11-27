@@ -28,5 +28,6 @@ internal static class TestBackupTexts
         RestoreFailed = "restore-failed",
         RestoreCompletedTitle = "restored-title",
         RestoreCompleted = "restored",
+        PwaStringInvalid = error => "pwa-invalid:" + error,
     };
 }

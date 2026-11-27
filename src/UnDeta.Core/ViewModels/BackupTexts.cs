@@ -5,7 +5,6 @@ namespace UnDeta.Core.ViewModels;
 /// <summary>
 /// バックアップ画面のダイアログ・共有シート・ファイル選択の文言（SPEC「バックアップ」）。
 /// 文言は App 側が resx から渡す（Core の ViewModel は表示文字列を直書きしない）。
-/// PWA 文字列の読み込みの文言は後続のタスクで足す（必須プロパティを増やす）。
 /// </summary>
 public sealed record BackupTexts
 {
@@ -69,6 +68,12 @@ public sealed record BackupTexts
     /// <summary>復元が終わったときの文言。</summary>
     public required string RestoreCompleted { get; init; }
 
+    /// <summary>
+    /// PWA 文字列の読み込み: 文字列を読めなかったときの文言を、問題の種類から選ぶ（何も変えていない）。
+    /// 読み込めた後の内容の確認・上書き／統合・衝突の確認・完了の文言は ZIP の復元と共通。
+    /// </summary>
+    public required Func<PwaBackupStringError, string> PwaStringInvalid { get; init; }
+
     internal void Validate()
     {
         ArgumentException.ThrowIfNullOrEmpty(ShareTitle);
@@ -90,5 +95,6 @@ public sealed record BackupTexts
         ArgumentException.ThrowIfNullOrEmpty(RestoreFailed);
         ArgumentException.ThrowIfNullOrEmpty(RestoreCompletedTitle);
         ArgumentException.ThrowIfNullOrEmpty(RestoreCompleted);
+        ArgumentNullException.ThrowIfNull(PwaStringInvalid);
     }
 }
