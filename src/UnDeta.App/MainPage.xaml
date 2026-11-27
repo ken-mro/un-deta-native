@@ -11,6 +11,7 @@
              xmlns:characters="clr-namespace:UnDeta.Core.Characters;assembly=UnDeta.Core"
              xmlns:controls="clr-namespace:UnDeta.App.Controls"
              x:Class="UnDeta.App.MainPage"
+             SafeAreaEdges="Container"
              x:DataType="vm:HomeLabels">
 
     <!--

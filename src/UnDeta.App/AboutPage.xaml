@@ -9,6 +9,7 @@
              xmlns:layout="clr-namespace:UnDeta.Core.Layout;assembly=UnDeta.Core"
              xmlns:vm="clr-namespace:UnDeta.Core.ViewModels;assembly=UnDeta.Core"
              x:Class="UnDeta.App.AboutPage"
+             SafeAreaEdges="Container"
              x:DataType="vm:AboutViewModel"
              Title="{Binding Texts.SectionTitle}">
 

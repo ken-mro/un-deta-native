@@ -270,3 +270,9 @@
 - 判断: UIApplicationSupportsMultipleScenes は false のまま（Split View / Slide Over / Stage Manager は1シーンでも参加でき、状態は Singleton の ViewModel が1つ持つ設計のため複数ウィンドウは不要）。Android の resizeableActivity は targetSdk 36 の既定（true）に任せ、明示しない
 - 確認: マージ後の AndroidManifest（obj）で configChanges=density|orientation|smallestScreenSize|screenLayout|screenSize|uiMode・screenOrientation なし、端末の dumpsys で resizeMode=RESIZE_MODE_RESIZEABLE・SCREEN_ORIENTATION_UNSPECIFIED。Android エミュレータ（API 36）の履歴画面から「Split screen」で設定アプリと上下分割できることを `docs/screenshots/platform-splitscreen-android.png` で目視（崩れなし）、分割は解除して全画面に戻した。iOS はビルド済み .app の Info.plist で UILaunchStoryboardName=MauiSplash・UIRequiresFullScreen なしを確認（シミュレータ操作はなし）
 - 申し送り: 次はセーフエリア。iPad の分割表示・iPhone 横の実画面確認はスクリーンショットのタスクで行う
+
+## 2026-11-28 5. セーフエリア（ノッチ・Dynamic Island・システムバー）を守る
+- やったこと: Core に `Layout/SafeAreaPolicy`（文字入力のない画面は `Container`＝バー・ノッチ・切り欠きを避ける、文字入力のある画面は `All`＝さらにキーボードも避ける。None にはしない）を追加し、全 ContentPage に `SafeAreaEdges` を明示（Main / About / Legal = Container、貼り付け欄のある Backup = All）。テスト `Layout/SafeAreaTests`（方針の値、ContentPage の一覧、各画面の値が方針どおり、XAML・C# にセーフエリアを無視する設定〔SafeAreaEdges None・IgnoreSafeArea・UseSafeArea=False〕がない、Android でインセット・切り欠きの扱いを上書きしない、iOS でステータスバーを隠さない）13件を追加（計2229件）。Red は方針が "Default" を返す仮実装で8件失敗を確認
+- 判断: MAUI 10 の既定値（ドキュメント上は None＝端から端まで）に頼らず明示した。背景色はバーの裏まで塗られたまま、内容だけ内側に入る
+- 画面の確認: Android（API 36、上にパンチホール）縦 `docs/screenshots/safearea-portrait-android.png` / `-portrait-bottom-`（ステータスバーの下から、ナビゲーションバーの上まで）、横 `safearea-landscape-android.png` と逆向き `safearea-landscape-reverse-android.png`（切り欠きのある側を 128px 避ける）、バックアップ画面 `safearea-backup-top-android.png` と貼り付け欄にフォーカスした `safearea-backup-keyboard-android.png`（欄がキーボードに隠れない）。iOS（iPhone 17）縦 `safearea-portrait-ios.png`（Dynamic Island の下から、ホームインジケータの上まで。変更前は下端まで流れていた）。崩れ・切れ・重なりなし。iPhone 横は回転の許可が得られず未確認。回転設定は元に戻した
+- 申し送り: verify.sh はユニットテスト・ビルドに NG なし（残りは README・規約の必須項目・PLAN 残タスク＝後続タスク）。次はスクリーンショットのタスク（iPhone 横で左右のセーフエリアも確認すること）

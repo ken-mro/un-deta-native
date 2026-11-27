@@ -58,7 +58,7 @@
 - [x] 画面に AdaptiveLayout を適用（Compact 1列 / Medium 中央寄せ / Expanded 同幅2列＋すき間）、低い横向きへの対応
 - [x] 実行中のサイズ変化（回転・開閉・分割表示）への追従と、状態が保たれること
 - [x] Android の設定（ConfigurationChanges、ResizeableActivity、向きを固定しない）と iOS の設定（UIRequiresFullScreen なし、全方向、マルチタスク）を確認
-- [ ] セーフエリア（ノッチ・Dynamic Island・システムバー）を守る
+- [x] セーフエリア（ノッチ・Dynamic Island・システムバー）を守る
 - [ ] スクリーンショットで確認: iPhone 縦・横、iPad（全画面・分割表示）、Android 折りたたみエミュレータ（閉じた状態・開いた状態）、文字サイズ最大。`docs/screenshots/` に保存し、確認結果を PROGRESS.md に記録（環境がなければ HUMAN_TODO.md へ）
 
 ## 6. 規約・ポリシー
