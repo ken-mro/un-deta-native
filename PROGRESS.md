@@ -57,3 +57,9 @@
 - 判断: API は同期（Microsoft.Data.Sqlite の非同期は実質同期のため。ViewModel 側で必要なら Task.Run）。接続は操作ごとに開閉し `Pooling=false`（復元で DB ファイルを差し替えられるように）。PRAGMA はパラメータ化できないので、各移行の SQL 末尾に `PRAGMA user_version = N` をリテラルで書き、適用後に値を検証（設定し忘れはロールバック）。`updated_at` は JS の toISOString と同じ `yyyy-MM-ddTHH:mm:ss.fffZ`。DB 内の不正な日付・状態は `InvalidDataException`（値を含めない）。戻り値は日付順の読み取り専用辞書
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: 統合・上書きのタスクでは `internal OpenInitialized()` で接続を取り、1つのトランザクションで適用する。`FormatUtc` も internal で再利用可。App 側は `Path.Combine(FileSystem.AppDataDirectory, "undeta.db3")` で生成し、起動時に `Initialize` を例外を握りつぶさずに（起動は妨げずに）呼ぶ
+
+## 2026-11-27 1. 統合・上書きのロジック（ImportMerge / ApplyOverwrite / ApplyMerge）
+- やったこと: `src/UnDeta.Core/Records/ImportMerge.cs` に `ConflictResolution`（PreferIncoming / PreferCurrent）、`RecordConflict`、`ImportAnalysis`（Added / Same / Conflicts（日付順・読み取り専用）/ OnlyCurrent / HasConflicts）と `ImportMerge.Analyze` / `Overwrite` / `Merge`（import-merge.js と同じ）を追加。`RecordRepository` に `AnalyzeImport` / `ApplyOverwrite` / `ApplyMerge` を追加し、1つのトランザクションで今の記録を読み→差分（削除・追加・変更）だけ書く。テスト44件追加（計399件）: 両方向の衝突、空の入力、meta を変えない、変わらない行の updated_at を保つ、トリガーで途中失敗させて全体がロールバックされること
+- 判断: 入力は正規化済み（正しい日付キー、状態は 出た／ちょっと出た のみ）を前提とし、違えば `ArgumentException`（値を含めない）。旧値 2・0 の除去は読み込み側（`RecordStatuses.Normalize`）の責務。統合の衝突時の扱いは PWA と同じく常に必須（衝突がなくても指定する）。上書きで空の入力は全削除（PWA と同じ。確認は UI 側で）
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: BackupViewModel では 検証→`AnalyzeImport` で件数・衝突を見せ→「上書き」なら `ApplyOverwrite`、「統合」で `HasConflicts` なら優先する側を確認して `ApplyMerge`。適用の前に before-restore.zip の退避を挟む（後続タスク）。次はバックアップ ZIP の書き出し

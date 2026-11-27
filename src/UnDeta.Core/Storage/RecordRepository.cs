@@ -156,6 +156,89 @@ public sealed class RecordRepository
         return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
     }
 
+    // ---- 読み込み（上書き・統合） ----
+
+    /// <summary>今の記録と読み込む記録を比べた確認用の集計。DB は変更しない。</summary>
+    public ImportAnalysis AnalyzeImport(IReadOnlyDictionary<string, RecordStatus> incoming)
+    {
+        ArgumentNullException.ThrowIfNull(incoming);
+        return ImportMerge.Analyze(GetAll(), incoming);
+    }
+
+    /// <summary>上書き: 記録を読み込んだ内容で置き換える（1つのトランザクション。失敗したら何も変わらない）。meta は変えない。</summary>
+    public void ApplyOverwrite(IReadOnlyDictionary<string, RecordStatus> incoming)
+    {
+        ArgumentNullException.ThrowIfNull(incoming);
+        ApplyImport(current => ImportMerge.Overwrite(current, incoming));
+    }
+
+    /// <summary>統合: 両方の記録を合わせる（1つのトランザクション。失敗したら何も変わらない）。衝突日は <paramref name="resolution"/> に従う。</summary>
+    public void ApplyMerge(IReadOnlyDictionary<string, RecordStatus> incoming, ConflictResolution resolution)
+    {
+        ArgumentNullException.ThrowIfNull(incoming);
+        if (!Enum.IsDefined(resolution))
+        {
+            throw new ArgumentOutOfRangeException(nameof(resolution), "衝突時の扱いが不正です。");
+        }
+        ApplyImport(current => ImportMerge.Merge(current, incoming, resolution));
+    }
+
+    /// <summary>
+    /// トランザクション内で今の記録を読み、<paramref name="computeTarget"/> の結果との差分（削除・追加・変更）だけを書く。
+    /// 値が変わらない行の updated_at は保つ。
+    /// </summary>
+    private void ApplyImport(Func<IReadOnlyDictionary<string, RecordStatus>, IReadOnlyDictionary<string, RecordStatus>> computeTarget)
+    {
+        using var conn = OpenInitialized();
+        using var tx = conn.BeginTransaction();
+
+        IReadOnlyDictionary<string, RecordStatus> current;
+        using (var read = conn.CreateCommand())
+        {
+            read.Transaction = tx;
+            read.CommandText = "SELECT date, status FROM records ORDER BY date";
+            current = ReadRecords(read);
+        }
+
+        var target = computeTarget(current);
+
+        using (var delete = conn.CreateCommand())
+        {
+            delete.Transaction = tx;
+            delete.CommandText = "DELETE FROM records WHERE date = $date";
+            var date = delete.Parameters.Add("$date", SqliteType.Text);
+            foreach (var key in current.Keys.Where(k => !target.ContainsKey(k)))
+            {
+                date.Value = key;
+                delete.ExecuteNonQuery();
+            }
+        }
+
+        using (var upsert = conn.CreateCommand())
+        {
+            upsert.Transaction = tx;
+            upsert.CommandText = """
+                INSERT INTO records (date, status, updated_at) VALUES ($date, $status, $updatedAt)
+                ON CONFLICT (date) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at
+                """;
+            var date = upsert.Parameters.Add("$date", SqliteType.Text);
+            var status = upsert.Parameters.Add("$status", SqliteType.Integer);
+            upsert.Parameters.AddWithValue("$updatedAt", FormatUtc(_clock.Now));
+            foreach (var (key, value) in target)
+            {
+                if (current.TryGetValue(key, out var existing) && existing == value)
+                {
+                    continue;
+                }
+                date.Value = key;
+                status.Value = RecordStatuses.ToStoredValue(value);
+                upsert.ExecuteNonQuery();
+            }
+        }
+
+        tx.Commit();
+    }
+
     // ---- meta ----
 
     /// <summary>meta の値。なければ null。</summary>
