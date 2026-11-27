@@ -63,3 +63,9 @@
 - 判断: 入力は正規化済み（正しい日付キー、状態は 出た／ちょっと出た のみ）を前提とし、違えば `ArgumentException`（値を含めない）。旧値 2・0 の除去は読み込み側（`RecordStatuses.Normalize`）の責務。統合の衝突時の扱いは PWA と同じく常に必須（衝突がなくても指定する）。上書きで空の入力は全削除（PWA と同じ。確認は UI 側で）
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: BackupViewModel では 検証→`AnalyzeImport` で件数・衝突を見せ→「上書き」なら `ApplyOverwrite`、「統合」で `HasConflicts` なら優先する側を確認して `ApplyMerge`。適用の前に before-restore.zip の退避を挟む（後続タスク）。次はバックアップ ZIP の書き出し
+
+## 2026-11-27 1. バックアップ ZIP の書き出し（BackupExporter）
+- やったこと: `src/UnDeta.Core/Backup/` に `BackupFormat`（定数・`FileNameFor`＝ローカル時刻の `undeta-backup-YYYYMMDD-HHmmss.zip`）、`BackupManifest` / `BackupFileEntry`（SPEC の順序の JSON、BOM なし）、`BackupResult`、`BackupExporter`（`Export(outputDirectory)`＝書き出し＋`last_backup_at` 更新、`WriteTo(zipPath)`＝同じ形式で meta を変えない、`DeleteTemporaryFiles`）を追加。`RecordRepository` に internal `CreateSnapshot`（`VACUUM INTO $path`＋コピーの user_version・件数）。テスト28件追加（計427件）: エントリがちょうど2つ・順序、SHA-256／サイズ一致、スナップショットの integrity_check と内容、空 DB、カルチャ非依存、失敗時に既存ファイルと meta が変わらない、一時ファイルが残らない、書き出し後に DB を掴まない
+- 判断: スナップショットと書きかけ ZIP は出力先と同じディレクトリに `undeta-work-*` で作り、ZIP は `File.Move(overwrite)` で置き換える（失敗時は以前の before-restore.zip が残る）。`schemaVersion`・`recordCount` はスナップショット側から読む（一貫性）。`last_backup_at` はスナップショットの後に更新するのでバックアップ内には入らない。同じ秒の書き出しは上書き
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: 検証タスクでは `BackupFormat` の定数と `BackupManifest` を再利用し、manifest の読み取り（`Parse`）を追加する。App 側は `new BackupExporter(repo, clock, AppInfo.VersionString).Export(FileSystem.CacheDirectory)` → 共有後・起動時に `DeleteTemporaryFiles(FileSystem.CacheDirectory)`。退避は `WriteTo(Path.Combine(AppDataDirectory, "backups", "before-restore.zip"))`

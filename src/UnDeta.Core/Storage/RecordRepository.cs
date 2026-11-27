@@ -291,6 +291,49 @@ public sealed class RecordRepository
         return affected > 0;
     }
 
+    // ---- スナップショット（バックアップ用） ----
+
+    /// <summary>
+    /// <c>VACUUM INTO</c> で一貫した状態のコピーを <paramref name="path"/>（まだ存在しないこと）に作り、
+    /// そのコピーの <c>user_version</c> と記録の件数を返す。
+    /// </summary>
+    internal (int SchemaVersion, int RecordCount) CreateSnapshot(string path)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+
+        using (var conn = OpenInitialized())
+        using (var cmd = conn.CreateCommand())
+        {
+            cmd.CommandText = "VACUUM INTO $path";
+            cmd.Parameters.AddWithValue("$path", path);
+            cmd.ExecuteNonQuery();
+        }
+
+        using var snapshot = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = path,
+            Mode = SqliteOpenMode.ReadOnly,
+            Pooling = false,
+        }.ToString());
+        snapshot.Open();
+
+        int schemaVersion;
+        using (var cmd = snapshot.CreateCommand())
+        {
+            cmd.CommandText = "PRAGMA user_version";
+            schemaVersion = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+        }
+
+        int recordCount;
+        using (var cmd = snapshot.CreateCommand())
+        {
+            cmd.CommandText = "SELECT count(*) FROM records";
+            recordCount = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+        }
+
+        return (schemaVersion, recordCount);
+    }
+
     // ---- 内部 ----
 
     /// <summary>ISO 8601 UTC（JavaScript の toISOString と同じ形式）。</summary>
