@@ -33,3 +33,9 @@
 - やったこと: `src/UnDeta.Core/Records/SinceLastDone.cs` に `DaysSinceLastDone`（since.js と同じ: 基準日以前で最後の「出た」/「ちょっと出た」からの日数、なければ null）と表示用の `ForDisplay`（今日記録済み＝0日、記録なしは null）を追加。`string` / `DateOnly` の両方を受ける。テスト27件追加（計148件）: 未来の記録・0／旧値 2／未知の値の無視・年跨ぎ・うるう年・夏時間跨ぎ
 - 判断: 不正な基準日キーは `FormatException`（PWA は RangeError）。記録として扱う日のキーが不正なら常に `FormatException`（PWA は最後の日に選ばれたときだけ失敗するが、より厳しくした）。メッセージに値を含めない
 - 申し送り: ホームの ViewModel では `SinceLastDone.ForDisplay(records, clock.Today)` が null なら非表示にする。次は月のカレンダーの組み立て（month-calendar.js）
+
+## 2026-11-27 1. 月のカレンダーの組み立て（MonthCalendar）
+- やったこと: `src/UnDeta.Core/Calendar/` に `MonthKey`（`IsValid` / `TryParse` / `ToKey` / `Of` / `FirstDay` / `AddMonths`）、`CalendarDay`（日付キー・日付・日・状態・今日・未来）、`MonthCalendar.Build`（文字列キー版／年月＋`DateOnly` 版／`ForToday`）を追加。month-calendar.js と同じ: 日曜始まり7マスの週、前後は null、未記録扱い（0・旧値 2・未知の値）、今日までの「出た」「ちょっと出た」日数、今月より先へは進めない。テスト86件追加（計234件）: 4週・5週・6週の月、うるう年（2024/1900）、年跨ぎ、月初・月末の今日、未来の記録は表示するが数えない
+- 判断: 月キーの年は 1〜9999（DateKey と揃え、PWA の 0000 は無効）。`CanGoPrev` は PWA では常に true だが、0001-01 だけ false にした（AddMonths が範囲外になるため）。不正な月・日付キーは `FormatException`、範囲外の年月は `ArgumentOutOfRangeException`（メッセージに値を含めない）。Weeks は読み取り専用コレクション
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: CalendarViewModel では `MonthCalendar.Build(records, monthKey, DateKey.ToKey(clock.Today))` と `MonthKey.AddMonths` を使い、`CanGoNext` で次ボタンを無効化する。次はヒートマップのモデル（heatmap.js、`dayOfWeek` は `DateOnly.DayOfWeek` で代用可）
