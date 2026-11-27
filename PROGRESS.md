@@ -75,3 +75,9 @@
 - 判断: manifest は format → formatVersion を先に判定（新しい版は他の欄より先に NewerFormatVersion）、知らない最上位キーは無視、重複キーは拒否（`AllowDuplicateProperties=false`）、`files` は undeta.db3 の1件だけ。.NET 10 の ZipArchive は CRC を検証せず、宣言サイズに合わせて展開を切り詰めるため、壊れたデータ・宣言サイズの偽装は SHA-256 照合（ChecksumMismatch）でも止まる前提でテストした。ZIP 全体は 20MB 以下なのでメモリに読む。一時 DB は `undeta-work-*.db3`（`BackupExporter.DeleteTemporaryFiles` で掃除される）
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: 分割2では `using var extracted = BackupReader.Extract(...)` の `DatabasePath` を読み取り専用で開き、integrity_check・user_version（`RecordRepository.CurrentSchemaVersion` 以下）・records の列・全行の日付／状態（旧値 2 は捨てる）を検証して `IReadOnlyDictionary<string, RecordStatus>` と件数・最初と最後の日付を返す。エラーは `BackupError` に値を追加する
+
+## 2026-11-27 1. バックアップ ZIP の検証（分割2: 取り出した DB の検証と読み込み）→ 親タスクも完了
+- やったこと: `BackupDatabaseReader.Read(ExtractedBackup)`（読み取り専用・`trusted_schema=OFF` で開き、integrity_check が ok の1行だけ → user_version 1〜現在 → manifest の schemaVersion 一致 → records が普通のテーブルで列（名前・型・NOT NULL・主キー・隠し／生成列なし）が想定どおり → 全行 `typeof` が text / integer、日付キーが正しい、状態 1/3（2 は捨てる、0 を含むほかは拒否）→ 行数が manifest の recordCount と一致）と、`BackupContents`（Records（日付順・読み取り専用）/ Count / FirstDate / LastDate / Manifest）、`BackupReader.Load`（パス版／ストリーム版＝Extract→Read→一時ファイル削除）を追加。`BackupError` に CorruptDatabase / NewerSchemaVersion / InvalidSchema / ManifestMismatch / InvalidRecords。テスト68件追加（計575件）
+- 判断: SPEC どおり DB の状態 0 は不正（PWA 文字列の Normalize とは別扱い）。recordCount は旧値 2 を含む生の行数と比べる。records のビュー・仮想テーブル・生成列は拒否（悪意ある DB 対策）。SqliteException はすべて CorruptDatabase（内側の例外に保持、SQLite のメッセージは値を含まない）。meta テーブルや余分なテーブルは見ない
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: BackupViewModel は `BackupReader.Load(stream, FileSystem.CacheDirectory)` → `contents.Count/FirstDate/LastDate` を確認表示 → `repo.AnalyzeImport(contents.Records)` → 適用。次は before-restore.zip の自動退避（`BackupExporter.WriteTo` を使い、退避に失敗したら適用しない）

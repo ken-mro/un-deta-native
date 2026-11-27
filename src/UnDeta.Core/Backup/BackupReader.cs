@@ -70,6 +70,23 @@ public static class BackupReader
         return new ExtractedBackup(manifest, databasePath);
     }
 
+    /// <summary>
+    /// <paramref name="zipPath"/> の ZIP を検証して記録を読む（<see cref="Extract(string, string)"/> → <see cref="BackupDatabaseReader.Read"/>）。
+    /// 成功・失敗どちらでも作業ディレクトリに一時ファイルを残さない。検証に失敗したら <see cref="BackupValidationException"/>。
+    /// </summary>
+    public static BackupContents Load(string zipPath, string workDirectory)
+    {
+        using var extracted = Extract(zipPath, workDirectory);
+        return BackupDatabaseReader.Read(extracted);
+    }
+
+    /// <summary><paramref name="zip"/>（シークできなくてよい）の ZIP を検証して記録を読む。ストリームは閉じない。</summary>
+    public static BackupContents Load(Stream zip, string workDirectory)
+    {
+        using var extracted = Extract(zip, workDirectory);
+        return BackupDatabaseReader.Read(extracted);
+    }
+
     private static MemoryStream ReadArchive(Stream zip)
     {
         var buffer = new MemoryStream();

@@ -26,4 +26,19 @@ public enum BackupError
 
     /// <summary>undeta.db3 の SHA-256 またはサイズが manifest と一致しない。</summary>
     ChecksumMismatch,
+
+    /// <summary>undeta.db3 が SQLite として読めない、または <c>PRAGMA integrity_check</c> が ok にならない。</summary>
+    CorruptDatabase,
+
+    /// <summary>新しいアプリで作られた DB（<c>user_version</c> がこのアプリより新しい）。アプリの更新を促す。</summary>
+    NewerSchemaVersion,
+
+    /// <summary>DB の形が想定と違う（<c>user_version</c> が対応範囲外、<c>records</c> テーブルがない・列が違う）。</summary>
+    InvalidSchema,
+
+    /// <summary>manifest の <c>schemaVersion</c> / <c>recordCount</c> が DB の中身と一致しない。</summary>
+    ManifestMismatch,
+
+    /// <summary>記録に不正な日付・状態の行がある（旧値 2 は不正ではなく、未記録として捨てる）。</summary>
+    InvalidRecords,
 }

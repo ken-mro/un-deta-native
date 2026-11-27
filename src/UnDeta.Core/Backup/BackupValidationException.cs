@@ -30,6 +30,11 @@ public sealed class BackupValidationException : Exception
         BackupError.UnknownFormat => "このアプリのバックアップではありません。",
         BackupError.NewerFormatVersion => "新しいバージョンのアプリで作られたバックアップです。アプリを最新にしてください。",
         BackupError.ChecksumMismatch => "バックアップのデータが壊れています。",
+        BackupError.CorruptDatabase => "バックアップのデータベースが壊れています。",
+        BackupError.NewerSchemaVersion => "新しいバージョンのアプリで作られたデータです。アプリを最新にしてください。",
+        BackupError.InvalidSchema => "バックアップのデータベースの形式が想定と違います。",
+        BackupError.ManifestMismatch => "バックアップの情報（manifest.json）とデータが一致しません。",
+        BackupError.InvalidRecords => "バックアップに正しくない記録が含まれています。",
         _ => "バックアップを読み込めませんでした。",
     };
 }
