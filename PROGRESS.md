@@ -141,3 +141,9 @@
 - 判断: 空・空白だけでもコマンドは実行でき、Empty の文言を出す（CanExecute は処理中かどうかだけ）。読めなかったとき・キャンセル・失敗のときは入力を残し（直せるように）、適用できたら入力を空にする。デコードは軽い（5万字上限）ので UI スレッドで行い、キャッシュディレクトリ・ファイル選択は使わない。エラー文言に入力文字列は含めない
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: 画面側は複数行の Editor を `PwaBackupText` に双方向バインドし、「読み込む」ボタンを `ImportPwaStringCommand` に。resx タスクで `PwaBackupStringError` ごとの文言（Empty / TooLong / Malformed / UnknownVersion＝「PWA 版を最新にして」等 / Checksum＝「一部が欠けている」）を用意する。次は表示用の書式（ja / en）
+
+## 2026-11-27 2. 表示用の書式（ja / en）
+- やったこと: `src/UnDeta.Core/Formatting/` に `DisplayLanguage`（English 既定 / Japanese）、`PluralCategory`（One / Other）、`DisplayFormat`（`LanguageOf(CultureInfo)`＝ja だけ日本語、`LongDate`「2026年11月27日（金）」/「Friday, November 27, 2026」、`Date`、`MonthDay`（年なし・曜日つき）、`MonthHeading`（年月・月キー）「2026年11月」/「November 2026」、`WeekdayHeaders`（日曜始まり、読み取り専用）、`WeekdayName`（読み上げ用）、`DateTime`（UTC→指定タイムゾーン、ja 24時間 / en 12時間 AM/PM）、`Plural`、`DayCount`「N日」/「1 day」「N days」）を追加。テスト87件追加（計1092件）
+- 判断: 月名・曜日名は自前の表、数字は Invariant で書き、端末の ICU や現在のカルチャ（仏暦・ヒジュラ暦・アラビア数字）に左右されないようにした（テストで固定）。文中の文言（「前回の『出た』から」「出た N日（ちょっと M日）」など）は resx 側で組み立て、ここは日付・月・曜日・日数の部品と単数／複数の区分だけ。負の日数・未知の言語値は例外
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: App 側は `DisplayFormat.LanguageOf(CultureInfo.CurrentUICulture)` で言語を決め、ホームの日付・カレンダーの見出しと曜日・ヒートマップの読み上げ（`HeatmapTexts`）・バックアップの内容確認と最終日時（`BackupTexts`）に使う。resx タスクで英語の単数／複数のキー（例: `_One` / `_Other`）を `Plural` で選ぶ。表の月名・曜日名を resx に移すかは resx タスクで判断（現在は C# の表。XAML ではないので verify の直書き検査には当たらない）
