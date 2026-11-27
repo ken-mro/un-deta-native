@@ -1,4 +1,12 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
+using UnDeta.App.Services;
+using UnDeta.App.Texts;
+using UnDeta.Core.Backup;
+using UnDeta.Core.Services;
+using UnDeta.Core.Startup;
+using UnDeta.Core.Storage;
+using UnDeta.Core.Time;
+using UnDeta.Core.ViewModels;
 
 namespace UnDeta.App;
 
@@ -15,10 +23,73 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
 
+		AddServices(builder.Services);
+
 #if DEBUG
 		builder.Logging.AddDebug();
 #endif
 
 		return builder.Build();
+	}
+
+	/// <summary>
+	/// DI の組み立て。ここでは生成の方法を登録するだけで、DB には触れない
+	/// （DB の初期化は App の起動後に <see cref="AppSession.StartAsync"/> がバックグラウンドで行う）。
+	/// </summary>
+	private static void AddServices(IServiceCollection services)
+	{
+		// OS の機能
+		services.AddSingleton<IClock, SystemClock>();
+		services.AddSingleton<IDialogService, MauiDialogService>();
+		services.AddSingleton<IFileShareService, MauiFileShareService>();
+		services.AddSingleton<IFilePickerService, MauiFilePickerService>();
+		services.AddSingleton<ILauncherService, MauiLauncherService>();
+		services.AddSingleton<IMotionPreferences, MotionPreferences>();
+		services.AddSingleton<IAppInfoService, MauiAppInfoService>();
+
+		// データ（FileSystem.AppDataDirectory/undeta.db3）とバックアップ
+		services.AddSingleton(sp => new RecordRepository(
+			AppPaths.DatabasePath(FileSystem.AppDataDirectory), sp.GetRequiredService<IClock>()));
+		services.AddSingleton(sp => new BackupExporter(
+			sp.GetRequiredService<RecordRepository>(),
+			sp.GetRequiredService<IClock>(),
+			sp.GetRequiredService<IAppInfoService>().DisplayVersion));
+		services.AddSingleton(sp => new BackupRestorer(
+			sp.GetRequiredService<RecordRepository>(),
+			sp.GetRequiredService<BackupExporter>(),
+			FileSystem.AppDataDirectory));
+
+		// ViewModel（画面どうしで状態を共有するので1つずつ）
+		services.AddSingleton<HomeViewModel>();
+		services.AddSingleton(sp => new CalendarViewModel(
+			sp.GetRequiredService<RecordRepository>(),
+			sp.GetRequiredService<IClock>(),
+			sp.GetRequiredService<IDialogService>(),
+			AppTexts.Calendar()));
+		services.AddSingleton(sp => new HeatmapViewModel(
+			sp.GetRequiredService<RecordRepository>(),
+			sp.GetRequiredService<IClock>(),
+			AppTexts.Heatmap()));
+		services.AddSingleton(sp => new BackupViewModel(
+			sp.GetRequiredService<RecordRepository>(),
+			sp.GetRequiredService<IClock>(),
+			sp.GetRequiredService<BackupExporter>(),
+			sp.GetRequiredService<BackupRestorer>(),
+			sp.GetRequiredService<IFileShareService>(),
+			sp.GetRequiredService<IFilePickerService>(),
+			sp.GetRequiredService<IDialogService>(),
+			FileSystem.CacheDirectory,
+			AppTexts.Backup()));
+		services.AddSingleton(sp => new AppSession(
+			sp.GetRequiredService<RecordRepository>(),
+			FileSystem.CacheDirectory,
+			sp.GetRequiredService<HomeViewModel>(),
+			sp.GetRequiredService<CalendarViewModel>(),
+			sp.GetRequiredService<HeatmapViewModel>(),
+			sp.GetRequiredService<BackupViewModel>()));
+
+		// 画面
+		services.AddSingleton<AppShell>();
+		services.AddTransient<MainPage>();
 	}
 }

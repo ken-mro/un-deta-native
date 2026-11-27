@@ -2,4 +2,15 @@
 <!-- 外部通信をしないアプリなので INTERNET 権限は付けない（verify.sh で検査） -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 	<application android:allowBackup="true" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true"></application>
+	<!-- Android 11 以降のパッケージの可視性: ユーザーがタップしたときにメールアプリ／ブラウザを開けるか確かめるため（権限ではない） -->
+	<queries>
+		<intent>
+			<action android:name="android.intent.action.SENDTO" />
+			<data android:scheme="mailto" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" />
+		</intent>
+	</queries>
 </manifest>

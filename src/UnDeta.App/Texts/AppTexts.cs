@@ -1,0 +1,62 @@
+using System.Globalization;
+using UnDeta.Core.Backup;
+using UnDeta.Core.Formatting;
+using UnDeta.Core.ViewModels;
+
+namespace UnDeta.App.Texts;
+
+/// <summary>
+/// ViewModel に渡す文言（ダイアログ・読み上げ）。
+/// 仮の英語の文言。resx のタスク（PLAN「多言語」）で AppResources から引くように置き換える。
+/// </summary>
+public static class AppTexts
+{
+    private static DisplayLanguage Language => DisplayFormat.LanguageOf(CultureInfo.CurrentUICulture);
+
+    public static CalendarEditTexts Calendar() => new(
+        Title: date => DisplayFormat.LongDate(date, Language),
+        Done: "Done",
+        Little: "A little",
+        Clear: "Clear record",
+        Cancel: "Cancel");
+
+    public static HeatmapTexts Heatmap() => new((done, little) =>
+        $"Days with Done in the past year: {DisplayFormat.DayCount(done, Language)} (a little: {DisplayFormat.DayCount(little, Language)})");
+
+    public static BackupTexts Backup() => new()
+    {
+        ShareTitle = "Save backup",
+        ErrorTitle = "Something went wrong",
+        ExportFailed = "Could not create the backup.",
+        ShareFailed = "The backup was not handed over, so it was not saved.",
+        Ok = "OK",
+        PickTitle = "Choose a backup file",
+        OpenFailed = "Could not open the file. Nothing was changed.",
+        ValidationFailed = error => error switch
+        {
+            BackupError.NewerFormatVersion or BackupError.NewerSchemaVersion =>
+                "This backup was made by a newer version. Please update the app. Nothing was changed.",
+            _ => "This file cannot be used as a backup. Nothing was changed.",
+        },
+        RestoreSummary = (count, first, last) => first is { } f && last is { } l
+            ? $"{count} records ({DisplayFormat.Date(f, Language)} - {DisplayFormat.Date(l, Language)})"
+            : $"{count} records",
+        Overwrite = "Replace",
+        Merge = "Merge",
+        Cancel = "Cancel",
+        ConflictSummary = count => $"{DisplayFormat.DayCount(count, Language)} have different records. Which should be kept?",
+        PreferIncoming = "Use the backup",
+        PreferCurrent = "Keep current",
+        SafetyBackupFailed = "Could not save the current records first, so nothing was restored.",
+        RestoreFailed = "Could not restore. Your records were not changed.",
+        RestoreCompletedTitle = "Restored",
+        RestoreCompleted = "Your records were restored.",
+        PwaStringInvalid = error => error switch
+        {
+            PwaBackupStringError.Empty => "Paste the text copied from the web version.",
+            PwaBackupStringError.UnknownVersion => "Please update the web version and copy the text again.",
+            PwaBackupStringError.Checksum => "Part of the text seems to be missing. Please copy it again.",
+            _ => "This text cannot be read. Nothing was changed.",
+        },
+    };
+}

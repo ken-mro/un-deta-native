@@ -147,3 +147,10 @@
 - 判断: 月名・曜日名は自前の表、数字は Invariant で書き、端末の ICU や現在のカルチャ（仏暦・ヒジュラ暦・アラビア数字）に左右されないようにした（テストで固定）。文中の文言（「前回の『出た』から」「出た N日（ちょっと M日）」など）は resx 側で組み立て、ここは日付・月・曜日・日数の部品と単数／複数の区分だけ。負の日数・未知の言語値は例外
 - verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
 - 申し送り: App 側は `DisplayFormat.LanguageOf(CultureInfo.CurrentUICulture)` で言語を決め、ホームの日付・カレンダーの見出しと曜日・ヒートマップの読み上げ（`HeatmapTexts`）・バックアップの内容確認と最終日時（`BackupTexts`）に使う。resx タスクで英語の単数／複数のキー（例: `_One` / `_Other`）を `Plural` で選ぶ。表の月名・曜日名を resx に移すかは resx タスクで判断（現在は C# の表。XAML ではないので verify の直書き検査には当たらない）
+
+## 2026-11-27 3. DI の組み立て・AppShell・DB の初期化・プラットフォームのサービス
+- やったこと: Core に `Startup/AppPaths`（`AppDataDirectory/undeta.db3`）・`StartupState`・`AppSession`（コンストラクタは DB に触れず画面どうしの同期6本をつなぐ、`StartAsync`＝バックグラウンドで Initialize → キャッシュの一時ファイル掃除 → UI スレッドで全画面 Refresh、`RefreshAll`＝初期化前は何もしない、Dispose で同期解除）、`Services/ActionSheetChoice`（破壊的な選択肢の分離と、返った文言→添字）、`Services/ReduceMotion`（Android の ANIMATOR_DURATION_SCALE）を追加。App に MAUI 実装（Dialog / FileShare / FilePicker（ZIP のみ）/ Launcher（ExternalLinks で検証してから Email・Browser External）/ AppInfo / MotionPreferences（iOS UIAccessibility・Android Settings.Global））、`MauiProgram` の DI 登録、`App`（OnStart で `StartAsync`）、AppShell（フライアウト・ナビバーなし、MainPage を DI から）、AndroidManifest に `<queries>`（mailto / https、権限ではない）。テスト40件追加（計1132件）
+- 判断: 初期化の失敗は例外にせず State（Failed / NewerSchema）に残し、各画面の HasStorageError で表示。壊れた DB は作り直さない。ViewModel に渡す文言は仮の英語（`Texts/AppTexts.cs`）で、resx タスクで置き換える。ViewModel・AppSession はシングルトン
+- 画面の確認: iPhone 17 シミュレータ（iOS 27.0）で起動し `docs/screenshots/startup-di-ios.png` を目視（クラッシュなし、ナビバーなし、仮の MainPage 表示）。アプリのコンテナに `Library/undeta.db3` が作られたことを確認
+- verify.sh: ユニットテスト・ビルド各セクションは NG なし（残りは後続タスクのファイル・PLAN 残タスクのみ）
+- 申し送り: 画面は DI で ViewModel を受け取り、表示時・Resume では各 VM の Refresh ではなく `AppSession.RefreshAll()` を呼ぶ（初期化前の誤った保存エラーを防ぐ）。`AppTexts` の文言は resx タスクで AppResources に移す。次は配色とスタイル・アイコン
