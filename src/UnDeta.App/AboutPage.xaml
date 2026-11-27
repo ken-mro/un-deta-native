@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  「このアプリについて」（SPEC「機能」7）: データは端末の中だけに保存されること、医療機器ではないことの短い注意、バージョン、
+  利用規約・プライバシーポリシー（LegalPage でアプリ内に表示）、問い合わせ（メールアプリを開く）。
+  文字と操作はすべて AboutViewModel（Texts は resx から作る）から。戻るボタンは BackupPage と同じ形。
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:UnDeta.Core.ViewModels;assembly=UnDeta.Core"
+             x:Class="UnDeta.App.AboutPage"
+             x:DataType="vm:AboutViewModel"
+             Title="{Binding Texts.SectionTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,32"
+                             Spacing="16"
+                             MaximumWidthRequest="576">
+
+            <Grid ColumnDefinitions="48,*,48" ColumnSpacing="8">
+                <Button Grid.Column="0"
+                        Text="&#x2039;"
+                        Style="{StaticResource CalendarNavButton}"
+                        VerticalOptions="Center"
+                        SemanticProperties.Description="{Binding Texts.Back}"
+                        Clicked="OnBackClicked" />
+                <Label Grid.Column="1"
+                       Text="{Binding Texts.SectionTitle}"
+                       Style="{StaticResource Headline}"
+                       VerticalOptions="Center"
+                       SemanticProperties.HeadingLevel="Level1" />
+            </Grid>
+
+            <!-- 端末の中だけ・医療機器ではない・バージョン -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding Texts.LocalOnly}" />
+                    <Label Text="{Binding Texts.NotMedical}"
+                           Style="{StaticResource Muted}" />
+                    <Label Text="{Binding VersionText}"
+                           Style="{StaticResource Caption}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 規約・ポリシー -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding Texts.LegalHeading}"
+                           Style="{StaticResource SubHeadline}"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Button Text="{Binding Texts.TermsTitle}"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding OpenTermsCommand}" />
+                    <Button Text="{Binding Texts.PrivacyTitle}"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding OpenPrivacyCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 問い合わせ -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding Texts.ContactHeading}"
+                           Style="{StaticResource SubHeadline}"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{Binding ContactEmail}"
+                           Style="{StaticResource Muted}" />
+                    <Button Text="{Binding Texts.ContactButton}"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding ContactCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

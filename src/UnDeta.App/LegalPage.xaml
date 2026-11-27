@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  利用規約・プライバシーポリシーの表示（SPEC「利用規約・プライバシーポリシー」）: 同梱 HTML（Resources/Raw/legal）を
+  端末の言語に合わせて読み、WebView でオフライン表示する。WebView の遷移はすべて LegalPageViewModel.OnNavigating で判定し、
+  同梱 HTML 以外は WebView に読ませない（https は OS のブラウザ、mailto はメールアプリで開く）。
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:UnDeta.Core.ViewModels;assembly=UnDeta.Core"
+             x:Class="UnDeta.App.LegalPage"
+             x:DataType="vm:LegalPageViewModel"
+             Title="{Binding Title}">
+
+    <Grid RowDefinitions="Auto,Auto,*"
+          Padding="20,16,20,0"
+          RowSpacing="8">
+
+        <Grid ColumnDefinitions="48,*,48"
+              ColumnSpacing="8"
+              MaximumWidthRequest="576">
+            <Button Grid.Column="0"
+                    Text="&#x2039;"
+                    Style="{StaticResource CalendarNavButton}"
+                    VerticalOptions="Center"
+                    SemanticProperties.Description="{Binding Texts.Back}"
+                    Clicked="OnBackClicked" />
+            <Label Grid.Column="1"
+                   Text="{Binding Title}"
+                   Style="{StaticResource Headline}"
+                   VerticalOptions="Center"
+                   SemanticProperties.HeadingLevel="Level1" />
+        </Grid>
+
+        <!-- 同梱 HTML を読めなかった -->
+        <Label Grid.Row="1"
+               Text="{Binding Texts.LoadError}"
+               Style="{StaticResource ErrorText}"
+               IsVisible="{Binding HasLoadError}"
+               MaximumWidthRequest="576" />
+
+        <!-- 本文。Source はコードビハインドで同梱 HTML の文字列から作る（URL は渡さない） -->
+        <WebView x:Name="DocumentView"
+                 Grid.Row="2"
+                 Margin="-20,0"
+                 BackgroundColor="{AppThemeBinding Light={StaticResource BgLight}, Dark={StaticResource BgDark}}"
+                 Navigating="OnNavigating"
+                 Navigated="OnNavigated" />
+    </Grid>
+</ContentPage>

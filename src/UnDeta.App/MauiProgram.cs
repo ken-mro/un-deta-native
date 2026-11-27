@@ -24,6 +24,7 @@ public static class MauiProgram
 			});
 
 		AddServices(builder.Services);
+		RestrictWebView();
 
 #if DEBUG
 		builder.Logging.AddDebug();
@@ -84,6 +85,15 @@ public static class MauiProgram
 			FileSystem.CacheDirectory,
 			AppTexts.Backup()));
 		services.AddSingleton(sp => new BackupLabels(sp.GetRequiredService<BackupViewModel>(), AppTexts.BackupSection()));
+		services.AddSingleton(sp => new AboutViewModel(
+			sp.GetRequiredService<IAppInfoService>(),
+			sp.GetRequiredService<ILauncherService>(),
+			sp.GetRequiredService<IDialogService>(),
+			AppTexts.About()));
+		services.AddTransient(sp => new LegalPageViewModel(
+			sp.GetRequiredService<ILauncherService>(),
+			sp.GetRequiredService<IDialogService>(),
+			AppTexts.About()));
 		services.AddSingleton(sp => new AppSession(
 			sp.GetRequiredService<RecordRepository>(),
 			FileSystem.CacheDirectory,
@@ -96,5 +106,27 @@ public static class MauiProgram
 		services.AddSingleton<AppShell>();
 		services.AddTransient<MainPage>();
 		services.AddTransient<BackupPage>();
+		services.AddTransient<AboutPage>();
+		services.AddTransient<LegalPage>();
+	}
+
+	/// <summary>
+	/// アプリ内の WebView（規約・ポリシーの表示だけ）を同梱 HTML の表示に絞る。
+	/// 遷移は LegalPage が止め、HTML 側も CSP で外部の読み込み・スクリプトを止めている。
+	/// Android ではさらにスクリプト・ネットワークからの読み込み・ファイル／コンテンツへのアクセスを切る。
+	/// </summary>
+	private static void RestrictWebView()
+	{
+#if ANDROID
+		Microsoft.Maui.Handlers.WebViewHandler.Mapper.AppendToMapping("UnDetaLocalOnly", (handler, _) =>
+		{
+			var settings = handler.PlatformView.Settings;
+			settings.JavaScriptEnabled = false;
+			settings.BlockNetworkLoads = true;
+			settings.AllowFileAccess = false;
+			settings.AllowContentAccess = false;
+			settings.SetGeolocationEnabled(false);
+		});
+#endif
 	}
 }

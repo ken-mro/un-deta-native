@@ -150,4 +150,25 @@ public static class AppTexts
         Back = "Back",
         StorageError = "Could not load the backup information.",
     };
+
+    public static AboutTexts About() => new()
+    {
+        SectionTitle = "About this app",
+        LocalOnly = "Your data is stored only on this device.",
+        NotMedical = "This app is not a medical device and is not intended for diagnosis.",
+        Version = (display, build) => $"Version {display} ({build})",
+        LegalHeading = "Terms and privacy",
+        TermsTitle = "Terms of Use",
+        PrivacyTitle = "Privacy Policy",
+        ContactHeading = "Contact",
+        ContactButton = "Contact us by email",
+        ContactSubject = "Un-deta inquiry",
+        OpenFailedTitle = "Could not open",
+        EmailUnavailable = address => "No mail app is available. Please write to " + address + ".",
+        BrowserUnavailable = "Could not open the browser.",
+        Ok = "OK",
+        Back = "Back",
+        LoadError = "Could not load the document.",
+        OpenAbout = "About this app",
+    };
 }

@@ -6,7 +6,7 @@ namespace UnDeta.App;
 
 /// <summary>
 /// ホーム。表示と操作は <see cref="HomeLabels"/>（Core）にバインドし、ここは押している間の見た目、
-/// 押したときの演出の再生、表示時の読み直し、バックアップ画面への移動だけ。演出の中身（文字・粒・各時点の見た目・モーション軽減）は
+/// 押したときの演出の再生、表示時の読み直し、バックアップ画面・「このアプリについて」への移動だけ。演出の中身（文字・粒・各時点の見た目・モーション軽減）は
 /// <see cref="CelebrationEffect"/> が決める。
 /// </summary>
 public partial class MainPage : ContentPage
@@ -17,14 +17,15 @@ public partial class MainPage : ContentPage
 	private readonly HomeLabels _labels;
 	private readonly List<(BoxView View, CelebrationSparkle Sparkle)> _sparkles = [];
 	private int _celebrationGeneration;
-	private bool _openingBackup;
+	private bool _navigating;
 
-	public MainPage(HomeLabels labels, CalendarLabels calendar, HeatmapLabels heatmap, BackupLabels backup, AppSession session)
+	public MainPage(HomeLabels labels, CalendarLabels calendar, HeatmapLabels heatmap, BackupLabels backup, AboutViewModel about, AppSession session)
 	{
 		ArgumentNullException.ThrowIfNull(labels);
 		ArgumentNullException.ThrowIfNull(calendar);
 		ArgumentNullException.ThrowIfNull(heatmap);
 		ArgumentNullException.ThrowIfNull(backup);
+		ArgumentNullException.ThrowIfNull(about);
 		ArgumentNullException.ThrowIfNull(session);
 
 		InitializeComponent();
@@ -35,6 +36,7 @@ public partial class MainPage : ContentPage
 		HistoryHeatmap.BindingContext = heatmap;
 		BackupReminder.BindingContext = backup;
 		OpenBackupButton.BindingContext = backup;
+		OpenAboutButton.BindingContext = about;
 		CelebrationLayer.Margin = new Thickness(0, CelebrationEffect.TopOffset, 0, 0);
 		CelebrationText.SetAppThemeColor(Label.TextColorProperty, Theme("TextLight"), Theme("TextDark"));
 	}
@@ -55,21 +57,26 @@ public partial class MainPage : ContentPage
 	}
 
 	/// <summary>導線・催促の「バックアップする」: バックアップ画面へ（連打しても1つだけ開く）。</summary>
-	private async void OnOpenBackupClicked(object? sender, EventArgs e)
+	private async void OnOpenBackupClicked(object? sender, EventArgs e) => await NavigateAsync(AppShell.BackupRoute);
+
+	/// <summary>導線: 「このアプリについて」へ。</summary>
+	private async void OnOpenAboutClicked(object? sender, EventArgs e) => await NavigateAsync(AppShell.AboutRoute);
+
+	private async Task NavigateAsync(string route)
 	{
-		if (_openingBackup || Shell.Current is not { } shell)
+		if (_navigating || Shell.Current is not { } shell)
 		{
 			return;
 		}
 
-		_openingBackup = true;
+		_navigating = true;
 		try
 		{
-			await shell.GoToAsync(AppShell.BackupRoute);
+			await shell.GoToAsync(route);
 		}
 		finally
 		{
-			_openingBackup = false;
+			_navigating = false;
 		}
 	}
 
