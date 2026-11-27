@@ -3,7 +3,19 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>UnDeta.Core</RootNamespace>
+    <!-- 既定（英語）の文字列は本体に、日本語は衛星アセンブリ（ja/UnDeta.Core.resources.dll）に入る -->
+    <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- 表示文字列（SPEC「多言語」）。強い型付けクラスはパッケージを足さずに MSBuild で生成する -->
+    <EmbeddedResource Update="Resources\Strings\AppResources.resx">
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedClassName>AppResources</StronglyTypedClassName>
+      <StronglyTypedNamespace>UnDeta.Core.Resources.Strings</StronglyTypedNamespace>
+      <StronglyTypedFileName>$(IntermediateOutputPath)AppResources.Designer.cs</StronglyTypedFileName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Data.Sqlite" />

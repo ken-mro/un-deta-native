@@ -48,7 +48,7 @@
 - [x] アクセシビリティ（読み上げの説明、見出し、文字サイズ拡大での崩れ、コントラスト）
 
 ## 4. 多言語（英語・日本語）
-- [ ] resx（`src/UnDeta.Core/Resources/Strings/`、英語＝既定、日本語）と強い型付けクラスの生成。キー一致・言語別に引けることのテスト
+- [x] resx（`src/UnDeta.Core/Resources/Strings/`、英語＝既定、日本語）と強い型付けクラスの生成。キー一致・言語別に引けることのテスト
 - [ ] 全表示文字列を resx に移し、XAML・C# の直書きをなくす
 - [ ] iOS: `CFBundleLocalizations`（en, ja）、`en.lproj` / `ja.lproj` の `InfoPlist.strings`（アプリ名）
 - [ ] Android: `values` / `values-ja` の `strings.xml`（アプリ名）、`locales_config.xml` と `android:localeConfig`

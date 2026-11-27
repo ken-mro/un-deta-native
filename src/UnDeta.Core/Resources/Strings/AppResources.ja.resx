@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Display strings (Japanese). Keep the keys in sync with AppResources.resx. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common_Done" xml:space="preserve">
+    <value>出た</value>
+  </data>
+  <data name="Common_Little" xml:space="preserve">
+    <value>ちょっと出た</value>
+  </data>
+  <data name="Common_NotRecorded" xml:space="preserve">
+    <value>未記録</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Common_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="Common_RecordCountOne" xml:space="preserve">
+    <value>{0}件</value>
+  </data>
+  <data name="Common_RecordCountOther" xml:space="preserve">
+    <value>{0}件</value>
+  </data>
+  <data name="Home_AppTitle" xml:space="preserve">
+    <value>うん、出た。</value>
+  </data>
+  <data name="Home_LocalOnly" xml:space="preserve">
+    <value>データはこの端末の中だけに保存されます。どこにも送信しません。</value>
+  </data>
+  <data name="Home_DoneDescription" xml:space="preserve">
+    <value>今日を「出た」と記録する</value>
+  </data>
+  <data name="Home_LittleDescription" xml:space="preserve">
+    <value>今日を「ちょっと出た」と記録する</value>
+  </data>
+  <data name="Home_StatusNone" xml:space="preserve">
+    <value>今日はまだ記録していません</value>
+  </data>
+  <data name="Home_StatusDone" xml:space="preserve">
+    <value>今日: 出た</value>
+  </data>
+  <data name="Home_StatusLittle" xml:space="preserve">
+    <value>今日: ちょっと出た</value>
+  </data>
+  <data name="Home_DaysSince" xml:space="preserve">
+    <value>前回の「出た」から{0}</value>
+  </data>
+  <data name="Home_UndoToday" xml:space="preserve">
+    <value>今日の記録を取り消す</value>
+  </data>
+  <data name="Home_StorageError" xml:space="preserve">
+    <value>記録を保存できませんでした。</value>
+  </data>
+  <data name="Home_CelebrationDone" xml:space="preserve">
+    <value>すっきり！</value>
+  </data>
+  <data name="Home_CelebrationLittle" xml:space="preserve">
+    <value>ちょっとすっきり</value>
+  </data>
+  <data name="Calendar_SectionTitle" xml:space="preserve">
+    <value>カレンダー</value>
+  </data>
+  <data name="Calendar_MonthSummary" xml:space="preserve">
+    <value>出た {0}（ちょっと {1}）</value>
+  </data>
+  <data name="Calendar_PreviousMonth" xml:space="preserve">
+    <value>前の月</value>
+  </data>
+  <data name="Calendar_NextMonth" xml:space="preserve">
+    <value>次の月</value>
+  </data>
+  <data name="Calendar_DayDescription" xml:space="preserve">
+    <value>{0}、{1}</value>
+  </data>
+  <data name="Calendar_DayDescriptionToday" xml:space="preserve">
+    <value>{0}、{1}、今日</value>
+  </data>
+  <data name="Calendar_StorageError" xml:space="preserve">
+    <value>記録を読み込めないか、保存できませんでした。</value>
+  </data>
+  <data name="CalendarEdit_Clear" xml:space="preserve">
+    <value>記録を消す</value>
+  </data>
+  <data name="Heatmap_SectionTitle" xml:space="preserve">
+    <value>これまでの記録</value>
+  </data>
+  <data name="Heatmap_Hint" xml:space="preserve">
+    <value>「出た」「ちょっと出た」日を色で表示します（見るだけです）。修正や取り消しは上の「カレンダー」から行えます。</value>
+  </data>
+  <data name="Heatmap_Summary" xml:space="preserve">
+    <value>直近1年で「出た」日: {0}（ちょっと {1}）</value>
+  </data>
+  <data name="Heatmap_WeekdayMonday" xml:space="preserve">
+    <value>月</value>
+  </data>
+  <data name="Heatmap_WeekdayWednesday" xml:space="preserve">
+    <value>水</value>
+  </data>
+  <data name="Heatmap_WeekdayFriday" xml:space="preserve">
+    <value>金</value>
+  </data>
+  <data name="Heatmap_StorageError" xml:space="preserve">
+    <value>記録を読み込めませんでした。</value>
+  </data>
+  <data name="Backup_ShareTitle" xml:space="preserve">
+    <value>バックアップを保存</value>
+  </data>
+  <data name="Backup_ErrorTitle" xml:space="preserve">
+    <value>うまくいきませんでした</value>
+  </data>
+  <data name="Backup_ExportFailed" xml:space="preserve">
+    <value>バックアップを作成できませんでした。</value>
+  </data>
+  <data name="Backup_ShareFailed" xml:space="preserve">
+    <value>バックアップの受け渡しができなかったため、保存されていません。</value>
+  </data>
+  <data name="Backup_PickTitle" xml:space="preserve">
+    <value>バックアップのファイルを選ぶ</value>
+  </data>
+  <data name="Backup_OpenFailed" xml:space="preserve">
+    <value>ファイルを開けませんでした。記録は変更していません。</value>
+  </data>
+  <data name="Backup_ValidationNewer" xml:space="preserve">
+    <value>新しいバージョンで作られたバックアップです。アプリを最新にしてください。記録は変更していません。</value>
+  </data>
+  <data name="Backup_ValidationInvalid" xml:space="preserve">
+    <value>このファイルはバックアップとして使えません。記録は変更していません。</value>
+  </data>
+  <data name="Backup_RestoreSummaryRange" xml:space="preserve">
+    <value>{0}（{1}〜{2}）</value>
+  </data>
+  <data name="Backup_Overwrite" xml:space="preserve">
+    <value>上書きする</value>
+  </data>
+  <data name="Backup_Merge" xml:space="preserve">
+    <value>統合する</value>
+  </data>
+  <data name="Backup_ConflictSummary" xml:space="preserve">
+    <value>{0}分の記録が食い違っています。どちらを残しますか？</value>
+  </data>
+  <data name="Backup_PreferIncoming" xml:space="preserve">
+    <value>読み込む側を優先</value>
+  </data>
+  <data name="Backup_PreferCurrent" xml:space="preserve">
+    <value>今の記録を優先</value>
+  </data>
+  <data name="Backup_SafetyBackupFailed" xml:space="preserve">
+    <value>今の記録を先に退避できなかったため、復元しませんでした。</value>
+  </data>
+  <data name="Backup_RestoreFailed" xml:space="preserve">
+    <value>復元できませんでした。記録は変更していません。</value>
+  </data>
+  <data name="Backup_RestoreCompletedTitle" xml:space="preserve">
+    <value>復元しました</value>
+  </data>
+  <data name="Backup_RestoreCompleted" xml:space="preserve">
+    <value>記録を復元しました。</value>
+  </data>
+  <data name="Backup_PwaEmpty" xml:space="preserve">
+    <value>Web 版でコピーした文字列を貼り付けてください。</value>
+  </data>
+  <data name="Backup_PwaUnknownVersion" xml:space="preserve">
+    <value>Web 版を最新にしてから、もう一度コピーしてください。</value>
+  </data>
+  <data name="Backup_PwaChecksum" xml:space="preserve">
+    <value>文字列の一部が欠けているようです。もう一度コピーしてください。</value>
+  </data>
+  <data name="Backup_PwaInvalid" xml:space="preserve">
+    <value>この文字列は読み込めません。記録は変更していません。</value>
+  </data>
+  <data name="BackupSection_SectionTitle" xml:space="preserve">
+    <value>バックアップ</value>
+  </data>
+  <data name="BackupSection_Hint" xml:space="preserve">
+    <value>記録はこの端末の中だけに保存されています。機種変更や、もしものときのためにバックアップを作成しておきましょう。</value>
+  </data>
+  <data name="BackupSection_ExportHeading" xml:space="preserve">
+    <value>バックアップを作成</value>
+  </data>
+  <data name="BackupSection_ExportHint" xml:space="preserve">
+    <value>バックアップのファイルを「ファイル」や Google ドライブなど、好きな場所に保存します。</value>
+  </data>
+  <data name="BackupSection_ExportButton" xml:space="preserve">
+    <value>バックアップを作成</value>
+  </data>
+  <data name="BackupSection_LastBackup" xml:space="preserve">
+    <value>最後のバックアップ: {0}</value>
+  </data>
+  <data name="BackupSection_NeverBackedUp" xml:space="preserve">
+    <value>まだバックアップしていません</value>
+  </data>
+  <data name="BackupSection_RestoreHeading" xml:space="preserve">
+    <value>復元</value>
+  </data>
+  <data name="BackupSection_RestoreHint" xml:space="preserve">
+    <value>バックアップのファイルを選びます。内容を確認してから、上書きか統合を選べます。</value>
+  </data>
+  <data name="BackupSection_RestoreButton" xml:space="preserve">
+    <value>バックアップから復元</value>
+  </data>
+  <data name="BackupSection_PwaHeading" xml:space="preserve">
+    <value>Web 版からの引っ越し</value>
+  </data>
+  <data name="BackupSection_PwaHint" xml:space="preserve">
+    <value>Web 版の「バックアップ」でコピーした文字列を、ここに貼り付けます。</value>
+  </data>
+  <data name="BackupSection_PwaPlaceholder" xml:space="preserve">
+    <value>Web 版のバックアップの文字列</value>
+  </data>
+  <data name="BackupSection_PwaImportButton" xml:space="preserve">
+    <value>読み込む</value>
+  </data>
+  <data name="BackupSection_DeviceChangeHeading" xml:space="preserve">
+    <value>機種変更するときは</value>
+  </data>
+  <data name="BackupSection_DeviceChangeStep1" xml:space="preserve">
+    <value>古い端末で「バックアップを作成」を押し、ファイルを保存します。</value>
+  </data>
+  <data name="BackupSection_DeviceChangeStep2" xml:space="preserve">
+    <value>ファイルを新しい端末へ移します（iCloud Drive／Google ドライブ／AirDrop など）。</value>
+  </data>
+  <data name="BackupSection_DeviceChangeStep3" xml:space="preserve">
+    <value>新しい端末でこのアプリを開き、「バックアップから復元」を押します。</value>
+  </data>
+  <data name="BackupSection_ReminderTitle" xml:space="preserve">
+    <value>バックアップしておく？</value>
+  </data>
+  <data name="BackupSection_ReminderText" xml:space="preserve">
+    <value>最後のバックアップからしばらくたちました。</value>
+  </data>
+  <data name="BackupSection_ReminderGo" xml:space="preserve">
+    <value>バックアップする</value>
+  </data>
+  <data name="BackupSection_ReminderLater" xml:space="preserve">
+    <value>あとで</value>
+  </data>
+  <data name="BackupSection_OpenBackup" xml:space="preserve">
+    <value>バックアップと復元</value>
+  </data>
+  <data name="BackupSection_StorageError" xml:space="preserve">
+    <value>バックアップの情報を読み込めませんでした。</value>
+  </data>
+  <data name="About_SectionTitle" xml:space="preserve">
+    <value>このアプリについて</value>
+  </data>
+  <data name="About_LocalOnly" xml:space="preserve">
+    <value>データはこの端末の中だけに保存されます。</value>
+  </data>
+  <data name="About_NotMedical" xml:space="preserve">
+    <value>このアプリは医療機器ではありません。診断などを目的としません。</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>バージョン {0}（{1}）</value>
+  </data>
+  <data name="About_LegalHeading" xml:space="preserve">
+    <value>規約とポリシー</value>
+  </data>
+  <data name="About_TermsTitle" xml:space="preserve">
+    <value>利用規約</value>
+  </data>
+  <data name="About_PrivacyTitle" xml:space="preserve">
+    <value>プライバシーポリシー</value>
+  </data>
+  <data name="About_ContactHeading" xml:space="preserve">
+    <value>お問い合わせ</value>
+  </data>
+  <data name="About_ContactButton" xml:space="preserve">
+    <value>メールで問い合わせる</value>
+  </data>
+  <data name="About_ContactSubject" xml:space="preserve">
+    <value>「うん、出た。」へのお問い合わせ</value>
+  </data>
+  <data name="About_OpenFailedTitle" xml:space="preserve">
+    <value>開けませんでした</value>
+  </data>
+  <data name="About_EmailUnavailable" xml:space="preserve">
+    <value>メールアプリが見つかりません。{0} までご連絡ください。</value>
+  </data>
+  <data name="About_BrowserUnavailable" xml:space="preserve">
+    <value>ブラウザを開けませんでした。</value>
+  </data>
+  <data name="About_LoadError" xml:space="preserve">
+    <value>文書を読み込めませんでした。</value>
+  </data>
+</root>
