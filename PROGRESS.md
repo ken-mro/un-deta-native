@@ -28,3 +28,8 @@
 - やったこと: `src/UnDeta.Core/Records/` に `RecordStatus`（None=0 / Done=1 / Little=3、2 は定義しない）と `RecordStatuses`（`IsRecorded` / `IsDefined` / `IsValidStoredValue` / `TryNormalize` / `ToStoredValue` / `FromStoredValue` / `Normalize`）を追加。テスト51件追加（計121件）
 - 判断: 外部入力は `TryNormalize(long)` で 0〜3 を受け付け、旧値 2 と 0 は None に、その他は false（呼び出し側で拒否）。DB 値は 1 / 3 のみ（SPEC の CHECK 制約と同じ）。`Normalize` は日付キー→生の値の集まりを検証し、不正な日付・状態は `FormatException`（メッセージに値を含めない、`ArgumentOutOfRangeException.ActualValue` も設定しない）
 - 申し送り: SQLite リポジトリでは `ToStoredValue` / `FromStoredValue`、バックアップ ZIP・PWA 文字列の読み込みでは `TryNormalize` / `Normalize` を使う。次は「前回の『出た』から N日」（since.js）
+
+## 2026-11-27 1. 「前回の『出た』から N日」（SinceLastDone）
+- やったこと: `src/UnDeta.Core/Records/SinceLastDone.cs` に `DaysSinceLastDone`（since.js と同じ: 基準日以前で最後の「出た」/「ちょっと出た」からの日数、なければ null）と表示用の `ForDisplay`（今日記録済み＝0日、記録なしは null）を追加。`string` / `DateOnly` の両方を受ける。テスト27件追加（計148件）: 未来の記録・0／旧値 2／未知の値の無視・年跨ぎ・うるう年・夏時間跨ぎ
+- 判断: 不正な基準日キーは `FormatException`（PWA は RangeError）。記録として扱う日のキーが不正なら常に `FormatException`（PWA は最後の日に選ばれたときだけ失敗するが、より厳しくした）。メッセージに値を含めない
+- 申し送り: ホームの ViewModel では `SinceLastDone.ForDisplay(records, clock.Today)` が null なら非表示にする。次は月のカレンダーの組み立て（month-calendar.js）
