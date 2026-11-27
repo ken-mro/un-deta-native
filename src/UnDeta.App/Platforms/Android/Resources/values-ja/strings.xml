@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- アプリ名（日本語） -->
+<resources>
+	<string name="app_name">うん、出た。</string>
+</resources>

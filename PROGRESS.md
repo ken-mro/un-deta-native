@@ -237,3 +237,10 @@
 - 画面の確認: iOS（iPhone 17 / iOS 27.0）のホーム画面で、英語では `docs/screenshots/appname-en-ios.png`「Un-deta」、端末の言語を日本語（`defaults write -g AppleLanguages` → SpringBoard 再起動）にして `appname-ja-ios.png`「うん、出た。」を目視（切れなし）。言語設定は元（en-JP, ja-JP）に戻した
 - verify.sh: ユニットテスト・ビルド・iOS の CFBundleLocalizations／InfoPlist.strings は NG なし（残りは Android の strings.xml・localeConfig・規約の必須項目・README・PLAN 残タスク＝後続タスク）
 - 申し送り: 次は Android の `values` / `values-ja` の strings.xml（アプリ名）と `locales_config.xml`・`android:localeConfig`。MainActivity の Label もリソース参照にする必要がある
+
+## 2026-11-28 4. Android の strings.xml と locales_config.xml
+- やったこと: `Platforms/Android/Resources/values/strings.xml`（app_name = Un-deta）・`values-ja/strings.xml`（うん、出た。）・`xml/locales_config.xml`（en, ja）を追加し、AndroidManifest の application に `android:label="@string/app_name"` と `android:localeConfig="@xml/locales_config"` を付けた。テスト `Resources/AndroidLocalizationTests`（各言語のアプリ名・app_name だけ・BOM なし UTF-8 で aapt のエスケープが要る文字なし・locales_config が en/ja・各ロケールに values がある・manifest の localeConfig と label・MainActivity の Label が直書きでない）11件追加（計2108件）
+- 判断: MainActivity には Label を付けない（application の label を引き継ぐ。付けるならリソース参照にすることをテストで検査）。csproj の ApplicationTitle は既定の名前として残した（マージ後の manifest の label は @string/app_name のまま上書きされないことを確認）
+- 画面の確認: Android エミュレータ（API 36）の設定「アプリの言語」に English / 日本語 が出ること（`docs/screenshots/l10n-app-languages-android.png`）、日本語を選ぶと選択済みになること（`l10n-app-languages-ja-android.png`）、アプリが日本語で表示されること（`l10n-applocale-ja-home-android.png`）を目視。APK の `aapt2 dump badging` で `application-label-ja:'うん、出た。'`（既定は Un-deta）を確認。ランチャーのアプリ名は端末の言語に従うが、adb（root で persist.sys.locale / system_locales）では端末の言語が切り替わらず日本語のアプリ名は画面では未確認。設定は元に戻した
+- verify.sh: ユニットテスト・ビルド・Android の localeConfig は NG なし（残りは規約の必須項目・README・PLAN 残タスク＝後続タスク）
+- 申し送り: 次は英語・日本語での確認タスク。端末の言語の切り替えは adb の setprop では効かなかったので、設定アプリの UI（システム > 言語）で日本語を追加・先頭にするのがよさそう。終わったら英語に戻す

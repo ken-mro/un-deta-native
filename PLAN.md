@@ -51,7 +51,7 @@
 - [x] resx（`src/UnDeta.Core/Resources/Strings/`、英語＝既定、日本語）と強い型付けクラスの生成。キー一致・言語別に引けることのテスト
 - [x] 全表示文字列を resx に移し、XAML・C# の直書きをなくす
 - [x] iOS: `CFBundleLocalizations`（en, ja）、`en.lproj` / `ja.lproj` の `InfoPlist.strings`（アプリ名）
-- [ ] Android: `values` / `values-ja` の `strings.xml`（アプリ名）、`locales_config.xml` と `android:localeConfig`
+- [x] Android: `values` / `values-ja` の `strings.xml`（アプリ名）、`locales_config.xml` と `android:localeConfig`
 - [ ] 英語・日本語それぞれでスクリーンショットを撮って確認（端末の言語を切り替える）
 
 ## 5. 折りたたみ端末・大画面・回転

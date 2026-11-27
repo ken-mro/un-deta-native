@@ -1,7 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <!-- 外部通信をしないアプリなので INTERNET 権限は付けない（verify.sh で検査） -->
+<!-- アプリ名は Resources/values(-ja)/strings.xml、アプリごとの言語は Resources/xml/locales_config.xml -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-	<application android:allowBackup="true" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true"></application>
+	<application android:label="@string/app_name" android:localeConfig="@xml/locales_config" android:allowBackup="true" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true"></application>
 	<!-- Android 11 以降のパッケージの可視性: ユーザーがタップしたときにメールアプリ／ブラウザを開けるか確かめるため（権限ではない） -->
 	<queries>
 		<intent>
