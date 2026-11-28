@@ -422,9 +422,78 @@ public sealed class CalendarBulkModeTests : IDisposable
         vm.ContinueBulkStroke(Today);
         vm.EndBulkStroke();
 
-        Assert.Equal(2, changes);
+        Assert.Equal(1, changes);
         Assert.Equal(RecordStatus.Done, home.TodayStatus);
         Assert.Equal(2, vm.DoneCount);
+    }
+
+    /// <summary>
+    /// なぞっている間は、カレンダーより上（ホームの「前回の『出た』から N日」・「今日の記録を取り消す」）を変えない。
+    /// 変えると1列の画面ではカレンダーが上下にずれ、指が別の行のマスに当たるため。指を離したら1回だけ知らせる。
+    /// カレンダー自身のマスはなぞっている間も変わる。
+    /// </summary>
+    [Fact]
+    public void Records_changed_is_held_while_stroking_and_raised_once_on_end()
+    {
+        var vm = CreateInBulk();
+        var home = new HomeViewModel(_repo, _clock, new FakeMotionPreferences());
+        home.Refresh();
+        using var _ = vm.SyncWith(home);
+        var changes = 0;
+        vm.RecordsChanged += (_, _) => changes++;
+
+        vm.BeginBulkStroke(D(25));
+        vm.ContinueBulkStroke(D(26));
+        vm.ContinueBulkStroke(Today);
+
+        Assert.Equal(0, changes);
+        Assert.Equal(RecordStatus.None, home.TodayStatus);
+        Assert.Null(home.DaysSinceLast);
+        Assert.Equal(RecordStatus.Done, Cell(vm, 26).Status);
+
+        vm.EndBulkStroke();
+
+        Assert.Equal(1, changes);
+        Assert.Equal(RecordStatus.Done, home.TodayStatus);
+    }
+
+    [Fact]
+    public void Stroke_without_changes_raises_no_records_changed()
+    {
+        _repo.Set(D(26), RecordStatus.Done);
+        var vm = CreateInBulk();
+        var changes = 0;
+        vm.RecordsChanged += (_, _) => changes++;
+
+        vm.BeginBulkStroke(D(28)); // 未来の日だけ
+        vm.EndBulkStroke();
+
+        Assert.Equal(0, changes);
+    }
+
+    [Fact]
+    public void Finishing_bulk_mode_mid_stroke_flushes_held_change()
+    {
+        var vm = CreateInBulk();
+        var changes = 0;
+        vm.RecordsChanged += (_, _) => changes++;
+
+        vm.BeginBulkStroke(D(26));
+        vm.FinishBulkCommand.Execute(null);
+
+        Assert.Equal(1, changes);
+    }
+
+    [Fact]
+    public void Tap_in_bulk_raises_records_changed_once()
+    {
+        var vm = CreateInBulk();
+        var changes = 0;
+        vm.RecordsChanged += (_, _) => changes++;
+
+        Assert.True(vm.TapInBulk(D(26)));
+
+        Assert.Equal(1, changes);
     }
 
     [Fact]

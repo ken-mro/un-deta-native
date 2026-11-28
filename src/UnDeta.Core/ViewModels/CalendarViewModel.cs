@@ -66,6 +66,9 @@ public sealed partial class CalendarViewModel : ObservableObject
     /// <summary>なぞっている最中に、1つでもマスを変えたか。</summary>
     private bool _strokeChanged;
 
+    /// <summary>なぞっている間に記録が変わったが、まだ <see cref="RecordsChanged"/> を知らせていない（指を離したときに知らせる）。</summary>
+    private bool _recordsChangedHeld;
+
     /// <summary>「まとめて記録」中か。</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsNotBulkMode))]
@@ -315,12 +318,20 @@ public sealed partial class CalendarViewModel : ObservableObject
         }
     }
 
-    /// <summary>なぞり終えた（指を離した・取り消された）。</summary>
+    /// <summary>
+    /// なぞり終えた（指を離した・取り消された）。なぞっている間に記録が変わっていたら、ここで1回だけ <see cref="RecordsChanged"/> を知らせる
+    /// （なぞっている間にホームの表示が変わると、1列の画面ではカレンダーが上下にずれて指が別の行に当たるため）。
+    /// </summary>
     public void EndBulkStroke()
     {
         IsBulkStrokeActive = false;
         _strokeAction = null;
         _strokeVisited.Clear();
+        if (_recordsChangedHeld)
+        {
+            _recordsChangedHeld = false;
+            RecordsChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>
@@ -407,7 +418,14 @@ public sealed partial class CalendarViewModel : ObservableObject
             return false;
         }
 
-        RecordsChanged?.Invoke(this, EventArgs.Empty);
+        if (IsBulkStrokeActive)
+        {
+            _recordsChangedHeld = true;
+        }
+        else
+        {
+            RecordsChanged?.Invoke(this, EventArgs.Empty);
+        }
         return true;
     }
 
