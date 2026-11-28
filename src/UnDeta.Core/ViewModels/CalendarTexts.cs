@@ -18,6 +18,13 @@ public sealed record CalendarTexts
     private readonly IReadOnlyList<string> _weekdayHeaders = null!;
     private readonly Func<DateOnly, RecordStatus, bool, string> _dayDescription = null!;
     private readonly string _storageError = null!;
+    private readonly string _bulkStart = null!;
+    private readonly string _bulkFinish = null!;
+    private readonly string _bulkInstruction = null!;
+    private readonly string _bulkDone = null!;
+    private readonly string _bulkLittle = null!;
+    private readonly string _bulkSelected = null!;
+    private readonly Func<RecordStatus, RecordStatus, string> _bulkCellHint = null!;
 
     /// <summary>欄の見出し（「カレンダー」）。</summary>
     public required string SectionTitle { get => _sectionTitle; init => _sectionTitle = NotNull(value); }
@@ -58,6 +65,31 @@ public sealed record CalendarTexts
 
     /// <summary>記録を保存・読み込みできなかった。</summary>
     public required string StorageError { get => _storageError; init => _storageError = NotNull(value); }
+
+    /// <summary>「まとめて記録」に入るボタン。</summary>
+    public required string BulkStart { get => _bulkStart; init => _bulkStart = NotNull(value); }
+
+    /// <summary>「まとめて記録」を終えるボタン（英語では記録の種類の「Done」と別の言葉にする）。</summary>
+    public required string BulkFinish { get => _bulkFinish; init => _bulkFinish = NotNull(value); }
+
+    /// <summary>「まとめて記録」の使い方（モード中に表示し、入ったときに読み上げる）。</summary>
+    public required string BulkInstruction { get => _bulkInstruction; init => _bulkInstruction = NotNull(value); }
+
+    /// <summary>種類の選択「出た」。</summary>
+    public required string BulkDone { get => _bulkDone; init => _bulkDone = NotNull(value); }
+
+    /// <summary>種類の選択「ちょっと出た」。</summary>
+    public required string BulkLittle { get => _bulkLittle; init => _bulkLittle = NotNull(value); }
+
+    /// <summary>選んでいる種類のボタンの読み上げのヒント（「選択中」）。</summary>
+    public required string BulkSelected { get => _bulkSelected; init => _bulkSelected = NotNull(value); }
+
+    /// <summary>モード中のマスの読み上げのヒント（選んだ種類, そのマスの状態）→ タップで何が起きるか。</summary>
+    public required Func<RecordStatus, RecordStatus, string> BulkCellHint
+    {
+        get => _bulkCellHint;
+        init => _bulkCellHint = NotNull(value);
+    }
 
     private static T NotNull<T>(T value)
         where T : class

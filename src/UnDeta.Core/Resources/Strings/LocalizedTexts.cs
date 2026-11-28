@@ -63,6 +63,15 @@ public static class LocalizedTexts
                     _ => notRecorded,
                 }),
             StorageError = r[nameof(AppResources.Calendar_StorageError)],
+            BulkStart = r[nameof(AppResources.Calendar_BulkStart)],
+            BulkFinish = r[nameof(AppResources.Calendar_BulkFinish)],
+            BulkInstruction = r[nameof(AppResources.Calendar_BulkInstruction)],
+            BulkDone = done,
+            BulkLittle = little,
+            BulkSelected = r[nameof(AppResources.Calendar_BulkSelected)],
+            BulkCellHint = (chosen, current) => chosen == current
+                ? r[nameof(AppResources.Calendar_BulkHintClear)]
+                : r.Format(nameof(AppResources.Calendar_BulkHintRecord), chosen == RecordStatus.Little ? little : done),
         };
     }
 

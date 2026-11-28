@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using UnDeta.Core.Records;
 
 namespace UnDeta.Core.ViewModels;
 
@@ -11,10 +12,14 @@ namespace UnDeta.Core.ViewModels;
 /// </summary>
 public sealed class CalendarLabels : ObservableObject, IDisposable
 {
+    private const int DaysPerWeek = 7;
+
     private string _monthTitle;
     private string _monthSummary;
     private IReadOnlyList<CalendarCell> _cells;
     private int _rowCount;
+    private string _bulkDoneHint;
+    private string _bulkLittleHint;
     private bool _disposed;
 
     public CalendarLabels(CalendarViewModel calendar, CalendarTexts texts)
@@ -28,6 +33,8 @@ public sealed class CalendarLabels : ObservableObject, IDisposable
         _monthSummary = MakeMonthSummary();
         _cells = MakeCells();
         _rowCount = calendar.Weeks.Count;
+        _bulkDoneHint = MakeKindHint(RecordStatus.Done);
+        _bulkLittleHint = MakeKindHint(RecordStatus.Little);
         calendar.PropertyChanged += OnCalendarChanged;
     }
 
@@ -66,6 +73,44 @@ public sealed class CalendarLabels : ObservableObject, IDisposable
         private set => SetProperty(ref _rowCount, value);
     }
 
+    /// <summary>「まとめて記録」の「出た」ボタンの読み上げのヒント（選んでいれば「選択中」、それ以外は空）。</summary>
+    public string BulkDoneHint
+    {
+        get => _bulkDoneHint;
+        private set => SetProperty(ref _bulkDoneHint, value);
+    }
+
+    /// <summary>「まとめて記録」の「ちょっと出た」ボタンの読み上げのヒント。</summary>
+    public string BulkLittleHint
+    {
+        get => _bulkLittleHint;
+        private set => SetProperty(ref _bulkLittleHint, value);
+    }
+
+    /// <summary>
+    /// マスのグリッド（幅 <paramref name="width"/>・高さ <paramref name="height"/>、すき間なしの7列×<see cref="RowCount"/> 行）の中の
+    /// 位置 (<paramref name="x"/>, <paramref name="y"/>) にあるマス。なぞる指の位置からマスを引くのに使う。
+    /// グリッドの外・空きマス・まだ大きさが決まっていないときは null。
+    /// </summary>
+    public CalendarCell? CellAt(double x, double y, double width, double height)
+    {
+        if (!(width > 0) || !(height > 0) || !(x >= 0) || !(y >= 0) || x >= width || y >= height || RowCount <= 0)
+        {
+            return null;
+        }
+
+        var column = (int)(x / (width / DaysPerWeek));
+        var row = (int)(y / (height / RowCount));
+        foreach (var cell in Cells)
+        {
+            if (cell.Row == row && cell.Column == column)
+            {
+                return cell;
+            }
+        }
+        return null;
+    }
+
     public void Dispose()
     {
         if (_disposed)
@@ -85,7 +130,16 @@ public sealed class CalendarLabels : ObservableObject, IDisposable
             RowCount = Calendar.Weeks.Count;
             Cells = MakeCells();
         }
+        else if (e.PropertyName is nameof(CalendarViewModel.IsBulkMode) or nameof(CalendarViewModel.BulkStatus))
+        {
+            BulkDoneHint = MakeKindHint(RecordStatus.Done);
+            BulkLittleHint = MakeKindHint(RecordStatus.Little);
+            Cells = MakeCells();
+        }
     }
+
+    private string MakeKindHint(RecordStatus kind) =>
+        Calendar.IsBulkMode && Calendar.BulkStatus == kind ? Texts.BulkSelected : "";
 
     private string MakeMonthTitle() => Texts.MonthTitle(Calendar.Year, Calendar.Month);
 
@@ -109,7 +163,8 @@ public sealed class CalendarLabels : ObservableObject, IDisposable
                     row,
                     column,
                     day.Day.ToString(CultureInfo.InvariantCulture),
-                    Texts.DayDescription(day.DateOnly, day.Status, day.IsToday)));
+                    Texts.DayDescription(day.DateOnly, day.Status, day.IsToday),
+                    Calendar.IsBulkMode && !day.IsFuture ? Texts.BulkCellHint(Calendar.BulkStatus, day.Status) : ""));
             }
         }
         return cells;

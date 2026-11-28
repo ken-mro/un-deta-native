@@ -3,10 +3,13 @@
   月のカレンダー（SPEC「機能」4）: 見出し・前後の月への移動（今月より先へは進めない）・その月の「出た N日（ちょっと M日）」、
   日曜始まりの曜日、日のマス（「出た」は塗り、「ちょっと出た」は薄い塗り＋枠、今日は外枠、未来は押せない）。
   マスは CalendarLabels.Cells からコードで並べる。タップで Calendar.EditDayCommand（その日の記録シート）。シートで記録して閉じたら、そのマスが少し弾む（Calendar.DayBumped）。
+  「まとめて記録」: 見出しの下のボタンで入り、「出た」／「ちょっと出た」の選択と「完了」を出す。モード中はマスの上に CalendarPaintSurface を重ね、
+  タップ・なぞりの位置を Core（CalendarLabels.CellAt → CalendarViewModel.BeginBulkStroke など）に渡す。
 -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:UnDeta.Core.ViewModels;assembly=UnDeta.Core"
+             xmlns:controls="clr-namespace:UnDeta.App.Controls"
              x:Class="UnDeta.App.Controls.CalendarView"
              x:DataType="vm:CalendarLabels">
 
@@ -43,6 +46,67 @@
                         SemanticProperties.Description="{Binding Texts.NextMonth}" />
             </Grid>
 
+            <!-- まとめて記録に入る -->
+            <Button Text="{Binding Texts.BulkStart}"
+                    SemanticProperties.Description="{Binding Texts.BulkStart}"
+                    Style="{StaticResource SecondaryButton}"
+                    Padding="16,8"
+                    HorizontalOptions="End"
+                    IsVisible="{Binding Calendar.IsNotBulkMode}"
+                    Command="{Binding Calendar.StartBulkCommand}" />
+
+            <!-- まとめて記録中: 使い方、種類の選択（選んでいる方を塗りで強調し、読み上げでは「選択中」）、完了 -->
+            <VerticalStackLayout Spacing="8"
+                                 IsVisible="{Binding Calendar.IsBulkMode}">
+                <Label Text="{Binding Texts.BulkInstruction}"
+                       Style="{StaticResource Caption}" />
+                <Grid ColumnDefinitions="*,*,Auto"
+                      ColumnSpacing="8">
+                    <Button Grid.Column="0"
+                            Text="{Binding Texts.BulkDone}"
+                            SemanticProperties.Description="{Binding Texts.BulkDone}"
+                            SemanticProperties.Hint="{Binding BulkDoneHint}"
+                            Style="{StaticResource BulkKindButton}"
+                            Command="{Binding Calendar.ChooseBulkDoneCommand}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button"
+                                         Binding="{Binding Calendar.IsBulkDone}"
+                                         Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                                <Setter Property="BorderWidth" Value="2" />
+                                <Setter Property="FontAttributes" Value="Bold" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Grid.Column="1"
+                            Text="{Binding Texts.BulkLittle}"
+                            SemanticProperties.Description="{Binding Texts.BulkLittle}"
+                            SemanticProperties.Hint="{Binding BulkLittleHint}"
+                            Style="{StaticResource BulkKindButton}"
+                            Command="{Binding Calendar.ChooseBulkLittleCommand}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button"
+                                         Binding="{Binding Calendar.IsBulkLittle}"
+                                         Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                                <Setter Property="BorderWidth" Value="2" />
+                                <Setter Property="FontAttributes" Value="Bold" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Grid.Column="2"
+                            Text="{Binding Texts.BulkFinish}"
+                            SemanticProperties.Description="{Binding Texts.BulkFinish}"
+                            Style="{StaticResource SecondaryButton}"
+                            Padding="16,8"
+                            Command="{Binding Calendar.FinishBulkCommand}" />
+                </Grid>
+            </VerticalStackLayout>
+
             <!-- 保存・読み込みの失敗 -->
             <Label Text="{Binding Texts.StorageError}"
                    Style="{StaticResource ErrorText}"
@@ -56,9 +120,15 @@
                   AutomationProperties.IsInAccessibleTree="False" />
 
             <!-- 日のマス。すき間はとらず、マス全体を押せる範囲にする（見た目のすき間はマスの内側の余白。CalendarTapTarget） -->
-            <Grid x:Name="DayGrid"
-                  ColumnSpacing="0"
-                  RowSpacing="0" />
+            <Grid>
+                <Grid x:Name="DayGrid"
+                      ColumnSpacing="0"
+                      RowSpacing="0" />
+                <!-- まとめて記録中だけ、マスの上に重ねてタップ・なぞりを受ける（読み上げの対象外） -->
+                <controls:CalendarPaintSurface x:Name="PaintSurface"
+                                               IsVisible="{Binding Calendar.IsBulkMode}"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+            </Grid>
 
         </VerticalStackLayout>
     </Border>

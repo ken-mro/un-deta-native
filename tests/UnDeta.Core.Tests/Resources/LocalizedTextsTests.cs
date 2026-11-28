@@ -118,6 +118,33 @@ public sealed partial class LocalizedTextsTests
     }
 
     [Fact]
+    public void まとめて記録の文言()
+    {
+        var ja = LocalizedTexts.CalendarView(Ja);
+        var en = LocalizedTexts.CalendarView(En);
+
+        Assert.Equal("まとめて記録", ja.BulkStart);
+        Assert.Equal("完了", ja.BulkFinish);
+        Assert.Equal("出た", ja.BulkDone);
+        Assert.Equal("ちょっと出た", ja.BulkLittle);
+        Assert.Equal("選択中", ja.BulkSelected);
+        Assert.Contains("なぞる", ja.BulkInstruction);
+        Assert.Equal("タップで「ちょっと出た」を記録", ja.BulkCellHint(RecordStatus.Little, RecordStatus.None));
+        Assert.Equal("タップで「出た」を記録", ja.BulkCellHint(RecordStatus.Done, RecordStatus.Little));
+        Assert.Equal("タップで記録を消す", ja.BulkCellHint(RecordStatus.Done, RecordStatus.Done));
+
+        Assert.Equal("Mark several days", en.BulkStart);
+        // 英語の「Done」は記録の種類なので、モードを抜けるボタンは別の言葉にする
+        Assert.Equal("Finish", en.BulkFinish);
+        Assert.NotEqual(en.BulkDone, en.BulkFinish);
+        Assert.Equal("Done", en.BulkDone);
+        Assert.Equal("A little", en.BulkLittle);
+        Assert.Equal("Selected", en.BulkSelected);
+        Assert.Equal("Tap to record \u201CA little\u201D", en.BulkCellHint(RecordStatus.Little, RecordStatus.Done));
+        Assert.Equal("Tap to clear the record", en.BulkCellHint(RecordStatus.Little, RecordStatus.Little));
+    }
+
+    [Fact]
     public void 記録シートの文言()
     {
         var ja = LocalizedTexts.Calendar(Ja);

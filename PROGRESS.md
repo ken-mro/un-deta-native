@@ -362,3 +362,9 @@
 - 判断: 記録の有無で数字の高さが揃うよう、すべてのマスで同じ高さをとっておく（数字はマスの上寄り）。PooView に Margin を付けると下の余白のぶん縦につぶれて描かれた（MeasureOverride が余白を含めないため）ので、ContentView の Padding で包んだ
 - 画面の確認（Android API 36、日本語）: `docs/screenshots/calendar-icons-ja-android.png`（数字とキャラクターが重ならない、塗り分け・今日の外枠はそのまま）、`calendar-icons-font-large-ja-android.png`（文字サイズ 2 倍で行が伸び、数字・キャラクターとも切れない）。ダークモードも目視（反転色で見える）。iOS は未確認（HUMAN_TODO）
 - 申し送り: 次は「まとめて記録」モード
+
+## 2026-11-28 8. カレンダーの「まとめて記録」（SPEC 追記、オーナー承認済み）
+- やったこと: CalendarViewModel に `IsBulkMode`・`BulkStatus`、Start/Finish/ChooseBulkDone/ChooseBulkLittle のコマンド、`TapInBulk`、なぞりの `BeginBulkStroke`/`ContinueBulkStroke`/`EndBulkStroke`（最初に触れた過去の日で記録か解除かを決め、同じなぞりで同じマスは2度変えない、未来は対象外、変わったマスごとに `DayBumped`）。モード中は EditDayCommand（読み上げのダブルタップも）がシートを出さずに直接記録・解除。CalendarLabels に指の位置からマスを引く `CellAt`、モード中のマスの読み上げのヒント、種類のボタンの「選択中」ヒント。文言は resx（ja/en、英語の完了は記録の「Done」と区別して「Finish」）。テスト（CalendarBulkModeTests・CalendarBulkLabelsTests・CalendarBulkXamlTests・文言、+92件）を先に書いて Red（コンパイルエラー→App 側 13件）を確認、計2779件
+- App: 見出しの下に「まとめて記録」ボタン、モード中は使い方・種類（選んでいる方を強調色の塗り＋太枠）・完了。マスの上に `CalendarPaintSurface`（Android はタッチで親に RequestDisallowInterceptTouchEvent、iOS は触れた時点で Began になる UIGestureRecognizer）を重ね、位置を Core に渡すだけ。CalendarView は同じ月ならマスを作り直さずに更新する（なぞる間・弾む間に作り直さない）。モードに入ると使い方を、モード中にマスが変わると新しい状態を読み上げる
+- 画面の確認（Android API 36、日本語）: `docs/screenshots/calendar-bulk-ja-android.png`、録画（タップ→横になぞって記録→ちょっと出たでなぞる→記録済みからなぞって解除→縦になぞる→タップで解除。リポジトリには入れない）。縦になぞってもマスの位置が変わらない（ページがスクロールしない）、完了後は同じ縦の操作でページがスクロールする、ホームの「前回」とヒートマップのまとめ（6日／4日）が更新されることを確認。確認で付けた記録はエミュレータに残っている
+- 申し送り: iOS と TalkBack / VoiceOver での操作は未確認。ホームの「前回の…」の行が出入りしてなぞる途中でマスが1行ずれる件と合わせて HUMAN_TODO に記載

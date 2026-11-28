@@ -94,6 +94,24 @@
   <data name="Calendar_StorageError" xml:space="preserve">
     <value>記録を読み込めないか、保存できませんでした。</value>
   </data>
+  <data name="Calendar_BulkStart" xml:space="preserve">
+    <value>まとめて記録</value>
+  </data>
+  <data name="Calendar_BulkFinish" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="Calendar_BulkInstruction" xml:space="preserve">
+    <value>日付をタップするか、指でなぞると、選んだ種類で記録します。選んだ種類で記録済みの日からなぞると、なぞった日の記録を消します。</value>
+  </data>
+  <data name="Calendar_BulkSelected" xml:space="preserve">
+    <value>選択中</value>
+  </data>
+  <data name="Calendar_BulkHintRecord" xml:space="preserve">
+    <value>タップで「{0}」を記録</value>
+  </data>
+  <data name="Calendar_BulkHintClear" xml:space="preserve">
+    <value>タップで記録を消す</value>
+  </data>
   <data name="CalendarEdit_Clear" xml:space="preserve">
     <value>記録を消す</value>
   </data>

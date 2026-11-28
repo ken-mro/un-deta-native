@@ -37,6 +37,13 @@ public sealed class CalendarLabelsTests : IDisposable
         WeekdayHeaders = ["su", "mo", "tu", "we", "th", "fr", "sa"],
         DayDescription = (date, status, isToday) => $"day:{DateKey.ToKey(date)}:{status}:{isToday}",
         StorageError = "storage-error",
+        BulkStart = "bulk-start",
+        BulkFinish = "bulk-finish",
+        BulkInstruction = "bulk-instruction",
+        BulkDone = "done",
+        BulkLittle = "little",
+        BulkSelected = "selected",
+        BulkCellHint = (chosen, current) => $"bulk-hint:{chosen}:{current}",
     };
 
     private (CalendarViewModel Calendar, CalendarLabels Labels) Create()

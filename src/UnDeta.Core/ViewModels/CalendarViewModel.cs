@@ -12,6 +12,8 @@ namespace UnDeta.Core.ViewModels;
 /// 月のカレンダー（SPEC「機能」4）。前後の月への移動（今月より先には進めない）、
 /// 日付をタップしたときの記録シート（<see cref="DayRecordSheetViewModel"/>: ホームと同じキャラクターボタンと演出、記録を消す／キャンセル、
 /// 未来の日は押せない、閉じた後にそのマスが弾む <see cref="DayBumped"/>）、ホームとの同期（<see cref="SyncWith"/>）。
+/// 「まとめて記録」（<see cref="IsBulkMode"/>）: シートを出さずに選んだ種類で直接記録・解除する（タップ <see cref="TapInBulk"/>、
+/// なぞる <see cref="BeginBulkStroke"/>〜<see cref="EndBulkStroke"/>。なぞり始めのマスで記録か解除かを決める）。
 /// 表示文字列は持たない（シートの文言は <see cref="CalendarEditTexts"/> で受け取る）。
 /// 保存の失敗は例外にせず <see cref="HasStorageError"/> で伝える（記録データはログ・例外に出さない）。
 /// </summary>
@@ -50,10 +52,42 @@ public sealed partial class CalendarViewModel : ObservableObject
     public event EventHandler? RecordsChanged;
 
     /// <summary>
-    /// 記録シートで「出た」「ちょっと出た」を記録し、シートが閉じた後（そのマスを少し弾ませる）。
-    /// 保存に失敗したときは発生しない。
+    /// そのマスを少し弾ませる: 記録シートで「出た」「ちょっと出た」を記録し、シートが閉じた後。
+    /// 「まとめて記録」では記録・解除でマスが変わるたび（大きな演出はしない）。保存に失敗したときは発生しない。
     /// </summary>
     public event EventHandler<DateOnly>? DayBumped;
+
+    /// <summary>なぞっている最中の決定（null は、まだ決まっていない＝過去の日に触れていない）。</summary>
+    private BulkStrokeAction? _strokeAction;
+
+    /// <summary>なぞっている最中に通ったマス（同じなぞりの中で2度変えない）。</summary>
+    private readonly HashSet<DateOnly> _strokeVisited = [];
+
+    /// <summary>なぞっている最中に、1つでもマスを変えたか。</summary>
+    private bool _strokeChanged;
+
+    /// <summary>「まとめて記録」中か。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsNotBulkMode))]
+    [NotifyCanExecuteChangedFor(nameof(StartBulkCommand), nameof(FinishBulkCommand))]
+    public partial bool IsBulkMode { get; private set; }
+
+    /// <summary>「まとめて記録」で選んでいる種類（「出た」または「ちょっと出た」）。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBulkDone), nameof(IsBulkLittle))]
+    public partial RecordStatus BulkStatus { get; private set; } = RecordStatus.Done;
+
+    /// <summary>「まとめて記録」中でない（入るボタンを出す）。</summary>
+    public bool IsNotBulkMode => !IsBulkMode;
+
+    /// <summary>「出た」を選んでいる。</summary>
+    public bool IsBulkDone => BulkStatus == RecordStatus.Done;
+
+    /// <summary>「ちょっと出た」を選んでいる。</summary>
+    public bool IsBulkLittle => BulkStatus == RecordStatus.Little;
+
+    /// <summary>なぞっている最中か。</summary>
+    public bool IsBulkStrokeActive { get; private set; }
 
     /// <summary>表示中の「今日」（ローカル日付）。</summary>
     [ObservableProperty]
@@ -197,6 +231,98 @@ public sealed partial class CalendarViewModel : ObservableObject
         TryStorage(() => Load(today.Year, today.Month, today));
     }
 
+    /// <summary>「まとめて記録」に入る（種類は「出た」から）。</summary>
+    [RelayCommand(CanExecute = nameof(IsNotBulkMode))]
+    private void StartBulk()
+    {
+        BulkStatus = RecordStatus.Done;
+        IsBulkMode = true;
+    }
+
+    /// <summary>「まとめて記録」を終える（なぞっている最中ならそこで終える）。</summary>
+    [RelayCommand(CanExecute = nameof(IsBulkMode))]
+    private void FinishBulk()
+    {
+        EndBulkStroke();
+        IsBulkMode = false;
+    }
+
+    [RelayCommand]
+    private void ChooseBulkDone() => BulkStatus = RecordStatus.Done;
+
+    [RelayCommand]
+    private void ChooseBulkLittle() => BulkStatus = RecordStatus.Little;
+
+    /// <summary>
+    /// 「まとめて記録」でマスをタップした（読み上げのダブルタップも同じ）: 選んだ種類で記録済みなら未記録に戻し、
+    /// それ以外は選んだ種類で記録する。変えたら true（マスが弾む）。モード外・未来の日・保存の失敗は false。
+    /// </summary>
+    public bool TapInBulk(DateOnly date)
+    {
+        if (!IsBulkMode || IsBulkStrokeActive)
+        {
+            return false;
+        }
+
+        BeginBulkStroke(date);
+        var changed = _strokeChanged;
+        EndBulkStroke();
+        return changed;
+    }
+
+    /// <summary>
+    /// 「まとめて記録」でなぞり始めた。最初に触れた過去の日で、記録か解除かを決める
+    /// （選んだ種類で記録済みなら、なぞった日をすべて未記録に戻す。それ以外は、なぞった日をすべて選んだ種類で記録する）。
+    /// </summary>
+    public void BeginBulkStroke(DateOnly date)
+    {
+        if (!IsBulkMode)
+        {
+            return;
+        }
+
+        _strokeAction = null;
+        _strokeVisited.Clear();
+        _strokeChanged = false;
+        IsBulkStrokeActive = true;
+        ContinueBulkStroke(date);
+    }
+
+    /// <summary>なぞってそのマスに入った。未来の日・同じなぞりで通ったマスは何もしない。</summary>
+    public void ContinueBulkStroke(DateOnly date)
+    {
+        if (!IsBulkMode || !IsBulkStrokeActive || date > _clock.Today || !_strokeVisited.Add(date))
+        {
+            return;
+        }
+
+        if (_strokeAction is null)
+        {
+            RecordStatus first = RecordStatus.None;
+            if (!TryStorage(() => first = _repository.Get(date)))
+            {
+                _strokeVisited.Remove(date);
+                return;
+            }
+            _strokeAction = first == BulkStatus ? BulkStrokeAction.Clear : BulkStrokeAction.Record;
+        }
+
+        var changed = _strokeAction == BulkStrokeAction.Clear ? ClearRecord(date) : SetStatus(date, BulkStatus);
+        if (changed)
+        {
+            _strokeChanged = true;
+            DayBumped?.Invoke(this, date);
+        }
+    }
+
+    /// <summary>なぞり終えた（指を離した・取り消された）。</summary>
+    public void EndBulkStroke()
+    {
+        IsBulkStrokeActive = false;
+        _strokeAction = null;
+        _strokeVisited.Clear();
+    }
+
     /// <summary>
     /// 日付をタップしたときの記録シート。選んだらすぐ保存し（シートが演出している間に後ろのカレンダーが変わる）、
     /// シートが閉じてから、記録できたマスを弾ませる（<see cref="DayBumped"/>）。未来の日・空きマスでは何もしない。
@@ -207,6 +333,13 @@ public sealed partial class CalendarViewModel : ObservableObject
     {
         if (day is null || day.DateOnly > _clock.Today)
         {
+            return;
+        }
+
+        if (IsBulkMode)
+        {
+            // まとめて記録中はシートを出さず、選んだ種類で直接記録・解除する
+            TapInBulk(day.DateOnly);
             return;
         }
 
@@ -293,6 +426,12 @@ public sealed partial class CalendarViewModel : ObservableObject
 
         Today = today;
         Calendar = calendar;
+    }
+
+    private enum BulkStrokeAction
+    {
+        Record,
+        Clear,
     }
 
     private static (int Year, int Month) AddMonths(int year, int month, int delta)

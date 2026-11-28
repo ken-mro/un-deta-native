@@ -107,6 +107,29 @@
   <data name="Calendar_StorageError" xml:space="preserve">
     <value>Could not load or save the records.</value>
   </data>
+  <data name="Calendar_BulkStart" xml:space="preserve">
+    <value>Mark several days</value>
+    <comment>Button that starts marking several calendar days at once</comment>
+  </data>
+  <data name="Calendar_BulkFinish" xml:space="preserve">
+    <value>Finish</value>
+    <comment>Leaves the several-days mode. Not "Done", which is a record status</comment>
+  </data>
+  <data name="Calendar_BulkInstruction" xml:space="preserve">
+    <value>Tap or drag across days to record the selected choice. Start on a day already recorded with it to clear instead.</value>
+  </data>
+  <data name="Calendar_BulkSelected" xml:space="preserve">
+    <value>Selected</value>
+    <comment>Screen reader hint for the selected choice in the several-days mode</comment>
+  </data>
+  <data name="Calendar_BulkHintRecord" xml:space="preserve">
+    <value>Tap to record “{0}”</value>
+    <comment>Screen reader hint of a day in the several-days mode. {0} = selected status</comment>
+  </data>
+  <data name="Calendar_BulkHintClear" xml:space="preserve">
+    <value>Tap to clear the record</value>
+    <comment>Screen reader hint of a day already recorded with the selected status</comment>
+  </data>
   <data name="CalendarEdit_Clear" xml:space="preserve">
     <value>Clear record</value>
   </data>

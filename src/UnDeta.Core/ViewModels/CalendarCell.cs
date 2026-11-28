@@ -9,7 +9,8 @@ namespace UnDeta.Core.ViewModels;
 /// <param name="Column">列（0＝日曜 〜 6＝土曜）。</param>
 /// <param name="Text">日の数字。</param>
 /// <param name="Description">読み上げ（日付・状態・今日か）。</param>
-public sealed record CalendarCell(CalendarDay Day, int Row, int Column, string Text, string Description)
+/// <param name="Hint">読み上げのヒント（「まとめて記録」中だけ、タップで何が起きるか。それ以外は空）。</param>
+public sealed record CalendarCell(CalendarDay Day, int Row, int Column, string Text, string Description, string Hint = "")
 {
     public RecordStatus Status => Day.Status;
 
