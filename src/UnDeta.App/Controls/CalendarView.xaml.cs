@@ -212,6 +212,9 @@ public partial class CalendarView : ContentView
 				BorderWidth = 0,
 				BackgroundColor = Colors.Transparent,
 				MinimumHeightRequest = CalendarTapTarget.TapHeight,
+				// 数字の下にキャラクターのぶんをとっておく（記録の有無で数字の位置が揃うよう、すべてのマスで同じ）。
+				// 文字サイズを大きくするとボタン（行）が伸び、キャラクターは下端に付いたまま重ならない
+				Padding = new Thickness(0, 0, 0, CalendarCellIcon.ReservedHeight),
 				Command = command,
 				CommandParameter = cell.Day,
 			};
@@ -220,10 +223,43 @@ public partial class CalendarView : ContentView
 
 			var cellView = new Grid { Opacity = look.Opacity };
 			cellView.Add(frame);
+			if (CreateIcon(cell) is { } icon)
+			{
+				cellView.Add(icon);
+			}
 			cellView.Add(button);
 			DayGrid.Add(cellView, cell.Column, cell.Row);
 			_cellViews[cell.Day.DateOnly] = cellView;
 		}
+	}
+
+	/// <summary>
+	/// 記録がある日の、数字の下の小さなキャラクター（大きさ・色は Core の <see cref="CalendarCellIcon"/>）。
+	/// 見た目だけ（入力を受けず、読み上げの対象外。状態はボタンの読み上げに入っている）。
+	/// </summary>
+	private static View? CreateIcon(CalendarCell cell)
+	{
+		if (CalendarCellIcon.For(cell.Status, cell.IsEnabled) is not { } spec)
+		{
+			return null;
+		}
+
+		// 高さは幅から縦横比で決まる（PooView）
+		var icon = new PooView { Character = spec.Character, WidthRequest = spec.Width };
+		icon.SetAppThemeColor(PooView.BodyColorProperty, Theme(spec.Body.LightKey), Theme(spec.Body.DarkKey));
+		icon.SetAppThemeColor(PooView.FaceColorProperty, Theme(spec.Face.LightKey), Theme(spec.Face.DarkKey));
+
+		// 下の余白は包む側の Padding でとる（PooView に Margin を付けると、その分だけ縦につぶれて描かれる）
+		var holder = new ContentView
+		{
+			Content = icon,
+			Padding = new Thickness(0, 0, 0, CalendarCellIcon.BottomInset),
+			HorizontalOptions = LayoutOptions.Center,
+			VerticalOptions = LayoutOptions.End,
+			InputTransparent = true,
+		};
+		AutomationProperties.SetIsInAccessibleTree(holder, false);
+		return holder;
 	}
 
 	private static void SetThemeColor(BindableObject target, BindableProperty property, ThemeColor? color)

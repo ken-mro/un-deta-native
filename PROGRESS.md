@@ -356,3 +356,9 @@
 - やったこと: 記録シートで「すっきり！」の吹き出しが見出しの日付に重なっていたので、演出をキャラクター（「出た」）の頭の上に出すよう移した（docs/screenshots/day-sheet-celebration-ja-android.png、日本語・Android で確認）
 - 気づいたこと: シートの下のナビゲーションバーの部分は暗い背景のまま（カードの色にならない）。ページはセーフエリアの内側に置く決まり（SafeAreaPolicy とテスト）のためで、今回は変えていない
 - verify.sh: 全体で PASS
+
+## 2026-11-28 8. カレンダーの記録がある日にキャラクターを小さく出す（SPEC 追記、オーナー承認済み）
+- やったこと: Core に `Theme/CalendarCellIcon`（「出た」は PooCharacter.Large・高さ 20、「ちょっと出た」は Mini・高さ 13、未記録・未来は出さない、幅は縦横比から、「出た」の濃い塗りの上では体と顔の色を反転、数字の下にとっておく高さ `ReservedHeight`）とテスト `Theme/CalendarCellIconTests`（16件、先にコンパイルエラーの Red を確認）。CalendarView はボタン（押せる高さ 58 は同じ）の下側の Padding でキャラクターのぶんをとり、数字の下に入力を受けない・読み上げ対象外の PooView を置く。計2687件
+- 判断: 記録の有無で数字の高さが揃うよう、すべてのマスで同じ高さをとっておく（数字はマスの上寄り）。PooView に Margin を付けると下の余白のぶん縦につぶれて描かれた（MeasureOverride が余白を含めないため）ので、ContentView の Padding で包んだ
+- 画面の確認（Android API 36、日本語）: `docs/screenshots/calendar-icons-ja-android.png`（数字とキャラクターが重ならない、塗り分け・今日の外枠はそのまま）、`calendar-icons-font-large-ja-android.png`（文字サイズ 2 倍で行が伸び、数字・キャラクターとも切れない）。ダークモードも目視（反転色で見える）。iOS は未確認（HUMAN_TODO）
+- 申し送り: 次は「まとめて記録」モード
