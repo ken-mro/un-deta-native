@@ -35,6 +35,19 @@ public static class LocalizedTexts
         };
     }
 
+    public static HomeTabsTexts HomeTabs(CultureInfo? culture = null)
+    {
+        var r = new Reader(culture);
+        return new()
+        {
+            // タブの名前は各欄の見出しと同じ
+            Calendar = r[nameof(AppResources.Calendar_SectionTitle)],
+            History = r[nameof(AppResources.Heatmap_SectionTitle)],
+            TabHint = r[nameof(AppResources.Home_TabHint)],
+            TabSelectedHint = r[nameof(AppResources.Home_TabSelectedHint)],
+        };
+    }
+
     public static CalendarTexts CalendarView(CultureInfo? culture = null)
     {
         var r = new Reader(culture);

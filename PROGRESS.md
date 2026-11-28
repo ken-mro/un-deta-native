@@ -384,3 +384,9 @@
 - App: `InfoButton`（48×48、丸と「i」は図形で描く）、`InfoBubble`（文字色を背景にした反転色、タップで閉じる、開いたら SemanticScreenReader で読む）、`OverlayLayout`（最初の子の大きさだけで決まり、吹き出しは重ねるだけ＝下がずれない）。MainPage の HomeGrid のタップで全部閉じる
 - 判断: カレンダーの ⓘ は「まとめて記録」の間だけ出す（使い方の文がモード中の操作の説明で、通常時にはタップで記録シートが出るため誤解を招く）。入ったときの使い方の読み上げは従来どおり
 - 画面の確認（Android API 36、日本語）: `info-bubble-calendar-ja-android.png`、`info-bubble-heatmap-ja-android.png`、`info-bubble-calendar-dark-ja-android.png`（ダーク）、`info-bubble-calendar-font-large-ja-android.png`（文字サイズ 2 倍、欄の右端に寄せて切れない）。外側・吹き出し・ⓘ の再タップ・「完了」で閉じることを uiautomator で確認。iOS と読み上げは未確認（HUMAN_TODO）
+
+## 2026-11-29 9. 幅 600 以上を2列にする（SPEC「折りたたみ端末・大画面・回転」の改訂）
+- やったこと: `AdaptiveLayout` で Medium も2列に。`HomeLayoutPlan` は2列で Primary(0,0)・Footer(1,0)・Secondary(0,1, RowSpan 2)、`RowCount`・`LastRowFills`（最後の行を Star にして導線をホームのすぐ下に詰める）・`ShowTabs` を追加。Core に `HomeTabsViewModel`（シングルトン、選択・表示・読み上げのヒント「タブ」「タブ、選択中」、`SelectionChanged`）と `HomeTabsTexts`、resx `Home_TabHint`・`Home_TabSelectedHint`（タブ名は各欄の見出しのキーを再利用）。ヒートマップの説明から「上の」「above」を外した（2列では隣のタブのため）。テストを先に書き Red（コンパイルエラー→App 側4件）を確認。計2855件
+- 旧仕様のテストを新仕様に改めた: AdaptiveLayoutTests の Medium＝1列・最大幅 560 → 2列、HomeLayoutPlanTests の Medium 1列／Expanded の導線が2列にまたがる → 2列は左に導線、839 と 840 で組み方が変わる → 同じ、CalendarTapTargetTests の 600・839 で 48dp 以上 → 2列の 600〜840 は下回ってよい（高さは保つ）
+- App: MainPage の右の区画にタブ（Border＋2つの Button、選択中は強調色の塗り＋太字）。カレンダー・ヒートマップは作り直さず ContentView の IsVisible で切り替え（表示中の月・まとめて記録・ヒートマップの位置を保つ）。タブを切り替えたら吹き出しを閉じる。iOS で CornerRadius 999 だと選択中のタブの塗りが消えたので 22 にした
+- 画面の確認: Android（API 36、日本語）`fold-two-column-calendar-ja-android.png`（≈700dp）、`fold-two-column-heatmap-ja-android.png`、`fold-two-column-bulk-ja-android.png`（2列でなぞって 2〜6日を記録、吹き出し）、`fold-landscape-expanded-heatmap-ja-android.png`（横向き ≈840dp でタブが保たれる）、`phone-compact-ja-android.png`（スマホ幅は縦並び・タブなし）。iPhone Duo シミュレータの内画面 `iphone-duo-inner-two-column-ios.png`。wm size / density は元に戻し、確認で付けた記録は消した

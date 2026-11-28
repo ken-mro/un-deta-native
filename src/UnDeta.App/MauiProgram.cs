@@ -64,6 +64,8 @@ public static class MauiProgram
 		// ViewModel（画面どうしで状態を共有するので1つずつ）
 		services.AddSingleton<HomeViewModel>();
 		services.AddSingleton(sp => new HomeLabels(sp.GetRequiredService<HomeViewModel>(), LocalizedTexts.Home()));
+		// 2列の右の列のタブ（選んだタブをサイズの変化・ページの作り直しでも保つ）
+		services.AddSingleton(sp => new HomeTabsViewModel(LocalizedTexts.HomeTabs()));
 		services.AddSingleton(sp => new CalendarViewModel(
 			sp.GetRequiredService<RecordRepository>(),
 			sp.GetRequiredService<IClock>(),

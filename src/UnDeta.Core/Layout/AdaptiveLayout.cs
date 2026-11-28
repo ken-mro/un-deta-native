@@ -17,20 +17,23 @@ public readonly record struct AdaptiveLayout(LayoutWidthClass WidthClass, bool I
     /// <summary>これ未満の高さの横向きを「低い横向き」とする。</summary>
     public const double ShortHeight = 480;
 
-    /// <summary>Medium での内容の最大幅（中央寄せ）。</summary>
+    /// <summary>
+    /// 1列の画面（バックアップ・このアプリについて・規約など）の内容の最大幅（中央寄せ）。
+    /// ホームは 2026-11-29 の改訂で Medium も2列になったので、ホームでは使わない。
+    /// </summary>
     public const double MediumContentMaxWidth = 560;
 
-    /// <summary>Expanded の2列の間のすき間（開いた折りたたみ端末でヒンジがここに来るよう 24 以上）。</summary>
+    /// <summary>2列（Medium・Expanded）の間のすき間（開いた折りたたみ端末でヒンジがここに来るよう 24 以上）。</summary>
     public const double ExpandedColumnGap = 24;
 
-    /// <summary>列の数（Expanded だけ 2）。</summary>
-    public int ColumnCount => WidthClass == LayoutWidthClass.Expanded ? 2 : 1;
+    /// <summary>列の数（Compact は 1、Medium・Expanded は 2）。</summary>
+    public int ColumnCount => WidthClass == LayoutWidthClass.Compact ? 1 : 2;
 
     /// <summary>2列表示か。2列は常に同じ幅。</summary>
     public bool IsTwoColumn => ColumnCount == 2;
 
-    /// <summary>内容の最大幅。null は幅いっぱい（Compact・Expanded）。</summary>
-    public double? ContentMaxWidth => WidthClass == LayoutWidthClass.Medium ? MediumContentMaxWidth : null;
+    /// <summary>ホームの内容の最大幅。null は幅いっぱい（どの区分でも幅いっぱい。2列は同じ幅で分ける）。</summary>
+    public double? ContentMaxWidth => null;
 
     /// <summary>列の間のすき間（1列なら 0）。</summary>
     public double ColumnGap => IsTwoColumn ? ExpandedColumnGap : 0;

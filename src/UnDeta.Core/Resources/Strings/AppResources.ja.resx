@@ -94,6 +94,12 @@
   <data name="Common_InfoButton" xml:space="preserve">
     <value>説明</value>
   </data>
+  <data name="Home_TabHint" xml:space="preserve">
+    <value>タブ</value>
+  </data>
+  <data name="Home_TabSelectedHint" xml:space="preserve">
+    <value>タブ、選択中</value>
+  </data>
   <data name="Calendar_BulkStart" xml:space="preserve">
     <value>まとめて記録</value>
   </data>
@@ -122,7 +128,7 @@
     <value>これまでの記録</value>
   </data>
   <data name="Heatmap_Hint" xml:space="preserve">
-    <value>「出た」「ちょっと出た」日を色で表示します（見るだけです）。修正や取り消しは上の「カレンダー」から行えます。</value>
+    <value>「出た」「ちょっと出た」日を色で表示します（見るだけです）。修正や取り消しは「カレンダー」から行えます。</value>
   </data>
   <data name="Heatmap_Summary" xml:space="preserve">
     <value>直近1年で「出た」日: {0}（ちょっと {1}）</value>

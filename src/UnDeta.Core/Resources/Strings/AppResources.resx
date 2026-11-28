@@ -107,6 +107,12 @@
   <data name="Common_InfoButton" xml:space="preserve">
     <value>About this</value>
   </data>
+  <data name="Home_TabHint" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="Home_TabSelectedHint" xml:space="preserve">
+    <value>Tab, selected</value>
+  </data>
   <data name="Calendar_BulkStart" xml:space="preserve">
     <value>Mark several days</value>
     <comment>Button that starts marking several calendar days at once</comment>
@@ -141,7 +147,7 @@
     <value>History</value>
   </data>
   <data name="Heatmap_Hint" xml:space="preserve">
-    <value>Days with Done and A little are shown in color (view only). To fix or undo a record, use the calendar above.</value>
+    <value>Days with Done and A little are shown in color (view only). To fix or undo a record, use the calendar.</value>
   </data>
   <data name="Heatmap_Summary" xml:space="preserve">
     <value>Days with Done in the past year: {0} (a little: {1})</value>

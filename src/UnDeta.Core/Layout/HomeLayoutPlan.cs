@@ -1,13 +1,15 @@
 namespace UnDeta.Core.Layout;
 
-/// <summary>Grid 上の位置（行・列・列の結合数）。</summary>
-public readonly record struct GridPlacement(int Row, int Column, int ColumnSpan);
+/// <summary>Grid 上の位置（行・列・列の結合数・行の結合数）。</summary>
+public readonly record struct GridPlacement(int Row, int Column, int ColumnSpan, int RowSpan = 1);
 
 /// <summary>
 /// ホームの組み方。<see cref="AdaptiveLayout"/> から、3つの区画
 /// （<see cref="Primary"/>＝今日・ボタン・N日、<see cref="Secondary"/>＝カレンダー・ヒートマップ、<see cref="Footer"/>＝導線）の
-/// Grid 上の位置、内容の最大幅、列のすき間、記録ボタンの並べ方を決める。画面はこれをそのまま当てるだけ。
-/// 値が等しければ組み直す必要はない。
+/// Grid 上の位置、行の数と最後の行の伸ばし方、内容の最大幅、列のすき間、記録ボタンの並べ方、右の列のタブを出すかを決める。
+/// 1列: 上から Primary・Secondary・Footer。2列: 左に Primary とその下に Footer、右に Secondary（2行にまたがる）。
+/// 2列では最後の行を残りいっぱい（Star）にして、右の列が長いときの余りを2行目に回し、導線を左の列のホームのすぐ下に詰める。
+/// 画面はこれをそのまま当てるだけ。値が等しければ組み直す必要はない。
 /// </summary>
 public readonly record struct HomeLayoutPlan(
     int ColumnCount,
@@ -16,13 +18,16 @@ public readonly record struct HomeLayoutPlan(
     GridPlacement Primary,
     GridPlacement Secondary,
     GridPlacement Footer,
+    int RowCount,
+    bool LastRowFills,
+    bool ShowTabs,
     bool RecordButtonsHorizontal,
     double DoneCharacterWidth)
 {
     /// <summary>画面の左右の余白。</summary>
     public const double PagePadding = 20;
 
-    /// <summary>1列の画面の最大幅（余白込み）。内容の幅は <see cref="AdaptiveLayout.MediumContentMaxWidth"/>。</summary>
+    /// <summary>1列の画面（バックアップなど）の最大幅（余白込み）。内容の幅は <see cref="AdaptiveLayout.MediumContentMaxWidth"/>。</summary>
     public const double PageMaxWidth = AdaptiveLayout.MediumContentMaxWidth + (2 * PagePadding);
 
     /// <summary>「出た」のキャラクターの幅（PWA 版と同じ）。</summary>
@@ -40,8 +45,11 @@ public readonly record struct HomeLayoutPlan(
             ColumnGap: layout.ColumnGap,
             MaxWidth: maxWidth,
             Primary: new GridPlacement(0, 0, 1),
-            Secondary: twoColumn ? new GridPlacement(0, 1, 1) : new GridPlacement(1, 0, 1),
-            Footer: twoColumn ? new GridPlacement(1, 0, 2) : new GridPlacement(2, 0, 1),
+            Secondary: twoColumn ? new GridPlacement(0, 1, 1, RowSpan: 2) : new GridPlacement(1, 0, 1),
+            Footer: twoColumn ? new GridPlacement(1, 0, 1) : new GridPlacement(2, 0, 1),
+            RowCount: twoColumn ? 2 : 3,
+            LastRowFills: twoColumn,
+            ShowTabs: twoColumn,
             RecordButtonsHorizontal: layout.ButtonsHorizontal,
             DoneCharacterWidth: layout.ButtonsHorizontal ? DoneCharacterWidthShort : DoneCharacterWidthNormal);
     }

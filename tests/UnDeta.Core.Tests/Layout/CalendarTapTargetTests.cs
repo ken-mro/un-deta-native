@@ -46,8 +46,6 @@ public sealed class CalendarTapTargetTests
     [Theory]
     [InlineData(411)] // Pixel 既定
     [InlineData(412)] // Galaxy S / Pixel Pro
-    [InlineData(600)] // Medium（内容 560 で頭打ち）
-    [InlineData(839)]
     [InlineData(840)] // Expanded の2列（片側の列）
     [InlineData(1400)]
     public void Tap_width_is_at_least_48dp_on_common_android_phones_and_wide_windows(double width)
@@ -64,9 +62,13 @@ public sealed class CalendarTapTargetTests
     }
 
     [Fact]
-    public void Medium_is_capped_by_the_content_max_width()
+    public void Medium_uses_one_of_the_two_equal_columns_and_may_be_under_48dp()
     {
-        Assert.Equal(AdaptiveLayout.MediumContentMaxWidth - 34, CalendarTapTarget.GridWidth(700));
+        // 2026-11-29 の改訂で Medium も2列。700: (700 - 20*2 - 24) / 2 = 318 → 318 - 34 = 284
+        Assert.Equal(284, CalendarTapTarget.GridWidth(700));
+        // SPEC: 2列で幅が 600〜840 のときはマスが 48dp を下回ってよい（高さは保つ）
+        Assert.True(CalendarTapTarget.TapWidth(600) < CalendarTapTarget.AndroidMinimum);
+        Assert.True(CalendarTapTarget.TapHeight >= CalendarTapTarget.AndroidMinimum);
     }
 
     [Fact]

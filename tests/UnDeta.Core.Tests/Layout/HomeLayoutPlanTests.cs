@@ -4,8 +4,9 @@ namespace UnDeta.Core.Tests.Layout;
 
 /// <summary>
 /// ホームの組み方（SPEC「折りたたみ端末・大画面・回転」）: AdaptiveLayout から、
-/// 3つの区画（左＝今日・ボタン・N日 / 右＝カレンダー・ヒートマップ / 下＝バックアップ・このアプリについての導線）の
-/// Grid 上の位置、内容の最大幅、列のすき間、記録ボタンの並べ方を決める。画面（MainPage）はこれをそのまま当てるだけ。
+/// 3つの区画（Primary＝今日・ボタン・N日 / Secondary＝カレンダー・ヒートマップ / Footer＝バックアップ・このアプリについての導線）の
+/// Grid 上の位置、内容の最大幅、列のすき間、記録ボタンの並べ方、右の列のタブを出すかを決める。画面（MainPage）はこれをそのまま当てるだけ。
+/// 1列（Compact）は上から Primary・Secondary・Footer。2列（Medium・Expanded）は左に Primary と Footer、右に Secondary（タブで切り替え）。
 /// </summary>
 public class HomeLayoutPlanTests
 {
@@ -33,30 +34,19 @@ public class HomeLayoutPlanTests
         Assert.Equal(new GridPlacement(0, 0, 1), plan.Primary);
         Assert.Equal(new GridPlacement(1, 0, 1), plan.Secondary);
         Assert.Equal(new GridPlacement(2, 0, 1), plan.Footer);
+        Assert.Equal(3, plan.RowCount);
+        Assert.False(plan.LastRowFills);
+        Assert.False(plan.ShowTabs);
     }
 
     [Theory]
     [InlineData(600, 900)]
-    [InlineData(768, 1024)]
+    [InlineData(700, 1000)] // 開いた Galaxy Z Fold 程度
     [InlineData(839, 900)]
-    public void Medium_is_one_column_centered_with_560_content(double width, double height)
-    {
-        var plan = PlanFor(width, height);
-
-        Assert.Equal(1, plan.ColumnCount);
-        Assert.Equal(0, plan.ColumnGap);
-        Assert.Equal(HomeLayoutPlan.PageMaxWidth, plan.MaxWidth);
-        Assert.Equal(560, plan.MaxWidth - (2 * HomeLayoutPlan.PagePadding));
-        Assert.Equal(new GridPlacement(0, 0, 1), plan.Primary);
-        Assert.Equal(new GridPlacement(1, 0, 1), plan.Secondary);
-        Assert.Equal(new GridPlacement(2, 0, 1), plan.Footer);
-    }
-
-    [Theory]
     [InlineData(840, 900)]
     [InlineData(1024, 1366)]
     [InlineData(1400, 900)]
-    public void Expanded_is_two_equal_columns_with_gap_and_footer_spanning_both(double width, double height)
+    public void Two_columns_put_home_and_links_left_and_tabs_right(double width, double height)
     {
         var plan = PlanFor(width, height);
 
@@ -64,16 +54,23 @@ public class HomeLayoutPlanTests
         Assert.True(plan.ColumnGap >= 24);
         Assert.Equal(double.PositiveInfinity, plan.MaxWidth);
         Assert.Equal(new GridPlacement(0, 0, 1), plan.Primary);
-        Assert.Equal(new GridPlacement(0, 1, 1), plan.Secondary);
-        Assert.Equal(new GridPlacement(1, 0, 2), plan.Footer);
+        // 導線は左の列のホームのすぐ下（右の列が長くても、2行目の残りを右の列に充てて導線は上に詰める）
+        Assert.Equal(new GridPlacement(1, 0, 1), plan.Footer);
+        Assert.Equal(new GridPlacement(0, 1, 1, RowSpan: 2), plan.Secondary);
+        Assert.Equal(2, plan.RowCount);
+        Assert.True(plan.LastRowFills);
+        Assert.True(plan.ShowTabs);
     }
 
     [Theory]
+    [InlineData(600)]
+    [InlineData(700)]
+    [InlineData(839)]
     [InlineData(840)]
     [InlineData(841)]
     [InlineData(1024)]
     [InlineData(1400)]
-    public void Expanded_columns_are_equal_and_window_center_falls_in_the_gap(double width)
+    public void Two_columns_are_equal_and_window_center_falls_in_the_gap(double width)
     {
         // 本のように開いた折りたたみ端末では、ヒンジはウィンドウの中央に来る
         var plan = PlanFor(width, 700);
@@ -97,17 +94,6 @@ public class HomeLayoutPlanTests
         Assert.Equal(HomeLayoutPlan.PagePadding, left, 6);
         Assert.Equal(390 - HomeLayoutPlan.PagePadding, right, 6);
         Assert.Equal(gapStart, gapEnd);
-    }
-
-    [Fact]
-    public void Medium_column_bounds_are_centered_at_560()
-    {
-        var plan = PlanFor(768, 1024);
-
-        var (left, _, _, right) = plan.ColumnBounds(768);
-
-        Assert.Equal(560, right - left, 6);
-        Assert.Equal(768 - right, left, 6);
     }
 
     [Theory]
@@ -149,7 +135,8 @@ public class HomeLayoutPlanTests
         Assert.Equal(PlanFor(390, 844), PlanFor(400, 800));
         Assert.NotEqual(PlanFor(390, 844), PlanFor(844, 390));
         Assert.NotEqual(PlanFor(599, 900), PlanFor(600, 900));
-        Assert.NotEqual(PlanFor(839, 900), PlanFor(840, 900));
+        // Medium と Expanded はホームでは同じ2列（2026-11-29 の改訂）なので組み直さない
+        Assert.Equal(PlanFor(839, 900), PlanFor(840, 900));
     }
 
     [Fact]

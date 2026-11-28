@@ -69,6 +69,39 @@ public partial class AdaptiveLayoutXamlTests
     }
 
     [Fact]
+    public void Secondary_area_has_tabs_that_switch_calendar_and_history()
+    {
+        var doc = LoadMain();
+        var secondary = Named(doc, "SecondaryArea");
+        var tabBar = Named(doc, "TabBar");
+
+        Assert.True(Contains(secondary, "TabBar"), "タブは右の区画の上に置く");
+        Assert.Equal("{Binding ShowTabs}", (string?)tabBar.Attribute("IsVisible"));
+        var calendarTab = Named(doc, "CalendarTab");
+        var historyTab = Named(doc, "HistoryTab");
+        Assert.Equal("{Binding SelectCalendarCommand}", (string?)calendarTab.Attribute("Command"));
+        Assert.Equal("{Binding SelectHistoryCommand}", (string?)historyTab.Attribute("Command"));
+        Assert.Equal("{Binding CalendarTabHint}", (string?)calendarTab.Attribute("SemanticProperties.Hint"));
+        Assert.Equal("{Binding HistoryTabHint}", (string?)historyTab.Attribute("SemanticProperties.Hint"));
+        // 選んでいるタブを強調する
+        Assert.Contains(calendarTab.Descendants(), e => (string?)e.Attribute("Binding") == "{Binding IsCalendarSelected}");
+        Assert.Contains(historyTab.Descendants(), e => (string?)e.Attribute("Binding") == "{Binding IsHistorySelected}");
+        // 片方だけ出す（作り直さず見せ方だけ変えるので、表示中の月・まとめて記録・ヒートマップの位置は保たれる）
+        Assert.Equal("{Binding ShowCalendar}", (string?)Named(doc, "MonthCalendar").Parent!.Attribute("IsVisible"));
+        Assert.Equal("{Binding ShowHistory}", (string?)Named(doc, "HistoryHeatmap").Parent!.Attribute("IsVisible"));
+    }
+
+    [Fact]
+    public void Main_page_tells_tabs_about_columns_and_closes_bubbles_on_switch()
+    {
+        var code = RepoFiles.ReadText(MainCode);
+
+        Assert.Contains("HomeTabsViewModel", code, StringComparison.Ordinal);
+        Assert.Contains(".IsTwoColumn = plan.ShowTabs", code, StringComparison.Ordinal);
+        Assert.Contains("SelectionChanged", code, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Record_buttons_container_can_switch_direction()
     {
         var doc = LoadMain();
@@ -86,7 +119,7 @@ public partial class AdaptiveLayoutXamlTests
         Assert.Contains("SizeChanged", code, StringComparison.Ordinal);
         Assert.Contains("AdaptiveLayout.For(", code, StringComparison.Ordinal);
         Assert.Contains("HomeLayoutPlan.For(", code, StringComparison.Ordinal);
-        foreach (var member in new[] { "Primary", "Secondary", "Footer", "ColumnGap", "MaxWidth", "RecordButtonsHorizontal", "DoneCharacterWidth" })
+        foreach (var member in new[] { "Primary", "Secondary", "Footer", "ColumnGap", "MaxWidth", "RecordButtonsHorizontal", "DoneCharacterWidth", "RowCount", "LastRowFills", "ShowTabs" })
         {
             Assert.Contains($"plan.{member}", code, StringComparison.Ordinal);
         }

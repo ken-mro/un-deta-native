@@ -37,7 +37,8 @@ public static class CalendarTapTarget
 
     /// <summary>
     /// ウィンドウの幅から、ホームのカレンダーのマスを並べるグリッドの幅を求める
-    /// （左右の余白・Medium の最大幅・Expanded では片側の列、を <see cref="HomeLayoutPlan"/> と同じに計算し、カードの余白と枠を引く）。
+    /// （左右の余白・2列（Medium・Expanded）では片側の列、を <see cref="HomeLayoutPlan"/> と同じに計算し、カードの余白と枠を引く）。
+    /// 2列で幅 600〜840 のときは 48dp を下回る（SPEC で許されている。高さ <see cref="TapHeight"/> は保つ）。
     /// </summary>
     public static double GridWidth(double windowWidth)
     {

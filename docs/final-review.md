@@ -102,8 +102,9 @@ SPEC.md の各項目を、実装（`src/`）とテスト（`tests/UnDeta.Core.Te
 | SPEC 項目 | 判定 | 実装 | テスト・確認 |
 |--|--|--|--|
 | 幅で3段階（Compact / Medium / Expanded）を Core の純粋関数で判定 | 満たす | `src/UnDeta.Core/Layout/AdaptiveLayout.cs` | `tests/UnDeta.Core.Tests/Layout/AdaptiveLayoutTests.cs` |
-| Compact 1列の並び順、Medium 最大幅 560 で中央寄せ | 満たす | `src/UnDeta.Core/Layout/HomeLayoutPlan.cs` | `tests/UnDeta.Core.Tests/Layout/HomeLayoutPlanTests.cs`、`docs/screenshots/adaptive-medium-android.png` |
-| Expanded 同じ幅の2列、すき間 24 以上 | 満たす | `src/UnDeta.Core/Layout/HomeLayoutPlan.cs` | `tests/UnDeta.Core.Tests/Layout/HomeLayoutPlanTests.cs`、`docs/screenshots/adaptive-expanded-foldopen-android.png` |
+| Compact 1列の並び順（今日・ボタン・N日・カレンダー・ヒートマップ・導線） | 満たす | `src/UnDeta.Core/Layout/HomeLayoutPlan.cs` | `tests/UnDeta.Core.Tests/Layout/HomeLayoutPlanTests.cs`、`docs/screenshots/phone-compact-ja-android.png` |
+| Medium・Expanded 同じ幅の2列、すき間 24 以上。左にホームとバックアップ・このアプリについての導線 | 満たす | `src/UnDeta.Core/Layout/HomeLayoutPlan.cs`、`src/UnDeta.App/MainPage.xaml.cs` | `tests/UnDeta.Core.Tests/Layout/HomeLayoutPlanTests.cs`、`tests/UnDeta.Core.Tests/Layout/AdaptiveLayoutXamlTests.cs`、`docs/screenshots/fold-two-column-calendar-ja-android.png`、`docs/screenshots/iphone-duo-inner-two-column-ios.png` |
+| 2列の右はタブ「カレンダー｜これまでの記録」で切り替え（選択中を強調、読み上げはタブと選択中、サイズが変わっても保つ。600〜840 ではマスが 48dp を下回ってよい） | 満たす | `src/UnDeta.Core/ViewModels/HomeTabsViewModel.cs`、`src/UnDeta.App/MainPage.xaml` | `tests/UnDeta.Core.Tests/ViewModels/HomeTabsViewModelTests.cs`、`tests/UnDeta.Core.Tests/Layout/CalendarTapTargetTests.cs`、`docs/screenshots/fold-two-column-heatmap-ja-android.png`、`docs/screenshots/fold-two-column-bulk-ja-android.png`、`docs/screenshots/fold-landscape-expanded-heatmap-ja-android.png` |
 | 高さ < 480 の横向きでボタンを横に並べる | 満たす | `src/UnDeta.Core/Layout/AdaptiveLayout.cs` | `tests/UnDeta.Core.Tests/Layout/AdaptiveLayoutTests.cs`、`docs/screenshots/adaptive-short-landscape-android.png` |
 | 実行中のサイズ変化に状態を保って追従 | 満たす | `src/UnDeta.App/MainPage.xaml.cs` | `tests/UnDeta.Core.Tests/Layout/SizeChangeStateTests.cs`、`docs/screenshots/resize-foldopen-android.png` |
 | Android の ConfigurationChanges・ResizeableActivity・向きを固定しない | 満たす | `src/UnDeta.App/Platforms/Android/MainActivity.cs` | `tests/UnDeta.Core.Tests/Layout/PlatformWindowSettingsTests.cs` |

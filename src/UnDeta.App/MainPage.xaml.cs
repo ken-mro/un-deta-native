@@ -9,7 +9,8 @@ namespace UnDeta.App;
 
 /// <summary>
 /// ホーム。表示と操作は <see cref="HomeLabels"/>（Core）にバインドし、ここは押している間の見た目、
-/// 押したときの演出の再生、表示時の読み直し、バックアップ画面・「このアプリについて」への移動だけ。演出の中身（文字・粒・各時点の見た目・モーション軽減）は
+/// 押したときの演出の再生、表示時の読み直し、バックアップ画面・「このアプリについて」への移動だけ。2列の右の列のタブは
+/// <see cref="HomeTabsViewModel"/>（Core）が持つ。演出の中身（文字・粒・各時点の見た目・モーション軽減）は
 /// <see cref="CelebrationEffect"/> が決める。大きさに応じた組み方（1列／中央寄せ／2列、低い横向きでボタンを横並び）は
 /// <see cref="HomeLayoutPlan"/> が決め、ここは大きさが変わるたびにそれを当てるだけ。
 /// </summary>
@@ -20,11 +21,13 @@ public partial class MainPage : ContentPage
 	private bool _navigating;
 	private HomeLayoutPlan? _layoutPlan;
 	private readonly InfoBubbleGroup _infoBubbles;
+	private readonly HomeTabsViewModel _tabs;
 
 	public MainPage(
 		HomeLabels labels, CalendarLabels calendar, HeatmapLabels heatmap, BackupLabels backup, AboutViewModel about, AppSession session,
-		IMotionPreferences motion)
+		IMotionPreferences motion, HomeTabsViewModel tabs)
 	{
+		ArgumentNullException.ThrowIfNull(tabs);
 		ArgumentNullException.ThrowIfNull(labels);
 		ArgumentNullException.ThrowIfNull(motion);
 		ArgumentNullException.ThrowIfNull(calendar);
@@ -40,6 +43,8 @@ public partial class MainPage : ContentPage
 		MonthCalendar.Motion = motion;
 		MonthCalendar.BindingContext = calendar;
 		HistoryHeatmap.BindingContext = heatmap;
+		_tabs = tabs;
+		SecondaryArea.BindingContext = tabs;
 		BackupReminder.BindingContext = backup;
 		OpenBackupButton.BindingContext = backup;
 		OpenAboutButton.BindingContext = about;
@@ -50,6 +55,8 @@ public partial class MainPage : ContentPage
 		var outsideTap = new TapGestureRecognizer();
 		outsideTap.Tapped += (_, _) => _infoBubbles.CloseAll();
 		HomeGrid.GestureRecognizers.Add(outsideTap);
+		// タブを切り替えたら、隠れる方の吹き出しが開いたまま残らないよう閉じる
+		_tabs.SelectionChanged += (_, _) => _infoBubbles.CloseAll();
 		ApplyLayout(HomeLayoutPlan.For(AdaptiveLayout.For(Width, Height)));
 		SizeChanged += OnPageSizeChanged;
 	}
@@ -76,15 +83,20 @@ public partial class MainPage : ContentPage
 		}
 		HomeGrid.ColumnDefinitions = columns;
 		var rows = new RowDefinitionCollection();
-		var rowCount = Math.Max(plan.Primary.Row, Math.Max(plan.Secondary.Row, plan.Footer.Row)) + 1;
-		for (var i = 0; i < rowCount; i++)
+		for (var i = 0; i < plan.RowCount; i++)
 		{
-			rows.Add(new RowDefinition(GridLength.Auto));
+			// 2列では最後の行を残りいっぱいにして、右の列が長いときの余りを導線の下に回す（導線はホームのすぐ下に詰める）
+			var last = i == plan.RowCount - 1;
+			rows.Add(new RowDefinition(last && plan.LastRowFills ? GridLength.Star : GridLength.Auto));
 		}
 		HomeGrid.RowDefinitions = rows;
 		Place(PrimaryArea, plan.Primary);
 		Place(SecondaryArea, plan.Secondary);
 		Place(FooterArea, plan.Footer);
+
+		// 2列では右の列の上にタブを出し、選んだ方だけを出す。1列ではタブなしで両方を縦に並べる
+		_tabs.IsTwoColumn = plan.ShowTabs;
+		MonthCalendar.Margin = plan.ShowTabs ? new Thickness(0) : new Thickness(0, 16, 0, 0);
 
 		var horizontal = plan.RecordButtonsHorizontal;
 		RecordButtons.Direction = horizontal ? FlexDirection.Row : FlexDirection.Column;
@@ -98,6 +110,7 @@ public partial class MainPage : ContentPage
 		Grid.SetRow(view, placement.Row);
 		Grid.SetColumn(view, placement.Column);
 		Grid.SetColumnSpan(view, placement.ColumnSpan);
+		Grid.SetRowSpan(view, placement.RowSpan);
 	}
 
 	protected override void OnAppearing()

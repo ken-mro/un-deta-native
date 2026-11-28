@@ -4,8 +4,8 @@ namespace UnDeta.Core.Tests.Layout;
 
 /// <summary>
 /// ウィンドウの幅・高さ（dp / pt）からレイアウトを決める純粋関数。SPEC「折りたたみ端末・大画面・回転」:
-/// Compact（幅 &lt; 600）: 1列 / Medium（600 ≤ 幅 &lt; 840）: 1列で最大幅 560 の中央寄せ /
-/// Expanded（幅 ≥ 840）: 同じ幅の2列で間に 24 以上のすき間 / 高さ &lt; 480 の横向きはボタンを横に並べる。
+/// Compact（幅 &lt; 600）: 1列 / Medium（600 ≤ 幅 &lt; 840）と Expanded（幅 ≥ 840）: 同じ幅の2列で間に 24 以上のすき間
+/// （2026-11-29 の改訂で Medium も2列になった） / 高さ &lt; 480 の横向きはボタンを横に並べる。
 /// </summary>
 public class AdaptiveLayoutTests
 {
@@ -50,14 +50,14 @@ public class AdaptiveLayoutTests
     }
 
     [Fact]
-    public void Medium_is_single_column_centered_with_max_width()
+    public void Medium_is_two_equal_columns_with_gap()
     {
-        var l = AdaptiveLayout.For(700, 1000);
+        var l = AdaptiveLayout.For(700, 1000); // 開いた Galaxy Z Fold 程度
         Assert.Equal(LayoutWidthClass.Medium, l.WidthClass);
-        Assert.Equal(1, l.ColumnCount);
-        Assert.False(l.IsTwoColumn);
-        Assert.Equal(560, l.ContentMaxWidth);
-        Assert.Equal(0, l.ColumnGap);
+        Assert.Equal(2, l.ColumnCount);
+        Assert.True(l.IsTwoColumn);
+        Assert.Null(l.ContentMaxWidth);
+        Assert.Equal(AdaptiveLayout.ExpandedColumnGap, l.ColumnGap);
     }
 
     [Fact]
@@ -94,6 +94,7 @@ public class AdaptiveLayoutTests
     {
         Assert.Equal(LayoutWidthClass.Compact, AdaptiveLayout.For(560, 320).WidthClass);
         Assert.Equal(LayoutWidthClass.Medium, AdaptiveLayout.For(740, 360).WidthClass);
+        Assert.True(AdaptiveLayout.For(740, 360).IsTwoColumn);
         var phone = AdaptiveLayout.For(932, 430);
         Assert.Equal(LayoutWidthClass.Expanded, phone.WidthClass);
         Assert.True(phone.IsTwoColumn);

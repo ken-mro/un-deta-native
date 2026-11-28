@@ -3,6 +3,7 @@
   ホーム（SPEC「機能」1〜3）: アプリ名・今日の日付、今日の状態、
   「出た」「ちょっと出た」のキャラクターボタン（押すと縮む）、押したときの演出、前回からの日数、今日の記録の取り消し。
   文字はすべて HomeLabels（Texts は resx から作る）から。その下に月のカレンダー（CalendarLabels）と直近1年のヒートマップ（HeatmapLabels）、いちばん下にバックアップ画面と「このアプリについて」への導線。
+  幅 600 以上の2列では、カレンダーとヒートマップを右の列のタブ（HomeTabsViewModel）で切り替える。
   バックアップの催促（BackupLabels、30日たったら）は見出しの下に出す。
 -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -17,7 +18,8 @@
     <!--
       組み方は大きさで変わる（SPEC「折りたたみ端末・大画面・回転」）。3つの区画の位置・最大幅・列のすき間・記録ボタンの並べ方は
       HomeLayoutPlan（Core）が決め、SizeChanged のたびにコードビハインドが当てる。
-      1列（Compact・Medium）: 上から PrimaryArea・SecondaryArea・FooterArea。2列（Expanded）: 左に PrimaryArea、右に SecondaryArea、下に FooterArea。
+      1列（Compact）: 上から PrimaryArea・SecondaryArea・FooterArea。2列（Medium・Expanded）: 左に PrimaryArea とその下に FooterArea、
+      右に SecondaryArea（2行にまたがり、上のタブでカレンダー／これまでの記録を切り替える）。
     -->
     <ScrollView>
         <Grid x:Name="HomeGrid"
@@ -204,21 +206,73 @@
 
           </VerticalStackLayout>
 
-          <!-- 右の区画（1列では左の区画の下）: カレンダー・ヒートマップ -->
+          <!--
+            右の区画（1列では左の区画の下）: カレンダー・ヒートマップ（BindingContext は HomeTabsViewModel。コードビハインドで設定）。
+            2列ではタブ「カレンダー｜これまでの記録」で片方だけを出す。どちらも作り直さず見せ方だけ変えるので、
+            表示中の月・まとめて記録・ヒートマップの位置は保たれる。1列ではタブを出さずに両方を縦に並べる。
+          -->
           <VerticalStackLayout x:Name="SecondaryArea"
+                               x:DataType="vm:HomeTabsViewModel"
                                Spacing="16">
 
+            <!-- タブ（選んでいる方を強調色の塗り＋太字、読み上げでは「タブ」「タブ、選択中」） -->
+            <Border x:Name="TabBar"
+                    IsVisible="{Binding ShowTabs}"
+                    Padding="4"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 999"
+                    Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                <Grid ColumnDefinitions="*,*"
+                      ColumnSpacing="4">
+                    <Button x:Name="CalendarTab"
+                            Grid.Column="0"
+                            Text="{Binding Texts.Calendar}"
+                            SemanticProperties.Description="{Binding Texts.Calendar}"
+                            SemanticProperties.Hint="{Binding CalendarTabHint}"
+                            Style="{StaticResource TabButton}"
+                            Command="{Binding SelectCalendarCommand}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsCalendarSelected}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                <Setter Property="FontAttributes" Value="Bold" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button x:Name="HistoryTab"
+                            Grid.Column="1"
+                            Text="{Binding Texts.History}"
+                            SemanticProperties.Description="{Binding Texts.History}"
+                            SemanticProperties.Hint="{Binding HistoryTabHint}"
+                            Style="{StaticResource TabButton}"
+                            Command="{Binding SelectHistoryCommand}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsHistorySelected}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                <Setter Property="FontAttributes" Value="Bold" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+            </Border>
+
             <!-- 月のカレンダー（BindingContext は CalendarLabels。コードビハインドで設定） -->
-            <controls:CalendarView x:Name="MonthCalendar"
-                                   Margin="0,16,0,0" />
+            <ContentView IsVisible="{Binding ShowCalendar}">
+                <controls:CalendarView x:Name="MonthCalendar" />
+            </ContentView>
 
             <!-- 直近1年のヒートマップ（BindingContext は HeatmapLabels。コードビハインドで設定） -->
-            <controls:HeatmapView x:Name="HistoryHeatmap" />
+            <ContentView IsVisible="{Binding ShowHistory}">
+                <controls:HeatmapView x:Name="HistoryHeatmap" />
+            </ContentView>
 
           </VerticalStackLayout>
 
-          <!-- 下の区画（2列ではまたがる）: 導線 -->
+          <!-- 下の区画（2列では左の列のホームの下）: 導線 -->
           <VerticalStackLayout x:Name="FooterArea"
+                               VerticalOptions="Start"
                                Spacing="16">
 
             <!-- バックアップ画面への導線（BindingContext は BackupLabels。コードビハインドで設定） -->

@@ -48,6 +48,7 @@ public sealed partial class SizeChangeStateTests
     [InlineData("HeatmapLabels")]
     [InlineData("BackupViewModel")]
     [InlineData("BackupLabels")]
+    [InlineData("HomeTabsViewModel")]
     public void Screen_state_lives_in_singletons(string type)
     {
         // 表示中の月・今日の状態・ヒートマップ・バックアップの状態は ViewModel が持つので、ページが作り直されても失われない

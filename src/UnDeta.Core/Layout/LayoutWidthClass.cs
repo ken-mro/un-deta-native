@@ -6,9 +6,9 @@ public enum LayoutWidthClass
     /// <summary>幅 &lt; 600: 1列で幅いっぱい。</summary>
     Compact = 0,
 
-    /// <summary>600 ≤ 幅 &lt; 840: 1列のまま、内容の最大幅を決めて中央寄せ。</summary>
+    /// <summary>600 ≤ 幅 &lt; 840: 同じ幅の2列（開いた Galaxy Z Fold・Pixel Fold・iPhone Duo の内画面など）。</summary>
     Medium = 1,
 
-    /// <summary>幅 ≥ 840: 同じ幅の2列（左: 今日・ボタン・N日、右: カレンダー・ヒートマップ）。</summary>
+    /// <summary>幅 ≥ 840: 同じ幅の2列（左: 今日・ボタン・N日・導線、右: タブでカレンダー／これまでの記録）。</summary>
     Expanded = 2,
 }
