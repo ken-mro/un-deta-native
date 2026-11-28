@@ -19,6 +19,7 @@ public partial class MainPage : ContentPage
 	private readonly HomeLabels _labels;
 	private bool _navigating;
 	private HomeLayoutPlan? _layoutPlan;
+	private readonly InfoBubbleGroup _infoBubbles;
 
 	public MainPage(
 		HomeLabels labels, CalendarLabels calendar, HeatmapLabels heatmap, BackupLabels backup, AboutViewModel about, AppSession session,
@@ -43,6 +44,12 @@ public partial class MainPage : ContentPage
 		OpenBackupButton.BindingContext = backup;
 		OpenAboutButton.BindingContext = about;
 		Celebration.Margin = new Thickness(0, CelebrationEffect.TopOffset, 0, 0);
+
+		// 説明の ⓘ の吹き出し: 開くのは1つだけ。吹き出しの外側（ボタン以外の場所）をタップしたら閉じる
+		_infoBubbles = new InfoBubbleGroup(calendar.BulkInfo, heatmap.Info);
+		var outsideTap = new TapGestureRecognizer();
+		outsideTap.Tapped += (_, _) => _infoBubbles.CloseAll();
+		HomeGrid.GestureRecognizers.Add(outsideTap);
 		ApplyLayout(HomeLayoutPlan.For(AdaptiveLayout.For(Width, Height)));
 		SizeChanged += OnPageSizeChanged;
 	}
@@ -105,6 +112,7 @@ public partial class MainPage : ContentPage
 	{
 		_labels.CelebrationShown -= OnCelebrationShown;
 		Celebration.Stop();
+		_infoBubbles.CloseAll();
 		base.OnDisappearing();
 	}
 

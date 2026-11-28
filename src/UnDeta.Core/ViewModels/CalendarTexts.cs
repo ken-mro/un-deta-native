@@ -21,6 +21,7 @@ public sealed record CalendarTexts
     private readonly string _bulkStart = null!;
     private readonly string _bulkFinish = null!;
     private readonly string _bulkInstruction = null!;
+    private readonly string _infoButton = null!;
     private readonly string _bulkDone = null!;
     private readonly string _bulkLittle = null!;
     private readonly string _bulkSelected = null!;
@@ -72,8 +73,11 @@ public sealed record CalendarTexts
     /// <summary>「まとめて記録」を終えるボタン（英語では記録の種類の「Done」と別の言葉にする）。</summary>
     public required string BulkFinish { get => _bulkFinish; init => _bulkFinish = NotNull(value); }
 
-    /// <summary>「まとめて記録」の使い方（モード中に表示し、入ったときに読み上げる）。</summary>
+    /// <summary>「まとめて記録」の使い方（モード中に ⓘ の吹き出しで出し、入ったとき・吹き出しを開いたときに読み上げる）。</summary>
     public required string BulkInstruction { get => _bulkInstruction; init => _bulkInstruction = NotNull(value); }
+
+    /// <summary>ⓘ ボタンの読み上げ（「説明」/「About this」）。</summary>
+    public required string InfoButton { get => _infoButton; init => _infoButton = NotNull(value); }
 
     /// <summary>種類の選択「出た」。</summary>
     public required string BulkDone { get => _bulkDone; init => _bulkDone = NotNull(value); }

@@ -65,6 +65,7 @@ public static class LocalizedTexts
             BulkStart = r[nameof(AppResources.Calendar_BulkStart)],
             BulkFinish = r[nameof(AppResources.Calendar_BulkFinish)],
             BulkInstruction = r[nameof(AppResources.Calendar_BulkInstruction)],
+            InfoButton = r[nameof(AppResources.Common_InfoButton)],
             BulkDone = done,
             BulkLittle = little,
             BulkSelected = r[nameof(AppResources.Calendar_BulkSelected)],
@@ -104,6 +105,7 @@ public static class LocalizedTexts
         {
             SectionTitle = r[nameof(AppResources.Heatmap_SectionTitle)],
             Hint = r[nameof(AppResources.Heatmap_Hint)],
+            InfoButton = r[nameof(AppResources.Common_InfoButton)],
             MonthLabel = month => DisplayFormat.ShortMonth(month, r.Language),
             // 日曜始まりの7行のうち、月・水・金だけ見出しを出す
             WeekdayLabels =

@@ -70,7 +70,8 @@ public sealed class CalendarBulkXamlTests
         // マスのグリッドと同じ親に重ねる（座標がマスのグリッドと一致する）
         Assert.Contains(surface.Parent!.Elements(), e => (string?)e.Attribute(XName.Get("Name", "http://schemas.microsoft.com/winfx/2009/xaml")) == "DayGrid");
         Assert.Contains("Calendar.IsBulkMode", xaml);
-        Assert.Contains("Texts.BulkInstruction", xaml);
+        // 使い方は常には出さず、ⓘ の吹き出し（BulkInfo）で出す（SPEC 4 の改訂）
+        Assert.Contains("BulkInfo", xaml);
     }
 
     [Fact]

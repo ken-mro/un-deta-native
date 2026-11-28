@@ -38,12 +38,16 @@ public sealed class HeatmapLabels : ObservableObject, IDisposable
         _columnCount = heatmap.Weeks.Count;
         _gridWidth = HeatmapCellAppearance.Width(_columnCount);
         _accessibleSummary = heatmap.AccessibleSummary;
+        Info = new InfoBubbleViewModel(texts.Hint, texts.InfoButton);
         heatmap.PropertyChanged += OnHeatmapChanged;
     }
 
     public HeatmapViewModel Heatmap { get; }
 
     public HeatmapSectionTexts Texts { get; }
+
+    /// <summary>説明（見るだけで、修正はカレンダーから）の ⓘ の吹き出し。</summary>
+    public InfoBubbleViewModel Info { get; }
 
     /// <summary>行の左の曜日の見出し（日曜始まり、出さない行は空文字）。</summary>
     public IReadOnlyList<string> WeekdayLabels => Texts.WeekdayLabels;

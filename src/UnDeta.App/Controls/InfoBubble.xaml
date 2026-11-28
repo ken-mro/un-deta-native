@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  説明の吹き出し（SPEC「機能」4・5）。BindingContext は InfoBubbleViewModel（Core）。OverlayLayout の上に重ねて置き、
+  開いたら Anchor（ⓘ ボタン）の真下に出す。位置と幅は InfoBubblePlacement（Core）から。下の内容はずらさない。
+  色は文字色を背景にした反転（ライト／ダークとも読める）。吹き出しをタップすると閉じる（下のマスなどには届かない）。
+-->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:UnDeta.Core.ViewModels;assembly=UnDeta.Core"
+             x:Class="UnDeta.App.Controls.InfoBubble"
+             x:DataType="vm:InfoBubbleViewModel"
+             IsVisible="{Binding IsOpen}"
+             ZIndex="10">
+    <VerticalStackLayout Spacing="0">
+        <VerticalStackLayout.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnBubbleTapped" />
+        </VerticalStackLayout.GestureRecognizers>
+        <!-- 矢印（45° 回した正方形の上半分が見える） -->
+        <BoxView x:Name="Arrow"
+                 WidthRequest="12"
+                 HeightRequest="12"
+                 HorizontalOptions="Start"
+                 Rotation="45"
+                 Margin="0,0,0,-6"
+                 ZIndex="1"
+                 Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}"
+                 AutomationProperties.IsInAccessibleTree="False" />
+        <Border x:Name="Body"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 12"
+                Padding="14,10"
+                BackgroundColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}">
+            <Border.Shadow>
+                <Shadow Brush="Black" Opacity="0.2" Radius="12" Offset="0,4" />
+            </Border.Shadow>
+            <Label Text="{Binding Text}"
+                   FontSize="15"
+                   LineBreakMode="WordWrap"
+                   TextColor="{AppThemeBinding Light={StaticResource BgLight}, Dark={StaticResource BgDark}}" />
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

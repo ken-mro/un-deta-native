@@ -18,6 +18,7 @@ public partial class HeatmapView : ContentView
 	public HeatmapView()
 	{
 		InitializeComponent();
+		HeatmapInfoBubble.Anchor = HeatmapInfoButton;
 		HeatmapGrid.Drawable = _drawable;
 		// 回転・開閉・分割表示で見える幅が変わったら、右端（最新の週）からの距離を保ってずらし直す
 		GridScroll.SizeChanged += (_, _) => KeepScrollPosition();

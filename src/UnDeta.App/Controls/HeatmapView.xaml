@@ -1,24 +1,30 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-  直近1年のヒートマップ（SPEC「機能」5）: 見出し・説明・横スクロールのグリッド（GraphicsView で描く、見るだけ）・凡例。
+  直近1年のヒートマップ（SPEC「機能」5）: 見出し（右に説明の ⓘ）・横スクロールのグリッド（GraphicsView で描く、見るだけ）・凡例。
   グリッドは読み上げでは1つの要素として、まとめ（AccessibleSummary）だけを伝える。マス・月・曜日は個別に読み上げない。
   マスの位置・色・大きさは HeatmapLabels と HeatmapCellAppearance（Core）から。
 -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:UnDeta.Core.ViewModels;assembly=UnDeta.Core"
+             xmlns:controls="clr-namespace:UnDeta.App.Controls"
              x:Class="UnDeta.App.Controls.HeatmapView"
              x:DataType="vm:HeatmapLabels">
 
     <Border Style="{StaticResource Card}">
+      <!-- 中身の上に ⓘ の吹き出しを重ねる（開いても下はずれない） -->
+      <controls:OverlayLayout x:Name="CardOverlay">
         <VerticalStackLayout Spacing="8">
 
-            <Label Text="{Binding Texts.SectionTitle}"
-                   Style="{StaticResource SubHeadline}"
-                   SemanticProperties.HeadingLevel="Level2" />
-
-            <Label Text="{Binding Texts.Hint}"
-                   Style="{StaticResource Caption}" />
+            <!-- 見出しと、その右の ⓘ（説明「見るだけです…」は吹き出しで） -->
+            <HorizontalStackLayout Spacing="0">
+                <Label Text="{Binding Texts.SectionTitle}"
+                       Style="{StaticResource SubHeadline}"
+                       SemanticProperties.HeadingLevel="Level2"
+                       VerticalOptions="Center" />
+                <controls:InfoButton x:Name="HeatmapInfoButton"
+                                     BindingContext="{Binding Info}" />
+            </HorizontalStackLayout>
 
             <!-- 読み込みの失敗 -->
             <Label Text="{Binding Texts.StorageError}"
@@ -44,5 +50,10 @@
                         AlignItems="Center" />
 
         </VerticalStackLayout>
+
+        <!-- 説明の吹き出し（ⓘ の下に重ねる） -->
+        <controls:InfoBubble x:Name="HeatmapInfoBubble"
+                             BindingContext="{Binding Info}" />
+      </controls:OverlayLayout>
     </Border>
 </ContentView>

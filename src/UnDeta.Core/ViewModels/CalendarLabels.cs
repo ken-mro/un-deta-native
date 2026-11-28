@@ -35,12 +35,16 @@ public sealed class CalendarLabels : ObservableObject, IDisposable
         _rowCount = calendar.Weeks.Count;
         _bulkDoneHint = MakeKindHint(RecordStatus.Done);
         _bulkLittleHint = MakeKindHint(RecordStatus.Little);
+        BulkInfo = new InfoBubbleViewModel(texts.BulkInstruction, texts.InfoButton) { IsAvailable = calendar.IsBulkMode };
         calendar.PropertyChanged += OnCalendarChanged;
     }
 
     public CalendarViewModel Calendar { get; }
 
     public CalendarTexts Texts { get; }
+
+    /// <summary>「まとめて記録」の使い方の ⓘ の吹き出し（モード中だけ ⓘ を出す。モードを抜けたら閉じる）。</summary>
+    public InfoBubbleViewModel BulkInfo { get; }
 
     /// <summary>日曜始まりの曜日の見出し。</summary>
     public IReadOnlyList<string> WeekdayHeaders => Texts.WeekdayHeaders;
@@ -135,6 +139,7 @@ public sealed class CalendarLabels : ObservableObject, IDisposable
             BulkDoneHint = MakeKindHint(RecordStatus.Done);
             BulkLittleHint = MakeKindHint(RecordStatus.Little);
             Cells = MakeCells();
+            BulkInfo.IsAvailable = Calendar.IsBulkMode; // モードを抜けると ⓘ を消し、吹き出しも閉じる
         }
     }
 

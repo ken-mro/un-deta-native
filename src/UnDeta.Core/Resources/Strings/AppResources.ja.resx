@@ -91,6 +91,9 @@
   <data name="Calendar_StorageError" xml:space="preserve">
     <value>記録を読み込めないか、保存できませんでした。</value>
   </data>
+  <data name="Common_InfoButton" xml:space="preserve">
+    <value>説明</value>
+  </data>
   <data name="Calendar_BulkStart" xml:space="preserve">
     <value>まとめて記録</value>
   </data>

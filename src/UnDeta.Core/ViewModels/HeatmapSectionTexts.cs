@@ -10,6 +10,7 @@ public sealed record HeatmapSectionTexts
 
     private readonly string _sectionTitle = null!;
     private readonly string _hint = null!;
+    private readonly string _infoButton = null!;
     private readonly Func<int, string> _monthLabel = null!;
     private readonly IReadOnlyList<string> _weekdayLabels = null!;
     private readonly string _legendDone = null!;
@@ -20,8 +21,11 @@ public sealed record HeatmapSectionTexts
     /// <summary>欄の見出し（「これまでの記録」）。</summary>
     public required string SectionTitle { get => _sectionTitle; init => _sectionTitle = NotNull(value); }
 
-    /// <summary>説明（見るだけで、修正はカレンダーから）。</summary>
+    /// <summary>説明（見るだけで、修正はカレンダーから）。ⓘ の吹き出しで出す。</summary>
     public required string Hint { get => _hint; init => _hint = NotNull(value); }
+
+    /// <summary>ⓘ ボタンの読み上げ（「説明」/「About this」）。</summary>
+    public required string InfoButton { get => _infoButton; init => _infoButton = NotNull(value); }
 
     /// <summary>列の上の月の見出し（月の番号 1〜12）→「12月」/「Dec」。</summary>
     public required Func<int, string> MonthLabel { get => _monthLabel; init => _monthLabel = NotNull(value); }

@@ -40,6 +40,7 @@ public sealed class CalendarLabelsTests : IDisposable
         BulkStart = "bulk-start",
         BulkFinish = "bulk-finish",
         BulkInstruction = "bulk-instruction",
+        InfoButton = "info-button",
         BulkDone = "done",
         BulkLittle = "little",
         BulkSelected = "selected",

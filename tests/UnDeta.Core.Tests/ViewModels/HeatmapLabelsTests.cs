@@ -24,6 +24,7 @@ public sealed class HeatmapLabelsTests : IDisposable
     {
         SectionTitle = "history",
         Hint = "hint",
+        InfoButton = "info-button",
         MonthLabel = m => $"m{m}",
         WeekdayLabels = ["", "mo", "", "we", "", "fr", ""],
         LegendDone = "done",

@@ -42,6 +42,7 @@ public partial class CalendarView : ContentView
 	public CalendarView()
 	{
 		InitializeComponent();
+		BulkInfoBubble.Anchor = BulkInfoButton;
 		for (var i = 0; i < DaysPerWeek; i++)
 		{
 			WeekdayGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));

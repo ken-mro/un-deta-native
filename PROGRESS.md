@@ -378,3 +378,9 @@
 - やったこと: ホームの見出しの下の文言を削除し、使わなくなった `HomeTexts.LocalOnly` と resx の `Home_LocalOnly`（ja/en）も消した。「このアプリについて」の `About_LocalOnly` はそのまま。テスト `Layout/HomeNoticeTests`（5件）を先に書き、4件が期待どおり失敗するのを確認してから実装。HomeLabelsTests のテスト用文言から LocalOnly を外した（旧仕様の項目）。計2782件
 - final-review.md の行を「このアプリについてに明記（ホームには出さない）」に改めた
 - 画面の確認（Android API 36、日本語）: `docs/screenshots/home-no-notice-ja-android.png`（アプリ名・日付の下にすぐ今日の状態が来る。崩れなし）
+
+## 2026-11-29 9. 説明文を「ⓘ」の吹き出しにする（SPEC 4・5 の改訂）
+- やったこと: Core に `InfoBubbleViewModel`（IsOpen・ToggleCommand・Open/Close、閉→開のときだけ `Opened` で読み上げる文を渡す、`IsAvailable` が false なら開かず閉じる）、`InfoBubbleGroup`（開くのは1つだけ・`CloseAll`＝外側のタップ）、`InfoBubblePlacement`（ⓘ の真下に矢印、吹き出しは最大幅 320 で欄からはみ出さない）。`CalendarLabels.BulkInfo`（まとめて記録の間だけ ⓘ、抜けたら閉じる）・`HeatmapLabels.Info`、ⓘ の読み上げ `Common_InfoButton`（「説明」/「About this」）。テスト `InfoBubbleTests`・`InfoBubbleXamlTests` を先に書き Red（コンパイルエラー→App 側9件）を確認。CalendarBulkXamlTests の「Texts.BulkInstruction が XAML にある」は新仕様の「BulkInfo がある」に改めた。計2829件
+- App: `InfoButton`（48×48、丸と「i」は図形で描く）、`InfoBubble`（文字色を背景にした反転色、タップで閉じる、開いたら SemanticScreenReader で読む）、`OverlayLayout`（最初の子の大きさだけで決まり、吹き出しは重ねるだけ＝下がずれない）。MainPage の HomeGrid のタップで全部閉じる
+- 判断: カレンダーの ⓘ は「まとめて記録」の間だけ出す（使い方の文がモード中の操作の説明で、通常時にはタップで記録シートが出るため誤解を招く）。入ったときの使い方の読み上げは従来どおり
+- 画面の確認（Android API 36、日本語）: `info-bubble-calendar-ja-android.png`、`info-bubble-heatmap-ja-android.png`、`info-bubble-calendar-dark-ja-android.png`（ダーク）、`info-bubble-calendar-font-large-ja-android.png`（文字サイズ 2 倍、欄の右端に寄せて切れない）。外側・吹き出し・ⓘ の再タップ・「完了」で閉じることを uiautomator で確認。iOS と読み上げは未確認（HUMAN_TODO）
