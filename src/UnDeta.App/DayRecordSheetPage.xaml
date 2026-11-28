@@ -86,6 +86,12 @@
                                            HorizontalTextAlignment="Center"
                                            AutomationProperties.IsInAccessibleTree="False" />
                                 </VerticalStackLayout>
+                                <!-- 押したときの演出（ホームと同じ部品。見た目だけ）。見出しの日付に重ならないよう、キャラクターの頭の上に出す -->
+                                <controls:CelebrationView x:Name="Celebration"
+                                                          HorizontalOptions="Center"
+                                                          VerticalOptions="Start"
+                                                          InputTransparent="True"
+                                                          ZIndex="2" />
                                 <Button Style="{StaticResource OverlayButton}"
                                         Command="{Binding ChooseDoneCommand}"
                                         SemanticProperties.Description="{Binding DoneDescription}"
@@ -157,11 +163,6 @@
                     </VerticalStackLayout>
                 </ScrollView>
 
-                <!-- 押したときの演出（ホームと同じ部品。見た目だけ） -->
-                <controls:CelebrationView x:Name="Celebration"
-                                          HorizontalOptions="Center"
-                                          VerticalOptions="Start"
-                                          ZIndex="2" />
             </Grid>
         </Border>
     </Grid>

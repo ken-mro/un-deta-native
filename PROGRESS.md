@@ -351,3 +351,8 @@
 - App: `DayRecordSheetPage`（透明なモーダル、ページの背景を暗くして角丸カードを下から出す。外側のタップ・下へのスワイプ・戻るボタンでキャンセル、選んだら演出の後に閉じる。iOS は OverFullScreen）、`MauiDaySheetService`、演出は `Controls/CelebrationView` に切り出してホームと共用、`CalendarView` は `DayBumped` でマスを 1→1.15→1（300ms）弾ませる（動きを減らす設定では弾ませない）
 - 画面の確認（Android API 36、アプリの言語は未設定＝端末の英語で表示）: `docs/screenshots/day-sheet-recorded-android.png`（記録済みの「出た」が枠で強調、Clear record と Cancel）。ダークモード、録画（過去の日→Done→演出→閉じる→マスが弾む、A little、記録済みの日で Clear record、外側のタップでキャンセル）、戻るボタンでのキャンセルも確認。最初はカードが画面いっぱいに広がったため、ScrollView の高さを中身に合わせるよう直した。確認で付けた記録は消して元に戻した
 - 申し送り: iOS はシミュレータの操作の許可がなく画面は未確認（ビルドのみ。HUMAN_TODO に記載）
+
+## 2026-11-28 8. 記録シートの演出の位置の修正（オーナー向けの動作確認で発見）
+- やったこと: 記録シートで「すっきり！」の吹き出しが見出しの日付に重なっていたので、演出をキャラクター（「出た」）の頭の上に出すよう移した（docs/screenshots/day-sheet-celebration-ja-android.png、日本語・Android で確認）
+- 気づいたこと: シートの下のナビゲーションバーの部分は暗い背景のまま（カードの色にならない）。ページはセーフエリアの内側に置く決まり（SafeAreaPolicy とテスト）のためで、今回は変えていない
+- verify.sh: 全体で PASS

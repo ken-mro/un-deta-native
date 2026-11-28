@@ -39,7 +39,6 @@ public partial class DayRecordSheetPage : ContentPage
 		_sheet = sheet;
 		_motion = motion;
 		BindingContext = sheet;
-		Celebration.Margin = new Thickness(0, CelebrationEffect.TopOffset, 0, 0);
 
 		// iOS: 後ろの画面を残したまま重ねる（背景を透かす）
 		On<iOS>().SetModalPresentationStyle(UIModalPresentationStyle.OverFullScreen);
