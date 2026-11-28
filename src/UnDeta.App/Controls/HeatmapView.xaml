@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-  直近1年のヒートマップ（SPEC「機能」5）: 見出し（右に説明の ⓘ）・横スクロールのグリッド（GraphicsView で描く、見るだけ）・凡例。
+  1年（1月〜12月）ごとのヒートマップ（SPEC「機能」5）: 見出し（右に説明の ⓘ）、その下に前の年・「YYYY年」とその年の「出た N日（ちょっと M日）」・次の年
+  （カレンダーの月の移動と同じ形。戻れる・進める範囲は HeatmapViewModel が決める）、横スクロールのグリッド（GraphicsView で描く、見るだけ。未来の日は薄く）・凡例。
   グリッドは読み上げでは1つの要素として、まとめ（AccessibleSummary）だけを伝える。マス・月・曜日は個別に読み上げない。
   マスの位置・色・大きさは HeatmapLabels と HeatmapCellAppearance（Core）から。
 -->
@@ -26,12 +27,39 @@
                                      BindingContext="{Binding Info}" />
             </HorizontalStackLayout>
 
+            <!-- 前の年・年の見出しとまとめ・次の年（カレンダーの月の移動と同じ形） -->
+            <Grid ColumnDefinitions="48,*,48" ColumnSpacing="8">
+                <Button Grid.Column="0"
+                        Text="&#x2039;"
+                        Style="{StaticResource CalendarNavButton}"
+                        VerticalOptions="Center"
+                        Command="{Binding Heatmap.PreviousYearCommand}"
+                        SemanticProperties.Description="{Binding Texts.PreviousYear}" />
+                <VerticalStackLayout Grid.Column="1"
+                                     VerticalOptions="Center"
+                                     Spacing="2">
+                    <Label Text="{Binding YearTitle}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding YearSummary}"
+                           Style="{StaticResource Caption}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+                <Button Grid.Column="2"
+                        Text="&#x203A;"
+                        Style="{StaticResource CalendarNavButton}"
+                        VerticalOptions="Center"
+                        Command="{Binding Heatmap.NextYearCommand}"
+                        SemanticProperties.Description="{Binding Texts.NextYear}" />
+            </Grid>
+
             <!-- 読み込みの失敗 -->
             <Label Text="{Binding Texts.StorageError}"
                    Style="{StaticResource ErrorText}"
                    IsVisible="{Binding Heatmap.HasStorageError}" />
 
-            <!-- グリッド（横にスクロール。最初は最新の週＝右端を見せる） -->
+            <!-- グリッド（横にスクロール。最初は、今年なら今日が見える位置、過去の年なら1月） -->
             <ScrollView x:Name="GridScroll"
                         Orientation="Horizontal"
                         HorizontalScrollBarVisibility="Never"

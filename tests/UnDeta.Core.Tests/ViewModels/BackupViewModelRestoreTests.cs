@@ -539,7 +539,7 @@ public sealed class BackupViewModelRestoreTests : IDisposable
     {
         var home = new HomeViewModel(_repo, _clock, new FakeMotionPreferences());
         var calendar = new CalendarViewModel(_repo, _clock, new FakeDaySheetService(), new FakeMotionPreferences(), DayRecordSheetViewModelTests.Texts);
-        var heatmap = new HeatmapViewModel(_repo, _clock, new HeatmapTexts((d, l) => $"{d}/{l}"));
+        var heatmap = new HeatmapViewModel(_repo, _clock, new HeatmapTexts((y, d, l) => $"{y}:{d}/{l}"));
         home.Refresh();
         calendar.Refresh();
         heatmap.Refresh();
@@ -560,11 +560,34 @@ public sealed class BackupViewModelRestoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Restore_RemovingOldYears_ClampsHeatmapYear()
+    {
+        // SPEC 5: 復元で古い年の記録がなくなったら、ヒートマップの表示中の年を戻れる範囲に詰める
+        _repo.Set(new DateOnly(2024, 6, 1), Done);
+        var heatmap = new HeatmapViewModel(_repo, _clock, new HeatmapTexts((y, d, l) => $"{y}:{d}/{l}"));
+        heatmap.Refresh();
+        heatmap.PreviousYearCommand.Execute(null);
+        heatmap.PreviousYearCommand.Execute(null);
+        Assert.Equal(2024, heatmap.Year);
+        var vm = CreateLoaded();
+        using var sync = heatmap.SyncWith(vm);
+        EnqueueBackup(("2025-03-01", Little), ("2026-11-20", Done));
+        _dialogs.EnqueueChoice(OverwriteIndex);
+
+        await vm.RestoreCommand.ExecuteAsync(null);
+
+        Assert.Equal(2025, heatmap.MinYear);
+        Assert.Equal(2025, heatmap.Year);
+        Assert.Equal(1, heatmap.LittleCount);
+        Assert.False(heatmap.CanGoPrevious);
+    }
+
+    [Fact]
     public async Task Restore_AfterSyncDisposed_DoesNotRefreshScreens()
     {
         var home = new HomeViewModel(_repo, _clock, new FakeMotionPreferences());
         var calendar = new CalendarViewModel(_repo, _clock, new FakeDaySheetService(), new FakeMotionPreferences(), DayRecordSheetViewModelTests.Texts);
-        var heatmap = new HeatmapViewModel(_repo, _clock, new HeatmapTexts((d, l) => $"{d}/{l}"));
+        var heatmap = new HeatmapViewModel(_repo, _clock, new HeatmapTexts((y, d, l) => $"{y}:{d}/{l}"));
         home.Refresh();
         calendar.Refresh();
         heatmap.Refresh();
@@ -587,7 +610,7 @@ public sealed class BackupViewModelRestoreTests : IDisposable
     {
         var home = new HomeViewModel(_repo, _clock, new FakeMotionPreferences());
         var calendar = new CalendarViewModel(_repo, _clock, new FakeDaySheetService(), new FakeMotionPreferences(), DayRecordSheetViewModelTests.Texts);
-        var heatmap = new HeatmapViewModel(_repo, _clock, new HeatmapTexts((d, l) => $"{d}/{l}"));
+        var heatmap = new HeatmapViewModel(_repo, _clock, new HeatmapTexts((y, d, l) => $"{y}:{d}/{l}"));
 
         Assert.Throws<ArgumentNullException>(() => home.SyncWith((BackupViewModel)null!));
         Assert.Throws<ArgumentNullException>(() => calendar.SyncWith((BackupViewModel)null!));

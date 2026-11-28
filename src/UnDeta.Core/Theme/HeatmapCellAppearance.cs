@@ -39,6 +39,9 @@ public static class HeatmapCellAppearance
     /// <summary>最後の列の月の見出しのために右にとる幅（最後の列の左端から）。</summary>
     public const double MonthLabelMinWidth = 36;
 
+    /// <summary>未来の日（今年の今日より先）のマスの不透明度（薄く表示する）。</summary>
+    public const double FutureOpacity = 0.4;
+
     private const int DaysPerWeek = 7;
 
     /// <summary>今日の外枠の色（PWA 版の var(--text)）。</summary>
@@ -57,6 +60,9 @@ public static class HeatmapCellAppearance
         RecordStatus.Little => AppPalette.CellLittle,
         _ => AppPalette.CellNone,
     };
+
+    /// <summary>マスの不透明度（未来の日は薄く）。</summary>
+    public static double OpacityOf(bool isFuture) => isFuture ? FutureOpacity : 1;
 
     /// <summary>マスの左上（列＝週、行＝曜日 0＝日曜〜6＝土曜）。</summary>
     public static (double X, double Y) CellOrigin(int column, int row)
@@ -82,7 +88,7 @@ public static class HeatmapCellAppearance
     }
 
     /// <summary>
-    /// 横スクロールで最新の週（右端）を見せるためのずらし量。全体が見えるとき・見える幅がまだ決まっていないときは 0。
+    /// 横スクロールのずらし量の最大（右端＝12月を見せる位置）。全体が見えるとき・見える幅がまだ決まっていないときは 0。
     /// </summary>
     public static double ScrollOffsetToEnd(int columns, double viewportWidth)
     {

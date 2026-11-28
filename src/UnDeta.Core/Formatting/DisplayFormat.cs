@@ -81,6 +81,21 @@ public static class DisplayFormat
     }
 
     /// <summary>
+    /// 年の見出し（ヒートマップ）。「2026年」/「2026」。年が 1〜9999 の外なら <see cref="ArgumentOutOfRangeException"/>。
+    /// </summary>
+    public static string YearHeading(int year, DisplayLanguage language)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(year, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(year, 9999);
+        return language switch
+        {
+            DisplayLanguage.Japanese => string.Create(Inv, $"{year}年"),
+            DisplayLanguage.English => year.ToString(Inv),
+            _ => throw UnknownLanguage(language),
+        };
+    }
+
+    /// <summary>
     /// 月の短い表記（ヒートマップの月の見出し）。「12月」/「Dec」。
     /// 月が 1〜12 の外なら <see cref="ArgumentOutOfRangeException"/>。
     /// </summary>

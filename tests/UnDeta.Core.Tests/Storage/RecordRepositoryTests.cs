@@ -267,6 +267,47 @@ public sealed class RecordRepositoryTests : IDisposable
         Assert.Equal(3, repo.Count());
     }
 
+    // ---- いちばん古い記録の日（ヒートマップで戻れる年の下限） ----
+
+    [Fact]
+    public void GetOldestDate_is_null_without_records()
+    {
+        var repo = Create();
+        Assert.Null(repo.GetOldestDate());
+    }
+
+    [Fact]
+    public void GetOldestDate_returns_the_earliest_date_regardless_of_insert_order()
+    {
+        var repo = Create();
+        repo.Set(D("2026-11-27"), RecordStatus.Done);
+        repo.Set(D("2024-03-05"), RecordStatus.Little);
+        repo.Set(D("2025-01-01"), RecordStatus.Done);
+
+        Assert.Equal(D("2024-03-05"), repo.GetOldestDate());
+    }
+
+    [Fact]
+    public void GetOldestDate_follows_deletes()
+    {
+        var repo = Create();
+        repo.Set(D("2023-12-31"), RecordStatus.Done);
+        repo.Set(D("2026-01-02"), RecordStatus.Done);
+
+        repo.Delete(D("2023-12-31"));
+
+        Assert.Equal(D("2026-01-02"), repo.GetOldestDate());
+        repo.Delete(D("2026-01-02"));
+        Assert.Null(repo.GetOldestDate());
+    }
+
+    [Fact]
+    public void GetOldestDate_before_initialize_throws()
+    {
+        var repo = new RecordRepository(DbPath, _clock);
+        Assert.Throws<InvalidOperationException>(() => repo.GetOldestDate());
+    }
+
     [Fact]
     public void GetRange_is_inclusive_and_ordered()
     {

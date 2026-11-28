@@ -3,16 +3,20 @@ using UnDeta.Core.Theme;
 
 namespace UnDeta.Core.ViewModels;
 
-/// <summary>ヒートマップの1マス（直近1年の範囲内の1日分）。見るだけなので読み上げ・操作は持たない。</summary>
+/// <summary>ヒートマップの1マス（表示中の年の1日分）。見るだけなので読み上げ・操作は持たない。</summary>
 /// <param name="Date">その日。</param>
 /// <param name="Column">列（週。0＝いちばん古い週）。</param>
 /// <param name="Row">行（0＝日曜 〜 6＝土曜）。</param>
 /// <param name="Status">状態（「出た」「ちょっと出た」以外は未記録）。</param>
 /// <param name="IsToday">今日か（外枠で示す）。</param>
-public sealed record HeatmapCell(DateOnly Date, int Column, int Row, RecordStatus Status, bool IsToday)
+/// <param name="IsFuture">今日より先の日か（薄く表示する）。</param>
+public sealed record HeatmapCell(DateOnly Date, int Column, int Row, RecordStatus Status, bool IsToday, bool IsFuture)
 {
     /// <summary>マスの色。</summary>
     public ThemeColor Color => HeatmapCellAppearance.ColorOf(Status);
+
+    /// <summary>マスの不透明度（未来の日は薄く）。</summary>
+    public double Opacity => HeatmapCellAppearance.OpacityOf(IsFuture);
 }
 
 /// <summary>列の上の月の見出し。</summary>

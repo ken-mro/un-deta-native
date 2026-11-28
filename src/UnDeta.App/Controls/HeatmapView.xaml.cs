@@ -5,7 +5,7 @@ using UnDeta.Core.ViewModels;
 namespace UnDeta.App.Controls;
 
 /// <summary>
-/// 直近1年のヒートマップ。BindingContext は <see cref="HeatmapLabels"/>。マスの位置・状態は
+/// 1年（1月〜12月）ごとのヒートマップ。BindingContext は <see cref="HeatmapLabels"/>。マスの位置・状態は
 /// <see cref="HeatmapLabels.Cells"/>、大きさ・色は <see cref="HeatmapCellAppearance"/>（どちらも Core）から決め、
 /// ここは描くだけ。見るだけなので、グリッドは入力を受けない。
 /// </summary>
@@ -20,7 +20,7 @@ public partial class HeatmapView : ContentView
 		InitializeComponent();
 		HeatmapInfoBubble.Anchor = HeatmapInfoButton;
 		HeatmapGrid.Drawable = _drawable;
-		// 回転・開閉・分割表示で見える幅が変わったら、右端（最新の週）からの距離を保ってずらし直す
+		// 回転・開閉・分割表示で見える幅が変わったら、最初の位置（今日の列／1月）からの距離を保ってずらし直す
 		GridScroll.SizeChanged += (_, _) => KeepScrollPosition();
 		GridScroll.Scrolled += OnGridScrolled;
 	}
@@ -67,20 +67,26 @@ public partial class HeatmapView : ContentView
 		{
 			HeatmapGrid.Invalidate();
 		}
-		if (e.PropertyName is nameof(HeatmapLabels.ColumnCount) or null or "")
+		if (e.PropertyName is nameof(HeatmapLabels.Year) or null or "")
 		{
-			// 日付が変わって列が増えたら、もう一度最新の週を見せる（HeatmapScrollAnchor が決める）
+			// 年を切り替えたら最初の位置（今年は今日が見える位置、過去の年は1月）から
+			_scrollAnchor.Reset();
+			Dispatcher.Dispatch(KeepScrollPosition);
+		}
+		else if (e.PropertyName is nameof(HeatmapLabels.ColumnCount) or nameof(HeatmapLabels.FocusColumn))
+		{
+			// 日付が変わって今日の列が移ったら、もう一度今日を見せる（HeatmapScrollAnchor が決める）
 			Dispatcher.Dispatch(KeepScrollPosition);
 		}
 	}
 
 	/// <summary>
-	/// 最初は最新の週（右端）を見せ、その後は見える幅・列が変わるたびに、ユーザーが選んだ位置（右端からの距離）を保ってずらし直す。
+	/// 最初は今年なら今日の列、過去の年なら1月を見せ、その後は見える幅・列が変わるたびに、ユーザーが選んだ位置（最初の位置からの距離）を保ってずらし直す。
 	/// どこまでずらすかは <see cref="HeatmapScrollAnchor"/>（Core）が決める。
 	/// </summary>
 	private void KeepScrollPosition()
 	{
-		if (_labels is null || _scrollAnchor.Arrange(_labels.ColumnCount, GridScroll.Width) is not { } offset)
+		if (_labels is null || _scrollAnchor.Arrange(_labels.ColumnCount, GridScroll.Width, _labels.FocusColumn) is not { } offset)
 		{
 			return;
 		}
@@ -178,11 +184,12 @@ public partial class HeatmapView : ContentView
 					HorizontalAlignment.Left, VerticalAlignment.Center);
 			}
 
-			// マス
+			// マス（未来の日は薄く）
 			HeatmapCell? today = null;
 			foreach (var c in labels.Cells)
 			{
 				var (x, y) = HeatmapCellAppearance.CellOrigin(c.Column, c.Row);
+				canvas.Alpha = (float)c.Opacity;
 				canvas.FillColor = Pick(c.Color);
 				canvas.FillRoundedRectangle((float)x, (float)y, cell, cell, radius);
 				if (c.IsToday)
@@ -190,6 +197,7 @@ public partial class HeatmapView : ContentView
 					today = c;
 				}
 			}
+			canvas.Alpha = 1;
 
 			// 今日の外枠（outline: 2px、outline-offset: 1px）
 			if (today is not null)

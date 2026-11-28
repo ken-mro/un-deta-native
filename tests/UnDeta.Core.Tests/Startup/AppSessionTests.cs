@@ -50,7 +50,7 @@ public sealed class AppSessionTests : IDisposable
         var home = new HomeViewModel(repo, _clock, new FakeMotionPreferences());
         var calendar = new CalendarViewModel(repo, _clock, new FakeDaySheetService(), new FakeMotionPreferences(),
             UnDeta.Core.Tests.ViewModels.DayRecordSheetViewModelTests.Texts);
-        var heatmap = new HeatmapViewModel(repo, _clock, new HeatmapTexts((d, l) => $"{d}/{l}"));
+        var heatmap = new HeatmapViewModel(repo, _clock, new HeatmapTexts((y, d, l) => $"{y}:{d}/{l}"));
         var exporter = new BackupExporter(repo, _clock, "1.0.0");
         var restorer = new BackupRestorer(repo, exporter, _appData);
         var backup = new BackupViewModel(repo, _clock, exporter, restorer, new FakeFileShareService(),

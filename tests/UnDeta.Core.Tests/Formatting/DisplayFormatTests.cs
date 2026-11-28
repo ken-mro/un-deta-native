@@ -133,6 +133,24 @@ public class DisplayFormatTests
         }
     }
 
+    // ---- 年の見出し（SPEC 5: 「YYYY年」/「2026」）----
+
+    [Theory]
+    [InlineData(2026, Ja, "2026年")]
+    [InlineData(2024, Ja, "2024年")]
+    [InlineData(2026, En, "2026")]
+    [InlineData(1, En, "1")]
+    [InlineData(9999, Ja, "9999年")]
+    public void YearHeading(int y, DisplayLanguage lang, string expected) =>
+        Assert.Equal(expected, DisplayFormat.YearHeading(y, lang));
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(10000)]
+    [InlineData(-1)]
+    public void YearHeading_out_of_range_throws(int y) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => DisplayFormat.YearHeading(y, Ja));
+
     [Theory]
     [InlineData(2026, 0)]
     [InlineData(2026, 13)]

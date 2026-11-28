@@ -501,7 +501,7 @@ public sealed class BackupViewModelPwaStringTests : IDisposable
     {
         var home = new HomeViewModel(_repo, _clock, new FakeMotionPreferences());
         var calendar = new CalendarViewModel(_repo, _clock, new FakeDaySheetService(), new FakeMotionPreferences(), DayRecordSheetViewModelTests.Texts);
-        var heatmap = new HeatmapViewModel(_repo, _clock, new HeatmapTexts((d, l) => $"{d}/{l}"));
+        var heatmap = new HeatmapViewModel(_repo, _clock, new HeatmapTexts((y, d, l) => $"{y}:{d}/{l}"));
         home.Refresh();
         calendar.Refresh();
         heatmap.Refresh();

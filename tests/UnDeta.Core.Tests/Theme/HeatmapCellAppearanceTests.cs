@@ -136,4 +136,13 @@ public sealed partial class HeatmapCellAppearanceTests
         Assert.Equal(0, HeatmapCellAppearance.ScrollOffsetToEnd(53, width + 10)); // 全部見えるならずらさない
         Assert.Equal(0, HeatmapCellAppearance.ScrollOffsetToEnd(53, 0));           // まだ大きさが決まっていない
     }
+
+    [Fact]
+    public void Future_days_are_faint()
+    {
+        // SPEC 5: 今年の今日より先の日は未来として薄く表示する（カレンダーの未来の日と同じ考え方）
+        Assert.Equal(1, HeatmapCellAppearance.OpacityOf(isFuture: false));
+        Assert.InRange(HeatmapCellAppearance.FutureOpacity, 0.2, 0.6);
+        Assert.Equal(HeatmapCellAppearance.FutureOpacity, HeatmapCellAppearance.OpacityOf(isFuture: true));
+    }
 }

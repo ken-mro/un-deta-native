@@ -10,15 +10,17 @@ using UnDeta.Core.ViewModels;
 namespace UnDeta.Core.Tests.ViewModels;
 
 /// <summary>
-/// ヒートマップの欄に出す文字とマス（SPEC「機能」5）: 見出し・説明（見るだけ）、月の見出し（列）、曜日（行）、
-/// 365 マスの位置と状態・今日、凡例「出た」「ちょっと出た」「未記録」、読み上げのまとめ。
+/// ヒートマップの欄に出す文字とマス（SPEC「機能」5 の改訂）: 見出し・説明（見るだけ）、年の見出し「YYYY年」と
+/// その年の「出た N日（ちょっと M日）」、‹ › の読み上げ、月の見出し（列）、曜日（行）、
+/// 1月〜12月のマスの位置と状態・今日・未来（薄く）、凡例「出た」「ちょっと出た」「未記録」、読み上げのまとめ。
+/// （旧仕様の「直近365日」のテストは、この仕様に合わせて改めた）
 /// 文言そのものは App が resx から作って <see cref="HeatmapSectionTexts"/> で渡す。
 /// </summary>
 public sealed class HeatmapLabelsTests : IDisposable
 {
     private static readonly DateOnly Day = new(2026, 11, 27); // 金曜
 
-    private static readonly HeatmapTexts SummaryTexts = new((done, little) => $"summary:{done}/{little}");
+    private static readonly HeatmapTexts SummaryTexts = new((year, done, little) => $"summary:{year}:{done}/{little}");
 
     internal static HeatmapSectionTexts Texts { get; } = new()
     {
@@ -31,6 +33,10 @@ public sealed class HeatmapLabelsTests : IDisposable
         LegendLittle = "little",
         LegendNone = "none",
         StorageError = "storage-error",
+        YearTitle = y => $"y{y}",
+        YearSummary = (d, l) => $"done {d} little {l}",
+        PreviousYear = "previous-year",
+        NextYear = "next-year",
     };
 
     private readonly TempDirectory _dir = new();
@@ -83,6 +89,10 @@ public sealed class HeatmapLabelsTests : IDisposable
         Assert.Throws<ArgumentNullException>(() => Texts with { LegendLittle = null! });
         Assert.Throws<ArgumentNullException>(() => Texts with { LegendNone = null! });
         Assert.Throws<ArgumentNullException>(() => Texts with { StorageError = null! });
+        Assert.Throws<ArgumentNullException>(() => Texts with { YearTitle = null! });
+        Assert.Throws<ArgumentNullException>(() => Texts with { YearSummary = null! });
+        Assert.Throws<ArgumentNullException>(() => Texts with { PreviousYear = null! });
+        Assert.Throws<ArgumentNullException>(() => Texts with { NextYear = null! });
     }
 
     [Theory]
@@ -119,22 +129,38 @@ public sealed class HeatmapLabelsTests : IDisposable
     // ---- マス ----
 
     [Fact]
-    public void Cells_cover_the_last_365_days_in_sunday_first_columns()
+    public void Cells_cover_the_whole_year_in_sunday_first_columns()
     {
         var (heatmap, labels) = Create();
 
-        Assert.Equal(YearHeatmap.DayCount, labels.Cells.Count);
+        Assert.Equal(365, labels.Cells.Count);
         Assert.Equal(heatmap.Weeks.Count, labels.ColumnCount);
 
-        // 範囲の最初の日（2025-11-28、金曜）は最初の列の 5 行目
-        var first = CellOf(labels, Day.AddDays(-364));
-        Assert.Equal((0, 5), (first.Column, first.Row));
+        // 1月1日（2026-01-01、木曜）は最初の列の 4 行目、12月31日（木曜）は最後の列の 4 行目
+        var first = CellOf(labels, new DateOnly(2026, 1, 1));
+        Assert.Equal((0, 4), (first.Column, first.Row));
+        var last = CellOf(labels, new DateOnly(2026, 12, 31));
+        Assert.Equal((labels.ColumnCount - 1, 4), (last.Column, last.Row));
 
-        // 今日（金曜）は最後の列の 5 行目
+        // 今日（11月27日、金曜）は 5 行目
         var today = CellOf(labels, Day);
-        Assert.Equal((labels.ColumnCount - 1, 5), (today.Column, today.Row));
+        Assert.Equal(5, today.Row);
         Assert.True(today.IsToday);
         Assert.Single(labels.Cells, c => c.IsToday);
+    }
+
+    [Fact]
+    public void Future_cells_are_marked_and_faint()
+    {
+        var (_, labels) = Create();
+
+        var tomorrow = CellOf(labels, Day.AddDays(1));
+        Assert.True(tomorrow.IsFuture);
+        Assert.Equal(HeatmapCellAppearance.FutureOpacity, tomorrow.Opacity);
+        var today = CellOf(labels, Day);
+        Assert.False(today.IsFuture);
+        Assert.Equal(1, today.Opacity);
+        Assert.Equal(34, labels.Cells.Count(c => c.IsFuture));
     }
 
     [Fact]
@@ -143,7 +169,7 @@ public sealed class HeatmapLabelsTests : IDisposable
         var (_, labels) = Create();
 
         var dates = labels.Cells.Select(c => c.Date).ToList();
-        Assert.Equal(Enumerable.Range(0, YearHeatmap.DayCount).Select(i => Day.AddDays(-364 + i)), dates);
+        Assert.Equal(Enumerable.Range(0, 365).Select(i => new DateOnly(2026, 1, 1).AddDays(i)), dates);
         Assert.All(labels.Cells, c => Assert.Equal((int)c.Date.DayOfWeek, c.Row));
     }
 
@@ -167,9 +193,10 @@ public sealed class HeatmapLabelsTests : IDisposable
     {
         var (heatmap, labels) = Create();
 
-        // 2025-12-01 〜 2026-11-01 の 12 か月
+        // 1月〜12月の 12 か月（1月は最初の列）
         Assert.Equal(12, labels.MonthHeaders.Count);
-        Assert.Equal(["m12", "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11"],
+        Assert.Equal(0, labels.MonthHeaders[0].Column);
+        Assert.Equal(["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12"],
             labels.MonthHeaders.Select(h => h.Text));
         foreach (var header in labels.MonthHeaders)
         {
@@ -204,7 +231,7 @@ public sealed class HeatmapLabelsTests : IDisposable
 
         var (heatmap, labels) = Create();
 
-        Assert.Equal("summary:1/1", labels.AccessibleSummary);
+        Assert.Equal("summary:2026:1/1", labels.AccessibleSummary);
         Assert.Equal(heatmap.AccessibleSummary, labels.AccessibleSummary);
     }
 
@@ -229,24 +256,76 @@ public sealed class HeatmapLabelsTests : IDisposable
         heatmap.Refresh();
 
         Assert.Equal(RecordStatus.Done, CellOf(labels, Day.AddDays(-2)).Status);
-        Assert.Equal("summary:1/0", labels.AccessibleSummary);
+        Assert.Equal("summary:2026:1/0", labels.AccessibleSummary);
         Assert.Contains(nameof(HeatmapLabels.Cells), changes);
         Assert.Contains(nameof(HeatmapLabels.AccessibleSummary), changes);
     }
 
     [Fact]
-    public void Date_change_shifts_the_range()
+    public void Date_change_moves_today_and_focus_column()
     {
         var (heatmap, labels) = Create();
-        _clock.Advance(TimeSpan.FromDays(2)); // 日曜
+        var before = labels.FocusColumn;
+        var changes = TrackChanges(labels);
+        _clock.Advance(TimeSpan.FromDays(2)); // 日曜（次の週の列）
 
         Assert.True(heatmap.RefreshIfDateChanged());
 
         var today = CellOf(labels, Day.AddDays(2));
         Assert.True(today.IsToday);
-        Assert.Equal((labels.ColumnCount - 1, 0), (today.Column, today.Row));
-        Assert.DoesNotContain(labels.Cells, c => c.Date == Day.AddDays(-364));
-        Assert.Equal(YearHeatmap.DayCount, labels.Cells.Count);
+        Assert.False(today.IsFuture);
+        Assert.False(CellOf(labels, Day.AddDays(1)).IsFuture);
+        Assert.Equal(0, today.Row);
+        Assert.Equal(today.Column, labels.FocusColumn);
+        Assert.Equal(before + 1, labels.FocusColumn);
+        Assert.Contains(nameof(HeatmapLabels.FocusColumn), changes);
+        Assert.Equal(365, labels.Cells.Count);
+    }
+
+    // ---- 年の見出し・まとめ・切り替え ----
+
+    [Fact]
+    public void Year_title_and_summary_follow_the_shown_year()
+    {
+        _repo.Set(Day, RecordStatus.Done);
+        _repo.Set(Day.AddDays(-1), RecordStatus.Done);
+        _repo.Set(Day.AddDays(-2), RecordStatus.Little);
+        _repo.Set(new DateOnly(2025, 4, 4), RecordStatus.Little);
+
+        var (heatmap, labels) = Create();
+
+        Assert.Equal("y2026", labels.YearTitle);
+        Assert.Equal("done 2 little 1", labels.YearSummary);
+        Assert.Equal(2026, labels.Year);
+
+        var changes = TrackChanges(labels);
+        heatmap.PreviousYearCommand.Execute(null);
+
+        Assert.Equal("y2025", labels.YearTitle);
+        Assert.Equal("done 0 little 1", labels.YearSummary);
+        Assert.Equal("summary:2025:0/1", labels.AccessibleSummary);
+        Assert.Equal(2025, labels.Year);
+        Assert.Contains(nameof(HeatmapLabels.YearTitle), changes);
+        Assert.Contains(nameof(HeatmapLabels.YearSummary), changes);
+        Assert.Contains(nameof(HeatmapLabels.Year), changes);
+        Assert.Contains(nameof(HeatmapLabels.Cells), changes);
+        Assert.All(labels.Cells, c => Assert.Equal(2025, c.Date.Year));
+    }
+
+    [Fact]
+    public void Focus_column_is_todays_column_only_in_the_current_year()
+    {
+        // 横スクロールの最初の位置: 今年は今日が見えるように、過去の年は1月から（HeatmapScrollAnchor が使う）
+        _repo.Set(new DateOnly(2025, 4, 4), RecordStatus.Little);
+        var (heatmap, labels) = Create();
+
+        Assert.Equal(CellOf(labels, Day).Column, labels.FocusColumn);
+
+        heatmap.PreviousYearCommand.Execute(null);
+        Assert.Null(labels.FocusColumn);
+
+        heatmap.NextYearCommand.Execute(null);
+        Assert.Equal(CellOf(labels, Day).Column, labels.FocusColumn);
     }
 
     [Fact]
@@ -260,6 +339,9 @@ public sealed class HeatmapLabelsTests : IDisposable
         Assert.DoesNotContain(nameof(HeatmapLabels.AccessibleSummary), changes);
         Assert.DoesNotContain(nameof(HeatmapLabels.ColumnCount), changes);
         Assert.DoesNotContain(nameof(HeatmapLabels.GridWidth), changes);
+        Assert.DoesNotContain(nameof(HeatmapLabels.YearTitle), changes);
+        Assert.DoesNotContain(nameof(HeatmapLabels.YearSummary), changes);
+        Assert.DoesNotContain(nameof(HeatmapLabels.FocusColumn), changes);
     }
 
     [Fact]

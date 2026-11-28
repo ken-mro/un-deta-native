@@ -150,7 +150,7 @@
     <value>Days with Done and A little are shown in color (view only). To fix or undo a record, use the calendar.</value>
   </data>
   <data name="Heatmap_Summary" xml:space="preserve">
-    <value>Days with Done in the past year: {0} (a little: {1})</value>
+    <value>Days with Done in {0}: {1} (a little: {2})</value>
     <comment>{0}, {1} = day counts</comment>
   </data>
   <data name="Heatmap_WeekdayMonday" xml:space="preserve">
@@ -164,6 +164,15 @@
   <data name="Heatmap_WeekdayFriday" xml:space="preserve">
     <value>Fri</value>
     <comment>Row label</comment>
+  </data>
+  <data name="Heatmap_YearSummary" xml:space="preserve">
+    <value>Done {0} (a little: {1})</value>
+  </data>
+  <data name="Heatmap_PreviousYear" xml:space="preserve">
+    <value>Previous year</value>
+  </data>
+  <data name="Heatmap_NextYear" xml:space="preserve">
+    <value>Next year</value>
   </data>
   <data name="Heatmap_StorageError" xml:space="preserve">
     <value>Could not load the records.</value>

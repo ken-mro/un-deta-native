@@ -2,7 +2,7 @@
 <!--
   ホーム（SPEC「機能」1〜3）: アプリ名・今日の日付、今日の状態、
   「出た」「ちょっと出た」のキャラクターボタン（押すと縮む）、押したときの演出、前回からの日数、今日の記録の取り消し。
-  文字はすべて HomeLabels（Texts は resx から作る）から。その下に月のカレンダー（CalendarLabels）と直近1年のヒートマップ（HeatmapLabels）、いちばん下にバックアップ画面と「このアプリについて」への導線。
+  文字はすべて HomeLabels（Texts は resx から作る）から。その下に月のカレンダー（CalendarLabels）と1年ごとのヒートマップ（HeatmapLabels）、いちばん下にバックアップ画面と「このアプリについて」への導線。
   幅 600 以上の2列では、カレンダーとヒートマップを右の列のタブ（HomeTabsViewModel）で切り替える。
   バックアップの催促（BackupLabels、30日たったら）は見出しの下に出す。
 -->
@@ -263,7 +263,7 @@
                 <controls:CalendarView x:Name="MonthCalendar" />
             </ContentView>
 
-            <!-- 直近1年のヒートマップ（BindingContext は HeatmapLabels。コードビハインドで設定） -->
+            <!-- 1年ごとのヒートマップ（BindingContext は HeatmapLabels。コードビハインドで設定） -->
             <ContentView IsVisible="{Binding ShowHistory}">
                 <controls:HeatmapView x:Name="HistoryHeatmap" />
             </ContentView>

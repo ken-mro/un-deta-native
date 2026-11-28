@@ -200,7 +200,7 @@ public sealed class InfoBubbleTests : IDisposable
     [Fact]
     public void Heatmap_info_explains_view_only()
     {
-        var heatmap = new HeatmapViewModel(_repo, _clock, new HeatmapTexts((d, l) => $"{d}/{l}"));
+        var heatmap = new HeatmapViewModel(_repo, _clock, new HeatmapTexts((y, d, l) => $"{y}:{d}/{l}"));
         using var labels = new HeatmapLabels(heatmap, HeatmapLabelsTests.Texts);
 
         Assert.Equal("hint", labels.Info.Text);

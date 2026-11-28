@@ -131,7 +131,7 @@
     <value>「出た」「ちょっと出た」日を色で表示します（見るだけです）。修正や取り消しは「カレンダー」から行えます。</value>
   </data>
   <data name="Heatmap_Summary" xml:space="preserve">
-    <value>直近1年で「出た」日: {0}（ちょっと {1}）</value>
+    <value>{0}に「出た」日: {1}（ちょっと {2}）</value>
   </data>
   <data name="Heatmap_WeekdayMonday" xml:space="preserve">
     <value>月</value>
@@ -141,6 +141,15 @@
   </data>
   <data name="Heatmap_WeekdayFriday" xml:space="preserve">
     <value>金</value>
+  </data>
+  <data name="Heatmap_YearSummary" xml:space="preserve">
+    <value>出た {0}（ちょっと {1}）</value>
+  </data>
+  <data name="Heatmap_PreviousYear" xml:space="preserve">
+    <value>前の年</value>
+  </data>
+  <data name="Heatmap_NextYear" xml:space="preserve">
+    <value>次の年</value>
   </data>
   <data name="Heatmap_StorageError" xml:space="preserve">
     <value>記録を読み込めませんでした。</value>

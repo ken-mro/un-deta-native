@@ -7,9 +7,10 @@ using UnDeta.Core.Theme;
 namespace UnDeta.Core.ViewModels;
 
 /// <summary>
-/// ヒートマップの欄に出す文字とマス（月の見出し・曜日・365 マスの位置と状態・凡例・読み上げのまとめ）。
-/// <see cref="HeatmapViewModel"/> の状態から作り、表示中のヒートマップが変わったら作り直して通知する。
-/// 画面はこれを BindingContext にし、固定の文言は <see cref="Texts"/> を使う。<b>見るだけ</b>なのでコマンドは持たない。
+/// ヒートマップの欄に出す文字とマス（年の見出しとその年のまとめ・月の見出し・曜日・1月〜12月のマスの位置と状態・未来・凡例・
+/// 読み上げのまとめ・横スクロールの最初の位置の手がかり）。<see cref="HeatmapViewModel"/> の状態から作り、
+/// 表示中のヒートマップが変わったら作り直して通知する。画面はこれを BindingContext にし、固定の文言は <see cref="Texts"/>、
+/// 年の切り替えは <see cref="Heatmap"/> のコマンドを使う。<b>見るだけ</b>なのでマスの操作は持たない。
 /// </summary>
 public sealed class HeatmapLabels : ObservableObject, IDisposable
 {
@@ -18,6 +19,10 @@ public sealed class HeatmapLabels : ObservableObject, IDisposable
     private int _columnCount;
     private double _gridWidth;
     private string _accessibleSummary;
+    private int _year;
+    private string _yearTitle;
+    private string _yearSummary;
+    private int? _focusColumn;
     private bool _disposed;
 
     public HeatmapLabels(HeatmapViewModel heatmap, HeatmapSectionTexts texts)
@@ -38,6 +43,10 @@ public sealed class HeatmapLabels : ObservableObject, IDisposable
         _columnCount = heatmap.Weeks.Count;
         _gridWidth = HeatmapCellAppearance.Width(_columnCount);
         _accessibleSummary = heatmap.AccessibleSummary;
+        _year = heatmap.Year;
+        _yearTitle = texts.YearTitle(heatmap.Year);
+        _yearSummary = MakeYearSummary();
+        _focusColumn = FindFocusColumn(_cells);
         Info = new InfoBubbleViewModel(texts.Hint, texts.InfoButton);
         heatmap.PropertyChanged += OnHeatmapChanged;
     }
@@ -55,7 +64,37 @@ public sealed class HeatmapLabels : ObservableObject, IDisposable
     /// <summary>凡例（「出た」「ちょっと出た」「未記録」の順）。</summary>
     public IReadOnlyList<HeatmapLegendItem> Legend { get; }
 
-    /// <summary>範囲内の日のマス（古い順。範囲外の空きマスは含まない）。</summary>
+    /// <summary>表示中の年。</summary>
+    public int Year
+    {
+        get => _year;
+        private set => SetProperty(ref _year, value);
+    }
+
+    /// <summary>年の見出し（「2026年」/「2026」）。</summary>
+    public string YearTitle
+    {
+        get => _yearTitle;
+        private set => SetProperty(ref _yearTitle, value);
+    }
+
+    /// <summary>表示中の年の「出た N日（ちょっと M日）」。</summary>
+    public string YearSummary
+    {
+        get => _yearSummary;
+        private set => SetProperty(ref _yearSummary, value);
+    }
+
+    /// <summary>
+    /// 横スクロールの最初の位置の手がかり: 今年なら今日の列（今日が見えるようにする）、過去の年なら null（1月から）。
+    /// </summary>
+    public int? FocusColumn
+    {
+        get => _focusColumn;
+        private set => SetProperty(ref _focusColumn, value);
+    }
+
+    /// <summary>表示中の年の日のマス（古い順。年の外の空きマスは含まない）。</summary>
     public IReadOnlyList<HeatmapCell> Cells
     {
         get => _cells;
@@ -86,7 +125,7 @@ public sealed class HeatmapLabels : ObservableObject, IDisposable
     /// <summary>描画領域の高さ。</summary>
     public double GridHeight => HeatmapCellAppearance.Height;
 
-    /// <summary>読み上げ用のまとめ（「直近1年で『出た』日: N日（ちょっと M日）」）。グリッド全体の説明に使う。</summary>
+    /// <summary>読み上げ用のまとめ（「2026年に『出た』日: N日（ちょっと M日）」）。グリッド全体の説明に使う。</summary>
     public string AccessibleSummary
     {
         get => _accessibleSummary;
@@ -110,14 +149,33 @@ public sealed class HeatmapLabels : ObservableObject, IDisposable
             ColumnCount = Heatmap.Weeks.Count;
             GridWidth = HeatmapCellAppearance.Width(ColumnCount);
             MonthHeaders = MakeMonthHeaders();
-            Cells = MakeCells();
+            var cells = MakeCells();
+            Cells = cells;
             AccessibleSummary = Heatmap.AccessibleSummary;
+            YearTitle = Texts.YearTitle(Heatmap.Year);
+            YearSummary = MakeYearSummary();
+            FocusColumn = FindFocusColumn(cells);
+            Year = Heatmap.Year;
         }
+    }
+
+    private string MakeYearSummary() => Texts.YearSummary(Heatmap.DoneCount, Heatmap.LittleCount);
+
+    private static int? FindFocusColumn(IReadOnlyList<HeatmapCell> cells)
+    {
+        foreach (var cell in cells)
+        {
+            if (cell.IsToday)
+            {
+                return cell.Column;
+            }
+        }
+        return null;
     }
 
     private List<HeatmapCell> MakeCells()
     {
-        var cells = new List<HeatmapCell>(YearHeatmap.DayCount);
+        var cells = new List<HeatmapCell>(366);
         var weeks = Heatmap.Weeks;
         for (var column = 0; column < weeks.Count; column++)
         {
@@ -126,7 +184,7 @@ public sealed class HeatmapLabels : ObservableObject, IDisposable
             {
                 if (week[row] is { } day)
                 {
-                    cells.Add(new HeatmapCell(day.DateOnly, column, row, day.Status, day.IsToday));
+                    cells.Add(new HeatmapCell(day.DateOnly, column, row, day.Status, day.IsToday, day.IsFuture));
                 }
             }
         }

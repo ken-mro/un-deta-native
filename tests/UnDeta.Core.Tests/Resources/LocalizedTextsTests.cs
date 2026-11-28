@@ -171,12 +171,25 @@ public sealed partial class LocalizedTextsTests
     [Fact]
     public void ヒートマップの文言()
     {
-        Assert.Equal("直近1年で「出た」日: 10日（ちょっと 2日）", LocalizedTexts.Heatmap(Ja).Summary(10, 2));
-        Assert.Equal("Days with Done in the past year: 1 day (a little: 0 days)", LocalizedTexts.Heatmap(En).Summary(1, 0));
+        // 読み上げのまとめ（SPEC 5 の改訂: 「YYYY年に『出た』日: N日（ちょっと M日）」、英語は単数／複数を書き分ける）
+        Assert.Equal("2026年に「出た」日: 10日（ちょっと 2日）", LocalizedTexts.Heatmap(Ja).Summary(2026, 10, 2));
+        Assert.Equal("Days with Done in 2026: 1 day (a little: 0 days)", LocalizedTexts.Heatmap(En).Summary(2026, 1, 0));
+        Assert.Equal("Days with Done in 2024: 2 days (a little: 1 day)", LocalizedTexts.Heatmap(En).Summary(2024, 2, 1));
 
         var ja = LocalizedTexts.HeatmapSection(Ja);
         var en = LocalizedTexts.HeatmapSection(En);
         Assert.Equal("これまでの記録", ja.SectionTitle);
+        // 年の見出しと、その年の「出た N日（ちょっと M日）」（カレンダーの月のまとめと同じ形）
+        Assert.Equal("2026年", ja.YearTitle(2026));
+        Assert.Equal("2026", en.YearTitle(2026));
+        Assert.Equal("出た 10日（ちょっと 2日）", ja.YearSummary(10, 2));
+        Assert.Equal("Done 1 day (a little: 0 days)", en.YearSummary(1, 0));
+        Assert.Equal(LocalizedTexts.CalendarView(Ja).MonthSummary(3, 4), ja.YearSummary(3, 4));
+        Assert.Equal(LocalizedTexts.CalendarView(En).MonthSummary(3, 4), en.YearSummary(3, 4));
+        Assert.Equal("前の年", ja.PreviousYear);
+        Assert.Equal("次の年", ja.NextYear);
+        Assert.Equal("Previous year", en.PreviousYear);
+        Assert.Equal("Next year", en.NextYear);
         Assert.Equal("12月", ja.MonthLabel(12));
         Assert.Equal("Dec", en.MonthLabel(12));
         Assert.Equal(["", "月", "", "水", "", "金", ""], ja.WeekdayLabels);

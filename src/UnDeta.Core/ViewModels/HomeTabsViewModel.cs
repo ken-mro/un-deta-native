@@ -9,7 +9,7 @@ public enum HomeTab
     /// <summary>月のカレンダー。</summary>
     Calendar = 0,
 
-    /// <summary>これまでの記録（直近1年のヒートマップ）。</summary>
+    /// <summary>これまでの記録（1年ごとのヒートマップ）。</summary>
     History = 1,
 }
 

@@ -105,8 +105,9 @@ public static class LocalizedTexts
     public static HeatmapTexts Heatmap(CultureInfo? culture = null)
     {
         var r = new Reader(culture);
-        return new((done, little) => r.Format(
+        return new((year, done, little) => r.Format(
             nameof(AppResources.Heatmap_Summary),
+            DisplayFormat.YearHeading(year, r.Language),
             DisplayFormat.DayCount(done, r.Language),
             DisplayFormat.DayCount(little, r.Language)));
     }
@@ -135,6 +136,13 @@ public static class LocalizedTexts
             LegendLittle = r[nameof(AppResources.Common_Little)],
             LegendNone = r[nameof(AppResources.Common_NotRecorded)],
             StorageError = r[nameof(AppResources.Heatmap_StorageError)],
+            YearTitle = year => DisplayFormat.YearHeading(year, r.Language),
+            YearSummary = (doneDays, littleDays) => r.Format(
+                nameof(AppResources.Heatmap_YearSummary),
+                DisplayFormat.DayCount(doneDays, r.Language),
+                DisplayFormat.DayCount(littleDays, r.Language)),
+            PreviousYear = r[nameof(AppResources.Heatmap_PreviousYear)],
+            NextYear = r[nameof(AppResources.Heatmap_NextYear)],
         };
     }
 

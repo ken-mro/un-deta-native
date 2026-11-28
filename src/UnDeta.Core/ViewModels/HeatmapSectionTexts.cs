@@ -17,6 +17,10 @@ public sealed record HeatmapSectionTexts
     private readonly string _legendLittle = null!;
     private readonly string _legendNone = null!;
     private readonly string _storageError = null!;
+    private readonly Func<int, string> _yearTitle = null!;
+    private readonly Func<int, int, string> _yearSummary = null!;
+    private readonly string _previousYear = null!;
+    private readonly string _nextYear = null!;
 
     /// <summary>欄の見出し（「これまでの記録」）。</summary>
     public required string SectionTitle { get => _sectionTitle; init => _sectionTitle = NotNull(value); }
@@ -58,6 +62,18 @@ public sealed record HeatmapSectionTexts
 
     /// <summary>記録を読み込めなかった。</summary>
     public required string StorageError { get => _storageError; init => _storageError = NotNull(value); }
+
+    /// <summary>年の見出し（年）→「2026年」/「2026」。</summary>
+    public required Func<int, string> YearTitle { get => _yearTitle; init => _yearTitle = NotNull(value); }
+
+    /// <summary>その年の「出た」「ちょっと出た」の日数 →「出た N日（ちょっと M日）」。</summary>
+    public required Func<int, int, string> YearSummary { get => _yearSummary; init => _yearSummary = NotNull(value); }
+
+    /// <summary>‹ の読み上げ（「前の年」）。</summary>
+    public required string PreviousYear { get => _previousYear; init => _previousYear = NotNull(value); }
+
+    /// <summary>› の読み上げ（「次の年」）。</summary>
+    public required string NextYear { get => _nextYear; init => _nextYear = NotNull(value); }
 
     private static T NotNull<T>(T value)
         where T : class

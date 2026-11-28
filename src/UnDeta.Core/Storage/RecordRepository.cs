@@ -147,6 +147,15 @@ public sealed class RecordRepository
         return ReadRecords(cmd);
     }
 
+    /// <summary>いちばん古い記録の日。記録がなければ null（ヒートマップで戻れる年の下限に使う）。</summary>
+    public DateOnly? GetOldestDate()
+    {
+        using var conn = OpenInitialized();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT min(date) FROM records";
+        return cmd.ExecuteScalar() is string key ? DateKey.Parse(key) : null;
+    }
+
     /// <summary>記録の件数。</summary>
     public int Count()
     {
