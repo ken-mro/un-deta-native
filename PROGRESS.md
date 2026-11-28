@@ -339,3 +339,9 @@
 - verify.sh: 全体で PASS（終了コード 0）。ユニットテスト 2591件すべて成功、Android・iOS のビルド成功、PLAN の残タスクなし
 - 申し送り: 残りは人間の対応のみ（HUMAN_TODO.md: アプリ ID・署名・ストア申請、規約の法的確認、iOS／実機での確認、375pt 以下・360dp 以下の端末でのマスの幅の判断など）
 - **完了**: PLAN.md の未完了タスクはなく、`bash scripts/verify.sh` はすべて通った
+
+## 2026-11-28 8. Android の「アプリごとの言語」が効かない問題の修正（オーナーの動作確認で発見）
+- やったこと: `AppCulture`（Core）を追加し、言語タグ→カルチャ（拡張付きタグは言語だけで作り直す、und・不正は null）、アプリごとの言語を優先して端末の言語にフォールバックする `Resolve`、アプリ全体への `Apply` をテストで固定（+22件）。Android の MainApplication.OnCreate と MainActivity.OnCreate で、画面を作る前に反映する
+- 判断したこと: 原因は2つ。.NET の CurrentUICulture がアプリごとの言語を反映しないことと、`Resources.Configuration` の言語が AppCompat により端末の言語（en-US）で上書きされること（ログで確認）。そのため Android 13 以降は `LocaleManager.ApplicationLocales` を先に読む
+- 確認: エミュレータで `cmd locale set-app-locales ... ja-JP` の後に起動すると日本語（「2026年11月28日（土）」）になる（docs/screenshots/android-per-app-language-ja.png）。verify.sh は PLAN の残タスク以外 NG なし
+- 申し送り: アプリを開いたまま言語を切り替えたときは、次にアプリを起動し直すまで前の言語のまま（各画面の文字列を起動時に DI のシングルトンへ渡しているため）。即時反映するには文字列の作り方の見直しかアプリの再起動が必要で、HUMAN_TODO.md に記録した

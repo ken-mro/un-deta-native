@@ -12,6 +12,8 @@ public class MainActivity : MauiAppCompatActivity
 {
     protected override void OnCreate(Bundle? savedInstanceState)
     {
+        // アプリごとの言語を変えると Activity が作り直されるので、ここでも構成の言語を反映してから画面を作る
+        MainApplication.ApplyConfiguredCulture(this);
         base.OnCreate(savedInstanceState);
         ApplySystemBarAppearance(Resources?.Configuration);
     }
