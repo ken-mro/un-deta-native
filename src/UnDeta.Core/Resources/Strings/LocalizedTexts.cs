@@ -19,7 +19,6 @@ public static class LocalizedTexts
         return new()
         {
             AppTitle = r[nameof(AppResources.Home_AppTitle)],
-            LocalOnly = r[nameof(AppResources.Home_LocalOnly)],
             TodayDate = date => DisplayFormat.LongDate(date, r.Language),
             DoneButton = r[nameof(AppResources.Common_Done)],
             DoneDescription = r[nameof(AppResources.Home_DoneDescription)],

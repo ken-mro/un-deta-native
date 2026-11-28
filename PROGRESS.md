@@ -373,3 +373,8 @@
 - やったこと: `CalendarViewModel` で、なぞっている間（IsBulkStrokeActive）は記録が変わっても `RecordsChanged` を出さずに持っておき、`EndBulkStroke`（指を離す・取り消し・「完了」）で1回だけ出すようにした。カレンダー自身のマスはなぞっている間も変わる。テスト4件追加・1件の期待値を「なぞり1回で知らせ1回」に変更（計2783件）。Red は2件失敗を確認
 - 判断: ホームの行の高さを常にとっておく案は、記録がない日にも空白ができて見た目が変わるため採らなかった。ずれ自体は指を離した後に起きるので害はない
 - 画面の確認（Android API 36、日本語、記録なしから）: 2行目の上端近くを横になぞって 8〜14日だけが記録され、指を離した後に「前回の『出た』から15日」が出てカレンダーが下へずれることを確認（`docs/screenshots/calendar-bulk-no-row-shift-ja-android.png`）。iOS は未確認
+
+## 2026-11-29 9. ホームの「データはこの端末の中だけに保存されます…」を消す（SPEC 改訂）
+- やったこと: ホームの見出しの下の文言を削除し、使わなくなった `HomeTexts.LocalOnly` と resx の `Home_LocalOnly`（ja/en）も消した。「このアプリについて」の `About_LocalOnly` はそのまま。テスト `Layout/HomeNoticeTests`（5件）を先に書き、4件が期待どおり失敗するのを確認してから実装。HomeLabelsTests のテスト用文言から LocalOnly を外した（旧仕様の項目）。計2782件
+- final-review.md の行を「このアプリについてに明記（ホームには出さない）」に改めた
+- 画面の確認（Android API 36、日本語）: `docs/screenshots/home-no-notice-ja-android.png`（アプリ名・日付の下にすぐ今日の状態が来る。崩れなし）

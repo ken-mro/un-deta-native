@@ -47,9 +47,6 @@
     <value>Un-deta</value>
     <comment>App name</comment>
   </data>
-  <data name="Home_LocalOnly" xml:space="preserve">
-    <value>Your data is stored only on this device. Nothing is sent anywhere.</value>
-  </data>
   <data name="Home_DoneDescription" xml:space="preserve">
     <value>Record Done for today</value>
     <comment>Screen reader</comment>

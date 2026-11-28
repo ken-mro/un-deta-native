@@ -1,7 +1,7 @@
 namespace UnDeta.Core.ViewModels;
 
 /// <summary>
-/// ホーム画面の文言（SPEC「機能」1〜3、「データは端末内のみ」）。
+/// ホーム画面の文言（SPEC「機能」1〜3）。
 /// App が resx から作って渡す（Core の ViewModel は表示文字列を直書きしない）。
 /// </summary>
 public sealed record HomeTexts
@@ -9,7 +9,6 @@ public sealed record HomeTexts
     private readonly Func<DateOnly, string> _todayDate = null!;
     private readonly Func<int, string> _daysSince = null!;
     private readonly string _appTitle = null!;
-    private readonly string _localOnly = null!;
     private readonly string _doneButton = null!;
     private readonly string _doneDescription = null!;
     private readonly string _littleButton = null!;
@@ -24,9 +23,6 @@ public sealed record HomeTexts
 
     /// <summary>アプリ名（画面の見出し）。</summary>
     public required string AppTitle { get => _appTitle; init => _appTitle = NotNull(value); }
-
-    /// <summary>「データはこの端末の中だけに保存されます」。</summary>
-    public required string LocalOnly { get => _localOnly; init => _localOnly = NotNull(value); }
 
     /// <summary>今日の日付（言語に合わせた表記）。</summary>
     public required Func<DateOnly, string> TodayDate { get => _todayDate; init => _todayDate = NotNull(value); }

@@ -10,7 +10,7 @@ using UnDeta.Core.ViewModels;
 namespace UnDeta.Core.Tests.ViewModels;
 
 /// <summary>
-/// ホーム画面に出す文字（SPEC「機能」1〜3、「データは端末内のみ」）。
+/// ホーム画面に出す文字（SPEC「機能」1〜3）。
 /// HomeViewModel の状態から、今日の日付・状態・前回からの日数の文字を作り、状態が変わったら通知する。
 /// 文言そのものは App が resx から作って <see cref="HomeTexts"/> で渡す。
 /// </summary>
@@ -33,7 +33,6 @@ public sealed class HomeLabelsTests : IDisposable
     internal static HomeTexts Texts { get; } = new()
     {
         AppTitle = "app-title",
-        LocalOnly = "local-only",
         TodayDate = d => "today:" + DateKey.ToKey(d),
         DoneButton = "done",
         DoneDescription = "done-description",

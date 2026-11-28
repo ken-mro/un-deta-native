@@ -40,9 +40,6 @@
   <data name="Home_AppTitle" xml:space="preserve">
     <value>うん、出た。</value>
   </data>
-  <data name="Home_LocalOnly" xml:space="preserve">
-    <value>データはこの端末の中だけに保存されます。どこにも送信しません。</value>
-  </data>
   <data name="Home_DoneDescription" xml:space="preserve">
     <value>今日を「出た」と記録する</value>
   </data>

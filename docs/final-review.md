@@ -32,7 +32,7 @@ SPEC.md の各項目を、実装（`src/`）とテスト（`tests/UnDeta.Core.Te
 | 依存は Directory.Packages.props の5パッケージだけ | 満たす | `Directory.Packages.props` | verify.sh の許可リスト検査 |
 | 外部通信なし（INTERNET 権限なし・ネットワーク API なし・解析 SDK なし） | 満たす | `src/UnDeta.App/Platforms/Android/AndroidManifest.xml` | `tests/UnDeta.Core.Tests/Legal/LegalImplementationConsistencyTests.cs`、verify.sh |
 | ユーザーがタップしたリンクだけ OS のブラウザ／メールで開く、WebView は同梱 HTML のみ | 満たす | `src/UnDeta.App/Services/MauiLauncherService.cs`、`src/UnDeta.App/LegalPage.xaml.cs`、`src/UnDeta.Core/Legal/LegalLinkPolicy.cs` | `tests/UnDeta.Core.Tests/Legal/LegalLinkPolicyTests.cs`、`tests/UnDeta.Core.Tests/Security/SourceSecurityTests.cs` |
-| 画面に「データはこの端末の中だけに保存されます」 | 満たす | resx の Home_LocalOnly・About_LocalOnly | `tests/UnDeta.Core.Tests/ViewModels/HomeLabelsTests.cs`、`docs/screenshots/home-light-android.png` |
+| 「このアプリについて」に「データはこの端末の中だけに保存されます」（ホームには出さない） | 満たす | resx の About_LocalOnly、`src/UnDeta.App/AboutPage.xaml` | `tests/UnDeta.Core.Tests/Layout/HomeNoticeTests.cs`、`docs/screenshots/about-light-android.png`、`docs/screenshots/home-no-notice-ja-android.png` |
 | 日付の境界はローカル時刻、開いたまま日付が変わったとき・復帰時に更新 | 満たす | `src/UnDeta.Core/Time/DateChangeSchedule.cs`、`src/UnDeta.App/App.xaml.cs` | `tests/UnDeta.Core.Tests/Time/DateChangeScheduleTests.cs`、`tests/UnDeta.Core.Tests/Startup/AppSessionTests.cs`、`docs/screenshots/date-after-midnight-android.png` |
 
 ## データ
