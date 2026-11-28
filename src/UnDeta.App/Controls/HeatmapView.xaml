@@ -18,8 +18,9 @@
         <VerticalStackLayout Spacing="8">
 
             <!-- 見出しと、その右の ⓘ（説明「見るだけです…」は吹き出しで） -->
-            <HorizontalStackLayout Spacing="0">
-                <Label Text="{Binding Texts.SectionTitle}"
+            <HorizontalStackLayout x:Name="HeadingRow" Spacing="0">
+                <Label x:Name="SectionHeading"
+                       Text="{Binding Texts.SectionTitle}"
                        Style="{StaticResource SubHeadline}"
                        SemanticProperties.HeadingLevel="Level2"
                        VerticalOptions="Center" />

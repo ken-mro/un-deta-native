@@ -37,6 +37,7 @@ public class HomeLayoutPlanTests
         Assert.Equal(3, plan.RowCount);
         Assert.False(plan.LastRowFills);
         Assert.False(plan.ShowTabs);
+        Assert.True(plan.ShowSectionHeadings);
     }
 
     [Theory]
@@ -60,6 +61,8 @@ public class HomeLayoutPlanTests
         Assert.Equal(2, plan.RowCount);
         Assert.True(plan.LastRowFills);
         Assert.True(plan.ShowTabs);
+        // タブの名前と同じなので、カードの見出しの文字は出さない（ⓘ はカードの右上に残す）
+        Assert.False(plan.ShowSectionHeadings);
     }
 
     [Theory]

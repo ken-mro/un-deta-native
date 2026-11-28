@@ -396,3 +396,8 @@
 - 旧仕様のテストを新仕様に改めた: YearHeatmapTests（直近365日→年ごと）、HeatmapViewModelTests（直近1年・コマンドなし→年の切り替えコマンドだけ）、HeatmapLabelsTests、HeatmapScrollAnchorTests（右端からの距離→最初の位置からの距離）、LocalizedTextsTests の読み上げ文。HeatmapTexts は (年, 出た, ちょっと) の3引数にした
 - 判断: 横スクロールの最初の位置は、今年は今日の列が右端に見える位置（右の月見出しの余白ぶん未来も少し見える）、過去の年は1月。サイズが変わっても最初の位置からの距離を保ち、年を切り替えたら最初の位置へ戻す
 - 画面の確認（Android API 36、日本語、2023〜2026 年にまとめて記録で記録）: `heatmap-year-current-ja-android.png`（2026年、› 無効、今日の外枠と未来が薄い）、`heatmap-year-past-ja-android.png`（2025年、1月から、‹ › とも有効）、2023年で ‹ が無効になること、`heatmap-year-two-column-ja-android.png`（wm size 1840x2208 で2列、2025年のまま。タブを往復しても2025年）。wm は元に戻し、記録は pm clear で消した。iOS は未確認（HUMAN_TODO）
+
+## 2026-11-29 2列でカードの見出しがタブと重複する件
+- やったこと: `HomeLayoutPlan.ShowSectionHeadings`（2列では false）を追加し、CalendarView / HeatmapView に `ShowHeading`（見出しの文字を隠し、見出しの行＝ⓘ を右に寄せる）を足して MainPage から当てる。テスト: HomeLayoutPlanTests に2件の確認、InfoBubbleXamlTests に3件（計2923件）。Red はコンパイルエラーで確認
+- 画面の確認（Android API 36、1840x2208・420dpi で Fold 相当、日本語）: 2列のカレンダー（まとめて記録中）とこれまでの記録で見出しが消え、ⓘ が右上に出ること（`docs/screenshots/fold-two-column-no-heading-{calendar,heatmap}-ja-android.png`）、スマホ幅では見出しが出ることを確認。wm size / density は戻した
+- 気づいた点: 2列（約 700dp）のまとめて記録で「ちょっと出た」ボタンの文字が2行に折り返す（切れはない）。iOS は未確認

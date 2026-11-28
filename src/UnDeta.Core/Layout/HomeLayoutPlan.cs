@@ -24,6 +24,12 @@ public readonly record struct HomeLayoutPlan(
     bool RecordButtonsHorizontal,
     double DoneCharacterWidth)
 {
+    /// <summary>
+    /// カードの見出し（「カレンダー」「これまでの記録」）の文字を出すか。2列ではタブの名前と同じになるので出さない
+    /// （ⓘ はカードの右上に残す）。
+    /// </summary>
+    public bool ShowSectionHeadings => !ShowTabs;
+
     /// <summary>画面の左右の余白。</summary>
     public const double PagePadding = 20;
 

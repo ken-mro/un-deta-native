@@ -97,6 +97,8 @@ public partial class MainPage : ContentPage
 		// 2列では右の列の上にタブを出し、選んだ方だけを出す。1列ではタブなしで両方を縦に並べる
 		_tabs.IsTwoColumn = plan.ShowTabs;
 		MonthCalendar.Margin = plan.ShowTabs ? new Thickness(0) : new Thickness(0, 16, 0, 0);
+		MonthCalendar.ShowHeading = plan.ShowSectionHeadings;
+		HistoryHeatmap.ShowHeading = plan.ShowSectionHeadings;
 
 		var horizontal = plan.RecordButtonsHorizontal;
 		RecordButtons.Direction = horizontal ? FlexDirection.Row : FlexDirection.Column;

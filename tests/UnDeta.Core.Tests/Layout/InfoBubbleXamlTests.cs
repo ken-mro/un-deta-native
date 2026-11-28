@@ -91,4 +91,32 @@ public sealed class InfoBubbleXamlTests
         Assert.Contains("CloseAll()", code);
         Assert.Contains("TapGestureRecognizer", code);
     }
+
+    /// <summary>
+    /// 2列ではタブ「カレンダー｜これまでの記録」と同じ言葉になるので、カードの見出しの文字を出さない（オーナーの依頼 2026-11-29）。
+    /// ⓘ は見出しの行に残し、見出しがないときはカードの右上に寄せる。
+    /// </summary>
+    [Theory]
+    [InlineData(CalendarXaml, "src/UnDeta.App/Controls/CalendarView.xaml.cs")]
+    [InlineData(HeatmapXaml, "src/UnDeta.App/Controls/HeatmapView.xaml.cs")]
+    public void Section_heading_can_be_hidden_and_info_moves_to_the_right(string xamlPath, string codePath)
+    {
+        var heading = Assert.Single(Elements(xamlPath, "Label"), l => (string?)l.Attribute("Text") == "{Binding Texts.SectionTitle}");
+        Assert.Equal("SectionHeading", (string?)heading.Attribute(XName.Get("Name", "http://schemas.microsoft.com/winfx/2009/xaml")));
+        Assert.Equal("HeadingRow", (string?)heading.Parent!.Attribute(XName.Get("Name", "http://schemas.microsoft.com/winfx/2009/xaml")));
+
+        var code = RepoFiles.ReadText(codePath);
+        Assert.Contains("public bool ShowHeading", code);
+        Assert.Contains("SectionHeading.IsVisible", code);
+        Assert.Contains("LayoutOptions.End", code);
+    }
+
+    [Fact]
+    public void Home_applies_section_heading_visibility_from_the_plan()
+    {
+        var code = RepoFiles.ReadText(MainCode);
+
+        Assert.Contains("MonthCalendar.ShowHeading = plan.ShowSectionHeadings", code);
+        Assert.Contains("HistoryHeatmap.ShowHeading = plan.ShowSectionHeadings", code);
+    }
 }

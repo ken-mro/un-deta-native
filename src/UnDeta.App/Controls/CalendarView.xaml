@@ -19,8 +19,9 @@
         <VerticalStackLayout Spacing="8">
 
             <!-- 見出しと、その右の ⓘ（まとめて記録の間だけ出す。使い方は吹き出しで） -->
-            <HorizontalStackLayout Spacing="0">
-                <Label Text="{Binding Texts.SectionTitle}"
+            <HorizontalStackLayout x:Name="HeadingRow" Spacing="0">
+                <Label x:Name="SectionHeading"
+                       Text="{Binding Texts.SectionTitle}"
                        Style="{StaticResource SubHeadline}"
                        VerticalOptions="Center" />
                 <controls:InfoButton x:Name="BulkInfoButton"

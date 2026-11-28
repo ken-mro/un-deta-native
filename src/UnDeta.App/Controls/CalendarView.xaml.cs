@@ -39,6 +39,20 @@ public partial class CalendarView : ContentView
 
 	private bool _fittingWeekdays;
 
+	/// <summary>
+	/// カードの見出しの文字を出すか（2列ではタブの名前と同じなので出さない。<see cref="UnDeta.Core.Layout.HomeLayoutPlan.ShowSectionHeadings"/>）。
+	/// 出さないときは ⓘ をカードの右上に寄せる。
+	/// </summary>
+	public bool ShowHeading
+	{
+		get => SectionHeading.IsVisible;
+		set
+		{
+			SectionHeading.IsVisible = value;
+			HeadingRow.HorizontalOptions = value ? LayoutOptions.Start : LayoutOptions.End;
+		}
+	}
+
 	public CalendarView()
 	{
 		InitializeComponent();
