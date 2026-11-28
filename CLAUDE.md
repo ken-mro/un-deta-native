@@ -4,7 +4,7 @@
 状態はすべてファイル（PLAN.md / PROGRESS.md / git 履歴）に残すこと。
 
 ## 参照するファイル
-- `SPEC.md` — 仕様（正）。勝手に変更しない
+- `SPEC.md` — 仕様（正）。勝手に変更しない（オーナーが会話で変更を承認し、さらに編集時の承認画面で許可したときだけ変更してよい。`.claude/settings.json` で SPEC.md の編集は毎回確認になっている。自律ループ〈`claude -p`〉では承認できないので変更できない）
 - `PLAN.md` — タスク一覧。上から順に未完了を1つ処理する
 - `PROGRESS.md` — 作業ログと引き継ぎメモ（毎回追記）
 - `HUMAN_TODO.md` — 人間の判断・対応が必要な事項
@@ -44,7 +44,7 @@ bash scripts/verify.sh
 
 ## 禁止事項
 - テストを通すためにテストを弱める・削除する・skip する（仕様変更が必要なら HUMAN_TODO.md に書いて止まる）
-- `scripts/verify.sh`、`loop.sh`、`SPEC.md`、`.claude/settings.json`、`reference/` の変更
+- `scripts/verify.sh`、`loop.sh`、`.claude/settings.json`、`reference/` の変更。`SPEC.md` はオーナーの承認がある場合を除き変更しない（上の「参照するファイル」を参照）。Bash などで権限設定を迂回して書き換えない
 - `git push`、リモート操作、デプロイ、アプリの署名・ストアへのアップロード
 - アプリ本体からの外部通信（INTERNET 権限、`HttpClient` 等、リモート画像、Web フォント、解析・クラッシュレポート SDK）
 - 効能をうたう表現（日本語・英語とも）。アプリの画面では「医療機器ではありません。診断などを目的としません」程度にとどめ、詳しい文言は規約の HTML に書く

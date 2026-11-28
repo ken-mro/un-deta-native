@@ -51,8 +51,6 @@
       "Write(scripts/verify.sh)",
       "Edit(loop.sh)",
       "Write(loop.sh)",
-      "Edit(SPEC.md)",
-      "Write(SPEC.md)",
       "Edit(.claude/settings.json)",
       "Write(.claude/settings.json)",
       "Edit(nuget.config)",
@@ -65,6 +63,10 @@
       "Write(global.json)",
       "Edit(reference/**)",
       "Write(reference/**)"
+    ],
+    "ask": [
+      "Edit(SPEC.md)",
+      "Write(SPEC.md)"
     ]
   }
 }
