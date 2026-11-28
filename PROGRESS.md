@@ -400,4 +400,8 @@
 ## 2026-11-29 2列でカードの見出しがタブと重複する件
 - やったこと: `HomeLayoutPlan.ShowSectionHeadings`（2列では false）を追加し、CalendarView / HeatmapView に `ShowHeading`（見出しの文字を隠し、見出しの行＝ⓘ を右に寄せる）を足して MainPage から当てる。テスト: HomeLayoutPlanTests に2件の確認、InfoBubbleXamlTests に3件（計2923件）。Red はコンパイルエラーで確認
 - 画面の確認（Android API 36、1840x2208・420dpi で Fold 相当、日本語）: 2列のカレンダー（まとめて記録中）とこれまでの記録で見出しが消え、ⓘ が右上に出ること（`docs/screenshots/fold-two-column-no-heading-{calendar,heatmap}-ja-android.png`）、スマホ幅では見出しが出ることを確認。wm size / density は戻した
-- 気づいた点: 2列（約 700dp）のまとめて記録で「ちょっと出た」ボタンの文字が2行に折り返す（切れはない）。iOS は未確認
+- 気づいた点: 2列（約 700dp）のまとめて記録で「ちょっと出た」ボタンの文字が2行に折り返す（切れはない。次の項で修正）。iOS は未確認
+
+## 2026-11-29 まとめて記録のボタンの折り返し
+- やったこと: Core に `Layout/BulkControlsFit.FinishOnSecondRow`（種類のボタンが文字の幅に届かないなら「完了」を2行目に回す。幅不明なら1行）とテスト5件、CalendarView はボタンの文字の幅を測って並べ替える（XAML テスト1件、計2930件）。Red はコンパイルエラーで確認
+- 画面の確認（Android API 36、日本語）: Fold 相当（1840x2208・420dpi）で「出た｜ちょっと出た」が1行ずつ、「完了」が2行目の全幅（`docs/screenshots/fold-two-column-bulk-buttons-ja-android.png`）。スマホ幅に戻すと3つが1行に戻ることを確認。wm size / density は戻した。iOS は未確認

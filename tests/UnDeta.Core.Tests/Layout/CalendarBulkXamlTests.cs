@@ -109,4 +109,16 @@ public sealed class CalendarBulkXamlTests
         Assert.DoesNotContain("CellAt", code);
         Assert.DoesNotContain("RecordStatus", code);
     }
+
+    [Fact]
+    public void Bulk_controls_move_finish_to_second_row_when_narrow()
+    {
+        // 狭いカードでは「ちょっと出た」が折り返さないよう、完了を2行目に回す（判断は Core の BulkControlsFit）
+        var finish = ButtonFor("FinishBulkCommand");
+        Assert.Equal("BulkControlsGrid", (string?)finish.Parent!.Attribute(XName.Get("Name", "http://schemas.microsoft.com/winfx/2009/xaml")));
+        Assert.Equal("BulkFinishButton", (string?)finish.Attribute(XName.Get("Name", "http://schemas.microsoft.com/winfx/2009/xaml")));
+
+        var code = RepoFiles.ReadText(CalendarViewCode);
+        Assert.Contains("BulkControlsFit.FinishOnSecondRow(", code);
+    }
 }

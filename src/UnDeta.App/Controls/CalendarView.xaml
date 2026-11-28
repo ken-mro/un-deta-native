@@ -67,9 +67,13 @@
             <!-- まとめて記録中: 種類の選択（選んでいる方を塗りで強調し、読み上げでは「選択中」）、完了。使い方は見出しの右の ⓘ -->
             <VerticalStackLayout Spacing="8"
                                  IsVisible="{Binding Calendar.IsBulkMode}">
-                <Grid ColumnDefinitions="*,*,Auto"
-                      ColumnSpacing="8">
-                    <Button Grid.Column="0"
+                <!-- 狭くて「ちょっと出た」が折り返すなら、完了を2行目に回す（BulkControlsFit。コードビハインドで並べ替える） -->
+                <Grid x:Name="BulkControlsGrid"
+                      ColumnDefinitions="*,*,Auto"
+                      ColumnSpacing="8"
+                      RowSpacing="8">
+                    <Button x:Name="BulkDoneButton"
+                            Grid.Column="0"
                             Text="{Binding Texts.BulkDone}"
                             SemanticProperties.Description="{Binding Texts.BulkDone}"
                             SemanticProperties.Hint="{Binding BulkDoneHint}"
@@ -87,7 +91,8 @@
                             </DataTrigger>
                         </Button.Triggers>
                     </Button>
-                    <Button Grid.Column="1"
+                    <Button x:Name="BulkLittleButton"
+                            Grid.Column="1"
                             Text="{Binding Texts.BulkLittle}"
                             SemanticProperties.Description="{Binding Texts.BulkLittle}"
                             SemanticProperties.Hint="{Binding BulkLittleHint}"
@@ -105,7 +110,8 @@
                             </DataTrigger>
                         </Button.Triggers>
                     </Button>
-                    <Button Grid.Column="2"
+                    <Button x:Name="BulkFinishButton"
+                            Grid.Column="2"
                             Text="{Binding Texts.BulkFinish}"
                             SemanticProperties.Description="{Binding Texts.BulkFinish}"
                             Style="{StaticResource SecondaryButton}"

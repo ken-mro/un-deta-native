@@ -56,6 +56,8 @@ public partial class CalendarView : ContentView
 	public CalendarView()
 	{
 		InitializeComponent();
+		// 狭くて「ちょっと出た」が折り返すなら、完了を2行目に回す（まとめて記録に入って幅が決まったとき・幅が変わったとき）
+		BulkControlsGrid.SizeChanged += (_, _) => FitBulkControls();
 		BulkInfoBubble.Anchor = BulkInfoButton;
 		for (var i = 0; i < DaysPerWeek; i++)
 		{
@@ -140,6 +142,37 @@ public partial class CalendarView : ContentView
 			view.Scale = 1;
 			view.ZIndex = 0;
 		});
+	}
+
+	private bool _finishOnSecondRow;
+
+	/// <summary>「出た」「ちょっと出た」「完了」の並べ方を決め直す。判断は Core の <see cref="BulkControlsFit"/>、ここは文字の幅を測って並べ替えるだけ。</summary>
+	private void FitBulkControls()
+	{
+		var width = BulkControlsGrid.Width;
+		if (width <= 0)
+		{
+			return;
+		}
+
+		static double Need(Button button) => button.Measure(double.PositiveInfinity, double.PositiveInfinity).Width;
+		var kind = Math.Max(Need(BulkDoneButton), Need(BulkLittleButton));
+		var second = BulkControlsFit.FinishOnSecondRow(width, kind, Need(BulkFinishButton), BulkControlsGrid.ColumnSpacing);
+		if (second == _finishOnSecondRow)
+		{
+			return;
+		}
+
+		_finishOnSecondRow = second;
+		BulkControlsGrid.ColumnDefinitions = second
+			? [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star)]
+			: [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)];
+		BulkControlsGrid.RowDefinitions = second
+			? [new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto)]
+			: [new RowDefinition(GridLength.Auto)];
+		Grid.SetRow(BulkFinishButton, second ? 1 : 0);
+		Grid.SetColumn(BulkFinishButton, second ? 0 : 2);
+		Grid.SetColumnSpan(BulkFinishButton, second ? 2 : 1);
 	}
 
 	private void BuildWeekdays()
