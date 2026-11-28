@@ -500,7 +500,7 @@ public sealed class BackupViewModelPwaStringTests : IDisposable
     public async Task Import_RefreshesSyncedScreens()
     {
         var home = new HomeViewModel(_repo, _clock, new FakeMotionPreferences());
-        var calendar = new CalendarViewModel(_repo, _clock, _dialogs, new CalendarEditTexts(_ => "t", "d", "l", "c", "x"));
+        var calendar = new CalendarViewModel(_repo, _clock, new FakeDaySheetService(), new FakeMotionPreferences(), DayRecordSheetViewModelTests.Texts);
         var heatmap = new HeatmapViewModel(_repo, _clock, new HeatmapTexts((d, l) => $"{d}/{l}"));
         home.Refresh();
         calendar.Refresh();

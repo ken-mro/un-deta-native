@@ -74,7 +74,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- 記録の欄: 状態とボタンの上に、押したときの演出（CelebrationLayer）を重ねる -->
+            <!-- 記録の欄: 状態とボタンの上に、押したときの演出（CelebrationView）を重ねる -->
             <Grid>
                 <VerticalStackLayout Spacing="16">
 
@@ -183,35 +183,12 @@
 
                 <!--
                   押下時の演出（「すっきり！」と飛び散る粒）。見た目だけで、読み上げは状態の文字が担う。
-                  位置・動きは CelebrationEffect（Core）から。粒は表示のたびにコードで足す。
+                  位置・動きは CelebrationEffect（Core）から。記録シートと同じ部品（CelebrationView）。
                 -->
-                <Grid x:Name="CelebrationLayer"
-                      IsVisible="False"
-                      InputTransparent="True"
-                      HorizontalOptions="Center"
-                      VerticalOptions="Start"
-                      ZIndex="2"
-                      AutomationProperties.IsInAccessibleTree="False">
-                    <Border x:Name="CelebrationBubble"
-                            StrokeThickness="0"
-                            StrokeShape="RoundRectangle 999"
-                            Padding="14,4"
-                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
-                        <Border.Shadow>
-                            <Shadow Brush="Black" Opacity="0.15" Radius="14" Offset="0,4" />
-                        </Border.Shadow>
-                        <Label x:Name="CelebrationText"
-                               FontSize="20"
-                               FontAttributes="Bold"
-                               LineBreakMode="WordWrap"
-                               HorizontalTextAlignment="Center" />
-                    </Border>
-                    <Grid x:Name="SparkleLayer"
-                          HorizontalOptions="Center"
-                          VerticalOptions="Center"
-                          WidthRequest="0"
-                          HeightRequest="0" />
-                </Grid>
+                <controls:CelebrationView x:Name="Celebration"
+                                          HorizontalOptions="Center"
+                                          VerticalOptions="Start"
+                                          ZIndex="2" />
             </Grid>
 
             <!-- 前回の「出た」から N日（今日記録済み・記録なしなら出さない） -->

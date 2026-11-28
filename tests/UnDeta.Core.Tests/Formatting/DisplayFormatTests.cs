@@ -58,7 +58,7 @@ public class DisplayFormatTests
     public void Date_without_weekday(int y, int m, int d, DisplayLanguage lang, string expected) =>
         Assert.Equal(expected, DisplayFormat.Date(new DateOnly(y, m, d), lang));
 
-    // ---- カレンダーのマスの読み上げ・修正ダイアログ用（年なし、曜日つき）----
+    // ---- カレンダーのマスの読み上げ・記録シート用（年なし、曜日つき）----
 
     [Theory]
     [InlineData(2026, 11, 27, Ja, "11月27日（金）")]

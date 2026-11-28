@@ -2,7 +2,7 @@
 <!--
   月のカレンダー（SPEC「機能」4）: 見出し・前後の月への移動（今月より先へは進めない）・その月の「出た N日（ちょっと M日）」、
   日曜始まりの曜日、日のマス（「出た」は塗り、「ちょっと出た」は薄い塗り＋枠、今日は外枠、未来は押せない）。
-  マスは CalendarLabels.Cells からコードで並べる。タップで Calendar.EditDayCommand（修正ダイアログ）。
+  マスは CalendarLabels.Cells からコードで並べる。タップで Calendar.EditDayCommand（その日の記録シート）。シートで記録して閉じたら、そのマスが少し弾む（Calendar.DayBumped）。
 -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"

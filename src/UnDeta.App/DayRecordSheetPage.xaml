@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  日付を指定した記録シート（SPEC「機能」4）: 下から出るカード。見出しはその日の日付、ホームと同じ大きな「出た」と小さめの「ちょっと出た」の
+  キャラクターボタン（押すと縮む）、記録済みの状態はホームの今日の状態と同じ枠で強調、「記録を消す」（記録があるときだけ）「キャンセル」。
+  キャラクターを押すとホームと同じ演出（CelebrationView）をしてから閉じる。外側のタップ・下へのスワイプ・戻るボタンはキャンセル。
+  文字と判断はすべて DayRecordSheetViewModel（Core）から。背景（ページの色）は暗くして、後ろのカレンダーを透かす。
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:UnDeta.Core.ViewModels;assembly=UnDeta.Core"
+             xmlns:characters="clr-namespace:UnDeta.Core.Characters;assembly=UnDeta.Core"
+             xmlns:layout="clr-namespace:UnDeta.Core.Layout;assembly=UnDeta.Core"
+             xmlns:controls="clr-namespace:UnDeta.App.Controls"
+             x:Class="UnDeta.App.DayRecordSheetPage"
+             x:DataType="vm:DayRecordSheetViewModel"
+             SafeAreaEdges="Container"
+             BackgroundColor="Transparent">
+
+    <Grid>
+        <!-- 外側（暗くした部分）: タップでキャンセル。読み上げではキャンセルのボタンを使う -->
+        <BoxView x:Name="Scrim"
+                 Color="Transparent"
+                 AutomationProperties.IsInAccessibleTree="False">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnScrimTapped" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <!-- 下から出るカード（下へスワイプで閉じる） -->
+        <Border x:Name="Card"
+                VerticalOptions="End"
+                MaximumWidthRequest="{x:Static layout:HomeLayoutPlan.PageMaxWidth}"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 24,24,0,0"
+                Padding="20,10,20,16"
+                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+            <Border.GestureRecognizers>
+                <PanGestureRecognizer PanUpdated="OnCardPanUpdated" />
+            </Border.GestureRecognizers>
+            <Grid>
+                <!-- 高さは中身に合わせ、画面が低い（横向きなど）ときだけスクロールする（高さはコードビハインドが決める） -->
+                <ScrollView x:Name="CardScroll">
+                    <VerticalStackLayout x:Name="SheetContent"
+                                         Spacing="12">
+
+                        <!-- つまみ（見た目だけ） -->
+                        <BoxView WidthRequest="40"
+                                 HeightRequest="5"
+                                 CornerRadius="3"
+                                 HorizontalOptions="Center"
+                                 Color="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                                 AutomationProperties.IsInAccessibleTree="False" />
+
+                        <!-- 見出し: その日の日付 -->
+                        <Label Text="{Binding Title}"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"
+                               SemanticProperties.HeadingLevel="Level1"
+                               TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+
+                        <!-- 「出た」: 大きなキャラクター。記録済みなら枠で示す（ホームと同じ） -->
+                        <Border HorizontalOptions="Center"
+                                Padding="8,8,8,4"
+                                StrokeThickness="4"
+                                Stroke="Transparent"
+                                StrokeShape="RoundRectangle 28">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsDoneCurrent}" Value="True">
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Grid>
+                                <VerticalStackLayout Spacing="2" InputTransparent="True">
+                                    <controls:PooView x:Name="DonePoo"
+                                                      Character="{x:Static characters:PooCharacter.Large}"
+                                                      WidthRequest="{x:Static layout:HomeLayoutPlan.DoneCharacterWidthShort}"
+                                                      ShadowOffset="6"
+                                                      HorizontalOptions="Center"
+                                                      BodyColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}"
+                                                      FaceColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                    <Label Text="{Binding DoneText}"
+                                           FontSize="30"
+                                           FontAttributes="Bold"
+                                           CharacterSpacing="2"
+                                           HorizontalTextAlignment="Center"
+                                           AutomationProperties.IsInAccessibleTree="False" />
+                                </VerticalStackLayout>
+                                <Button Style="{StaticResource OverlayButton}"
+                                        Command="{Binding ChooseDoneCommand}"
+                                        SemanticProperties.Description="{Binding DoneDescription}"
+                                        Pressed="OnDonePressed"
+                                        Released="OnDoneReleased" />
+                            </Grid>
+                        </Border>
+
+                        <!-- 「ちょっと出た」: 小さなキャラクターの丸いボタン。記録済みなら枠で示す（ホームと同じ） -->
+                        <Border HorizontalOptions="Center"
+                                Padding="4"
+                                StrokeThickness="4"
+                                Stroke="Transparent"
+                                StrokeShape="RoundRectangle 999">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsLittleCurrent}" Value="True">
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 999"
+                                    MinimumHeightRequest="48"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource LittleBgLight}, Dark={StaticResource LittleBgDark}}">
+                                <Grid>
+                                    <HorizontalStackLayout Padding="14,6,20,6"
+                                                           Spacing="8"
+                                                           VerticalOptions="Center"
+                                                           InputTransparent="True">
+                                        <controls:PooView x:Name="LittlePoo"
+                                                          Character="{x:Static characters:PooCharacter.Mini}"
+                                                          WidthRequest="30"
+                                                          VerticalOptions="Center"
+                                                          BodyColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}"
+                                                          FaceColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                        <Label Text="{Binding LittleText}"
+                                               FontSize="17"
+                                               FontAttributes="Bold"
+                                               VerticalTextAlignment="Center"
+                                               TextColor="{AppThemeBinding Light={StaticResource LittleTextLight}, Dark={StaticResource LittleTextDark}}"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                    </HorizontalStackLayout>
+                                    <Button Style="{StaticResource OverlayButton}"
+                                            Command="{Binding ChooseLittleCommand}"
+                                            SemanticProperties.Description="{Binding LittleDescription}"
+                                            Pressed="OnLittlePressed"
+                                            Released="OnLittleReleased" />
+                                </Grid>
+                            </Border>
+                        </Border>
+
+                        <!-- 記録を消す（記録があるときだけ）・キャンセル -->
+                        <FlexLayout Wrap="Wrap"
+                                    JustifyContent="Center"
+                                    AlignItems="Center"
+                                    Margin="0,8,0,0">
+                            <Button Text="{Binding ClearText}"
+                                    SemanticProperties.Description="{Binding ClearText}"
+                                    Style="{StaticResource DangerButton}"
+                                    Margin="6"
+                                    Command="{Binding ClearCommand}"
+                                    IsVisible="{Binding CanClear}" />
+                            <Button Text="{Binding CancelText}"
+                                    SemanticProperties.Description="{Binding CancelText}"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Margin="6"
+                                    Command="{Binding CancelCommand}" />
+                        </FlexLayout>
+
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <!-- 押したときの演出（ホームと同じ部品。見た目だけ） -->
+                <controls:CelebrationView x:Name="Celebration"
+                                          HorizontalOptions="Center"
+                                          VerticalOptions="Start"
+                                          ZIndex="2" />
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

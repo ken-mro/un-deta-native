@@ -105,7 +105,7 @@ public partial class AdaptiveLayoutXamlTests
     [Fact]
     public void Pages_take_max_width_from_core_constants()
     {
-        var pages = new[] { "BackupPage.xaml", "AboutPage.xaml", "LegalPage.xaml", "MainPage.xaml" };
+        var pages = new[] { "BackupPage.xaml", "AboutPage.xaml", "LegalPage.xaml", "MainPage.xaml", "DayRecordSheetPage.xaml" };
         foreach (var page in pages)
         {
             var text = RepoFiles.ReadText($"src/UnDeta.App/{page}");
@@ -118,6 +118,7 @@ public partial class AdaptiveLayoutXamlTests
         Assert.Contains("HomeLayoutPlan.PageMaxWidth", RepoFiles.ReadText("src/UnDeta.App/BackupPage.xaml"), StringComparison.Ordinal);
         Assert.Contains("HomeLayoutPlan.PageMaxWidth", RepoFiles.ReadText("src/UnDeta.App/AboutPage.xaml"), StringComparison.Ordinal);
         Assert.Contains("AdaptiveLayout.MediumContentMaxWidth", RepoFiles.ReadText("src/UnDeta.App/LegalPage.xaml"), StringComparison.Ordinal);
+        Assert.Contains("HomeLayoutPlan.PageMaxWidth", RepoFiles.ReadText("src/UnDeta.App/DayRecordSheetPage.xaml"), StringComparison.Ordinal);
     }
 
     [GeneratedRegex("MaximumWidthRequest=\"(?<value>[^\"]*)\"")]

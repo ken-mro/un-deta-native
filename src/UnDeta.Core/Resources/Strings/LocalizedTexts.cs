@@ -74,7 +74,10 @@ public static class LocalizedTexts
             Done: r[nameof(AppResources.Common_Done)],
             Little: r[nameof(AppResources.Common_Little)],
             Clear: r[nameof(AppResources.CalendarEdit_Clear)],
-            Cancel: r[nameof(AppResources.Common_Cancel)]);
+            Cancel: r[nameof(AppResources.Common_Cancel)],
+            CelebrationDone: r[nameof(AppResources.Home_CelebrationDone)],
+            CelebrationLittle: r[nameof(AppResources.Home_CelebrationLittle)],
+            Recorded: text => r.Format(nameof(AppResources.CalendarEdit_Recorded), text));
     }
 
     public static HeatmapTexts Heatmap(CultureInfo? culture = null)

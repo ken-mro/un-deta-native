@@ -48,8 +48,8 @@ public sealed class AppSessionTests : IDisposable
     {
         var repo = new RecordRepository(_dbPath, _clock);
         var home = new HomeViewModel(repo, _clock, new FakeMotionPreferences());
-        var calendar = new CalendarViewModel(repo, _clock, _dialogs,
-            new CalendarEditTexts(d => "edit", "done", "little", "clear", "cancel"));
+        var calendar = new CalendarViewModel(repo, _clock, new FakeDaySheetService(), new FakeMotionPreferences(),
+            UnDeta.Core.Tests.ViewModels.DayRecordSheetViewModelTests.Texts);
         var heatmap = new HeatmapViewModel(repo, _clock, new HeatmapTexts((d, l) => $"{d}/{l}"));
         var exporter = new BackupExporter(repo, _clock, "1.0.0");
         var restorer = new BackupRestorer(repo, exporter, _appData);

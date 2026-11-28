@@ -19,6 +19,7 @@ public sealed partial class SafeAreaTests
         AppDir + "/BackupPage.xaml",
         AppDir + "/AboutPage.xaml",
         AppDir + "/LegalPage.xaml",
+        AppDir + "/DayRecordSheetPage.xaml",
     ];
 
     private static readonly string[] TextInputElements = ["Editor", "Entry", "SearchBar"];

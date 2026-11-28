@@ -57,7 +57,7 @@ public static class DisplayFormat
         _ => throw UnknownLanguage(language),
     };
 
-    /// <summary>年なし・曜日つきの日付（カレンダーのマスの読み上げ、修正ダイアログ）。「11月27日（金）」/「Friday, November 27」。</summary>
+    /// <summary>年なし・曜日つきの日付（カレンダーのマスの読み上げ、記録シート）。「11月27日（金）」/「Friday, November 27」。</summary>
     public static string MonthDay(DateOnly date, DisplayLanguage language) => language switch
     {
         DisplayLanguage.Japanese => string.Create(Inv, $"{date.Month}月{date.Day}日（{JapaneseWeekdayShort[(int)date.DayOfWeek]}）"),

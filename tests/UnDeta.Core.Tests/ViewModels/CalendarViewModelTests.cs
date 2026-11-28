@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using UnDeta.Core.Calendar;
+using UnDeta.Core.Effects;
 using UnDeta.Core.Records;
 using UnDeta.Core.Storage;
 using UnDeta.Core.Tests.Fakes;
@@ -10,27 +11,19 @@ using UnDeta.Core.ViewModels;
 namespace UnDeta.Core.Tests.ViewModels;
 
 /// <summary>
-/// 月のカレンダー（SPEC「機能」4）: 月の移動（今月より先には進めない）、日付の選択と修正
-/// （出た／ちょっと出た／記録を消す／キャンセル、未来の日は押せない）、ホームとの同期、保存の失敗。
+/// 月のカレンダー（SPEC「機能」4）: 月の移動（今月より先には進めない）、日付をタップしたときの記録シート
+/// （出た／ちょっと出た／記録を消す／キャンセル、未来の日は押せない、閉じた後にマスが弾む）、ホームとの同期、保存の失敗。
 /// </summary>
 public sealed class CalendarViewModelTests : IDisposable
 {
     private static readonly DateOnly Day = new(2026, 11, 27);
 
-    private static readonly CalendarEditTexts Texts = new(
-        d => "title:" + DateKey.ToKey(d),
-        "done",
-        "little",
-        "clear",
-        "cancel");
-
-    private const int DoneIndex = 0;
-    private const int LittleIndex = 1;
-    private const int ClearIndex = 2;
+    private static readonly CalendarEditTexts Texts = DayRecordSheetViewModelTests.Texts;
 
     private readonly TempDirectory _dir = new();
     private readonly FixedClock _clock = new(new DateTimeOffset(2026, 11, 27, 9, 30, 0, TimeSpan.FromHours(9)));
-    private readonly FakeDialogService _dialogs = new();
+    private readonly FakeDaySheetService _sheets = new();
+    private readonly FakeMotionPreferences _motion = new();
     private readonly RecordRepository _repo;
 
     public CalendarViewModelTests()
@@ -43,7 +36,7 @@ public sealed class CalendarViewModelTests : IDisposable
 
     private CalendarViewModel CreateLoaded(RecordRepository? repo = null)
     {
-        var vm = new CalendarViewModel(repo ?? _repo, _clock, _dialogs, Texts);
+        var vm = new CalendarViewModel(repo ?? _repo, _clock, _sheets, _motion, Texts);
         vm.Refresh();
         return vm;
     }
@@ -68,10 +61,11 @@ public sealed class CalendarViewModelTests : IDisposable
     [Fact]
     public void Constructor_RejectsNullDependencies()
     {
-        Assert.Throws<ArgumentNullException>(() => new CalendarViewModel(null!, _clock, _dialogs, Texts));
-        Assert.Throws<ArgumentNullException>(() => new CalendarViewModel(_repo, null!, _dialogs, Texts));
-        Assert.Throws<ArgumentNullException>(() => new CalendarViewModel(_repo, _clock, null!, Texts));
-        Assert.Throws<ArgumentNullException>(() => new CalendarViewModel(_repo, _clock, _dialogs, null!));
+        Assert.Throws<ArgumentNullException>(() => new CalendarViewModel(null!, _clock, _sheets, _motion, Texts));
+        Assert.Throws<ArgumentNullException>(() => new CalendarViewModel(_repo, null!, _sheets, _motion, Texts));
+        Assert.Throws<ArgumentNullException>(() => new CalendarViewModel(_repo, _clock, null!, _motion, Texts));
+        Assert.Throws<ArgumentNullException>(() => new CalendarViewModel(_repo, _clock, _sheets, null!, Texts));
+        Assert.Throws<ArgumentNullException>(() => new CalendarViewModel(_repo, _clock, _sheets, _motion, null!));
     }
 
     [Fact]
@@ -79,7 +73,7 @@ public sealed class CalendarViewModelTests : IDisposable
     {
         // 起動を妨げないよう、読み込みは Refresh で行う
         var uninitialized = new RecordRepository(_dir.File("other.db3"), _clock);
-        var vm = new CalendarViewModel(uninitialized, _clock, _dialogs, Texts);
+        var vm = new CalendarViewModel(uninitialized, _clock, _sheets, _motion, Texts);
 
         Assert.Equal(Day, vm.Today);
         Assert.Equal(2026, vm.Year);
@@ -127,7 +121,7 @@ public sealed class CalendarViewModelTests : IDisposable
     [Fact]
     public void Refresh_NotifiesDerivedProperties()
     {
-        var vm = new CalendarViewModel(_repo, _clock, _dialogs, Texts);
+        var vm = new CalendarViewModel(_repo, _clock, _sheets, _motion, Texts);
         _repo.Set(Day, RecordStatus.Done);
         var names = TrackChanges(vm);
 
@@ -493,52 +487,162 @@ public sealed class CalendarViewModelTests : IDisposable
         Assert.Equal(2, changes);
     }
 
-    // ---- 修正ダイアログ ----
+    // ---- 記録シート ----
 
     [Fact]
-    public async Task EditDay_ShowsDialogWithFourChoices()
+    public async Task EditDay_ShowsSheetForThatDay()
     {
         var vm = CreateLoaded();
-        _dialogs.EnqueueChoice(null);
+        _sheets.EnqueueChoice(null);
 
         await vm.EditDayCommand.ExecuteAsync(Cell(vm, 3));
 
-        var choice = Assert.Single(_dialogs.Choices);
-        Assert.Equal("title:2026-11-03", choice.Title);
-        Assert.Equal("cancel", choice.Cancel);
-        Assert.Equal(new[] { "done", "little", "clear" }, choice.Options);
-        Assert.Equal(ClearIndex, choice.DestructiveIndex);
+        var sheet = Assert.Single(_sheets.Shown);
+        Assert.Equal(new DateOnly(2026, 11, 3), sheet.Date);
+        Assert.Equal("title:2026-11-03", sheet.Title);
+        Assert.Equal("done", sheet.DoneText);
+        Assert.Equal("little", sheet.LittleText);
+        Assert.Equal("clear", sheet.ClearText);
+        Assert.Equal("cancel", sheet.CancelText);
+        Assert.False(sheet.CanClear);
     }
 
     [Theory]
-    [InlineData(DoneIndex, RecordStatus.Done)]
-    [InlineData(LittleIndex, RecordStatus.Little)]
-    public async Task EditDay_ChoosingStatus_Saves(int index, RecordStatus expected)
+    [InlineData(RecordStatus.Done)]
+    [InlineData(RecordStatus.Little)]
+    public async Task EditDay_SheetEmphasisesRecordedStatus(RecordStatus status)
+    {
+        _repo.Set(new DateOnly(2026, 11, 3), status);
+        var vm = CreateLoaded();
+        _sheets.EnqueueChoice(null);
+
+        await vm.EditDayCommand.ExecuteAsync(Cell(vm, 3));
+
+        var sheet = Assert.Single(_sheets.Shown);
+        Assert.Equal(status == RecordStatus.Done, sheet.IsDoneCurrent);
+        Assert.Equal(status == RecordStatus.Little, sheet.IsLittleCurrent);
+        Assert.True(sheet.CanClear);
+    }
+
+    [Theory]
+    [InlineData(DaySheetChoice.Done, RecordStatus.Done)]
+    [InlineData(DaySheetChoice.Little, RecordStatus.Little)]
+    public async Task EditDay_ChoosingCharacter_SavesAndBumpsCell(DaySheetChoice choice, RecordStatus expected)
     {
         var vm = CreateLoaded();
         var changes = 0;
+        var bumped = new List<DateOnly>();
         vm.RecordsChanged += (_, _) => changes++;
-        _dialogs.EnqueueChoice(index);
+        vm.DayBumped += (_, d) => bumped.Add(d);
+        _sheets.EnqueueChoice(choice);
 
         await vm.EditDayCommand.ExecuteAsync(Cell(vm, 3));
 
         Assert.Equal(expected, _repo.Get(new DateOnly(2026, 11, 3)));
         Assert.Equal(expected, Cell(vm, 3).Status);
         Assert.Equal(1, changes);
+        Assert.Equal([new DateOnly(2026, 11, 3)], bumped);
     }
 
     [Fact]
-    public async Task EditDay_ChoosingClear_Deletes()
+    public async Task EditDay_ChoosingCharacter_CelebratesWithHomeTexts()
+    {
+        var vm = CreateLoaded();
+        CelebrationEffect? effect = null;
+        _sheets.Enqueue(sheet =>
+        {
+            sheet.CelebrationShown += (_, e) => effect = e;
+            sheet.ChooseLittleCommand.Execute(null);
+            return Task.CompletedTask;
+        });
+
+        await vm.EditDayCommand.ExecuteAsync(Cell(vm, 3));
+
+        Assert.NotNull(effect);
+        Assert.Equal("yay-little", effect.Text);
+        Assert.True(effect.IsAnimated);
+    }
+
+    [Fact]
+    public async Task EditDay_WithReduceMotion_CelebratesQuietly()
+    {
+        _motion.IsReduceMotionEnabled = true;
+        var vm = CreateLoaded();
+        CelebrationEffect? effect = null;
+        _sheets.Enqueue(sheet =>
+        {
+            sheet.CelebrationShown += (_, e) => effect = e;
+            sheet.ChooseDoneCommand.Execute(null);
+            return Task.CompletedTask;
+        });
+
+        await vm.EditDayCommand.ExecuteAsync(Cell(vm, 3));
+
+        Assert.False(effect!.IsAnimated);
+        Assert.Empty(effect.Sparkles);
+    }
+
+    [Fact]
+    public async Task EditDay_SavesRightAway_AndBumpsOnlyAfterSheetCloses()
+    {
+        // 演出の間にカレンダー（シートの後ろ）が変わり、閉じてからマスが弾む
+        var vm = CreateLoaded();
+        var bumped = 0;
+        vm.DayBumped += (_, _) => bumped++;
+        var close = new TaskCompletionSource();
+        _sheets.Enqueue(sheet =>
+        {
+            sheet.ChooseDoneCommand.Execute(null);
+            return close.Task;
+        });
+
+        var editing = vm.EditDayCommand.ExecuteAsync(Cell(vm, 3));
+
+        Assert.False(editing.IsCompleted);
+        Assert.Equal(RecordStatus.Done, _repo.Get(new DateOnly(2026, 11, 3)));
+        Assert.Equal(RecordStatus.Done, Cell(vm, 3).Status);
+        Assert.Equal(0, bumped);
+
+        close.SetResult();
+        await editing;
+
+        Assert.Equal(1, bumped);
+    }
+
+    [Fact]
+    public async Task EditDay_ChoosingSameStatus_KeepsRecordAndStillBumps()
+    {
+        var date = new DateOnly(2026, 11, 3);
+        _repo.Set(date, RecordStatus.Done);
+        var vm = CreateLoaded();
+        var changes = 0;
+        var bumped = 0;
+        vm.RecordsChanged += (_, _) => changes++;
+        vm.DayBumped += (_, _) => bumped++;
+        _sheets.EnqueueChoice(DaySheetChoice.Done);
+
+        await vm.EditDayCommand.ExecuteAsync(Cell(vm, 3));
+
+        Assert.Equal(RecordStatus.Done, _repo.Get(date));
+        Assert.Equal(0, changes);
+        Assert.Equal(1, bumped);
+    }
+
+    [Fact]
+    public async Task EditDay_ChoosingClear_DeletesWithoutBump()
     {
         var date = new DateOnly(2026, 11, 3);
         _repo.Set(date, RecordStatus.Little);
         var vm = CreateLoaded();
-        _dialogs.EnqueueChoice(ClearIndex);
+        var bumped = 0;
+        vm.DayBumped += (_, _) => bumped++;
+        _sheets.EnqueueChoice(DaySheetChoice.Clear);
 
         await vm.EditDayCommand.ExecuteAsync(Cell(vm, 3));
 
         Assert.Equal(RecordStatus.None, _repo.Get(date));
         Assert.Equal(0, vm.LittleCount);
+        Assert.Equal(0, bumped);
     }
 
     [Fact]
@@ -548,20 +652,48 @@ public sealed class CalendarViewModelTests : IDisposable
         _repo.Set(date, RecordStatus.Done);
         var vm = CreateLoaded();
         var changes = 0;
+        var bumped = 0;
         vm.RecordsChanged += (_, _) => changes++;
-        _dialogs.EnqueueChoice(null);
+        vm.DayBumped += (_, _) => bumped++;
+        _sheets.EnqueueChoice(null);
 
         await vm.EditDayCommand.ExecuteAsync(Cell(vm, 3));
 
         Assert.Equal(RecordStatus.Done, _repo.Get(date));
         Assert.Equal(0, changes);
+        Assert.Equal(0, bumped);
+    }
+
+    [Fact]
+    public async Task EditDay_DismissedSheet_ChangesNothing()
+    {
+        // 外側のタップ・戻るボタン（サービスが Cancel を呼ぶ）
+        var vm = CreateLoaded();
+
+        await vm.EditDayCommand.ExecuteAsync(Cell(vm, 3));
+
+        Assert.Single(_sheets.Shown);
+        Assert.Equal(0, _repo.Count());
+    }
+
+    [Fact]
+    public async Task EditDay_SheetClosedWithoutAnyChoice_IsTreatedAsCancel()
+    {
+        // サービスが Cancel を呼び忘れても待ち続けない
+        var vm = CreateLoaded();
+        _sheets.Enqueue(_ => Task.CompletedTask);
+
+        await vm.EditDayCommand.ExecuteAsync(Cell(vm, 3));
+
+        Assert.Null(await _sheets.Shown[0].Result);
+        Assert.Equal(0, _repo.Count());
     }
 
     [Fact]
     public async Task EditDay_Today_IsAllowed()
     {
         var vm = CreateLoaded();
-        _dialogs.EnqueueChoice(DoneIndex);
+        _sheets.EnqueueChoice(DaySheetChoice.Done);
 
         Assert.True(vm.EditDayCommand.CanExecute(Cell(vm, 27)));
         await vm.EditDayCommand.ExecuteAsync(Cell(vm, 27));
@@ -570,7 +702,7 @@ public sealed class CalendarViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task EditDay_FutureDay_CannotExecuteAndShowsNoDialog()
+    public async Task EditDay_FutureDay_CannotExecuteAndShowsNoSheet()
     {
         var vm = CreateLoaded();
         var future = Cell(vm, 28);
@@ -578,19 +710,19 @@ public sealed class CalendarViewModelTests : IDisposable
         Assert.False(vm.EditDayCommand.CanExecute(future));
         await vm.EditDayCommand.ExecuteAsync(future); // CanExecute を無視して呼ばれても
 
-        Assert.Empty(_dialogs.Choices);
+        Assert.Empty(_sheets.Shown);
         Assert.Equal(0, _repo.Count());
     }
 
     [Fact]
-    public async Task EditDay_Null_CannotExecuteAndShowsNoDialog()
+    public async Task EditDay_Null_CannotExecuteAndShowsNoSheet()
     {
         var vm = CreateLoaded();
 
         Assert.False(vm.EditDayCommand.CanExecute(null));
         await vm.EditDayCommand.ExecuteAsync(null);
 
-        Assert.Empty(_dialogs.Choices);
+        Assert.Empty(_sheets.Shown);
     }
 
     [Fact]
@@ -603,7 +735,7 @@ public sealed class CalendarViewModelTests : IDisposable
 
         await vm.EditDayCommand.ExecuteAsync(cell);
 
-        Assert.Empty(_dialogs.Choices);
+        Assert.Empty(_sheets.Shown);
         Assert.Equal(0, _repo.Count());
     }
 
@@ -613,12 +745,31 @@ public sealed class CalendarViewModelTests : IDisposable
         var vm = CreateLoaded();
         var cell = Cell(vm, 3);
         vm.PreviousMonthCommand.Execute(null);
-        _dialogs.EnqueueChoice(DoneIndex);
+        _sheets.EnqueueChoice(DaySheetChoice.Done);
 
         await vm.EditDayCommand.ExecuteAsync(cell);
 
         Assert.Equal(RecordStatus.Done, _repo.Get(new DateOnly(2026, 11, 3)));
         Assert.Equal("2026-10", vm.MonthKey);
+    }
+
+    [Fact]
+    public async Task EditDay_WhileSheetIsOpen_CannotOpenAnother()
+    {
+        var vm = CreateLoaded();
+        var close = new TaskCompletionSource();
+        _sheets.Enqueue(sheet =>
+        {
+            sheet.Cancel();
+            return close.Task;
+        });
+
+        var editing = vm.EditDayCommand.ExecuteAsync(Cell(vm, 3));
+
+        Assert.False(vm.EditDayCommand.CanExecute(Cell(vm, 4)));
+        close.SetResult();
+        await editing;
+        Assert.True(vm.EditDayCommand.CanExecute(Cell(vm, 4)));
     }
 
     // ---- ホームとの同期 ----
@@ -729,7 +880,7 @@ public sealed class CalendarViewModelTests : IDisposable
     public void Refresh_WhenStorageFails_SetsErrorAndDoesNotThrow()
     {
         var uninitialized = new RecordRepository(_dir.File("other.db3"), _clock);
-        var vm = new CalendarViewModel(uninitialized, _clock, _dialogs, Texts);
+        var vm = new CalendarViewModel(uninitialized, _clock, _sheets, _motion, Texts);
 
         vm.Refresh();
 
@@ -781,12 +932,15 @@ public sealed class CalendarViewModelTests : IDisposable
         repo.Initialize();
         var vm = CreateLoaded(repo);
         CorruptDatabase(path);
-        _dialogs.EnqueueChoice(DoneIndex);
+        var bumped = 0;
+        vm.DayBumped += (_, _) => bumped++;
+        _sheets.EnqueueChoice(DaySheetChoice.Done);
 
         await vm.EditDayCommand.ExecuteAsync(Cell(vm, 3));
 
         Assert.True(vm.HasStorageError);
         Assert.Equal(RecordStatus.None, Cell(vm, 3).Status);
+        Assert.Equal(0, bumped);
     }
 
     [Fact]
@@ -795,7 +949,7 @@ public sealed class CalendarViewModelTests : IDisposable
         var path = _dir.File("flaky.db3");
         var repo = new RecordRepository(path, _clock);
         repo.Initialize();
-        var vm = new CalendarViewModel(repo, _clock, _dialogs, Texts);
+        var vm = new CalendarViewModel(repo, _clock, _sheets, _motion, Texts);
         var good = File.ReadAllBytes(path);
 
         CorruptDatabase(path);

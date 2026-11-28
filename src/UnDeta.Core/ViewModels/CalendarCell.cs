@@ -4,7 +4,7 @@ using UnDeta.Core.Records;
 namespace UnDeta.Core.ViewModels;
 
 /// <summary>カレンダー画面の1マス（その月の1日分）。位置は日曜始まりの行・列。</summary>
-/// <param name="Day">その日（修正ダイアログのコマンドに渡す）。</param>
+/// <param name="Day">その日（記録シートを出すコマンドに渡す）。</param>
 /// <param name="Row">行（0 から）。</param>
 /// <param name="Column">列（0＝日曜 〜 6＝土曜）。</param>
 /// <param name="Text">日の数字。</param>

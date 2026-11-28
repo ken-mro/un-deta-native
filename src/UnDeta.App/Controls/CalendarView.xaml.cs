@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using UnDeta.Core.Calendar;
 using UnDeta.Core.Layout;
+using UnDeta.Core.Services;
 using UnDeta.Core.Theme;
 using UnDeta.Core.ViewModels;
 
@@ -9,15 +10,23 @@ namespace UnDeta.App.Controls;
 /// <summary>
 /// 月のカレンダー。BindingContext は <see cref="CalendarLabels"/>。マスの位置・文字・読み上げ・押せるかは
 /// <see cref="CalendarLabels.Cells"/>、見た目は <see cref="CalendarCellAppearance"/>（どちらも Core）から決め、
-/// ここは並べて色を当てるだけ。
+/// ここは並べて色を当てるだけ。記録シートで記録して閉じたら（<see cref="CalendarViewModel.DayBumped"/>）そのマスを少し弾ませる
+/// （OS の動きを減らす設定では弾ませない）。
 /// </summary>
 public partial class CalendarView : ContentView
 {
 	private const int DaysPerWeek = 7;
+	private const string BumpAnimation = "bump";
+
+	/// <summary>マスの弾み: 1 → 1.15 → 1 を 300ms。</summary>
+	private const double BumpScale = 1.15;
+	private const uint BumpMilliseconds = 300;
 
 	private CalendarLabels? _labels;
 
 	private readonly List<Label> _weekdayLabels = new(DaysPerWeek);
+
+	private readonly Dictionary<DateOnly, View> _cellViews = [];
 
 	private bool _fittingWeekdays;
 
@@ -34,18 +43,23 @@ public partial class CalendarView : ContentView
 		WeekdayGrid.SizeChanged += (_, _) => FitWeekdays();
 	}
 
+	/// <summary>OS のモーション設定（マスを弾ませるかの判断に使う）。未設定なら弾ませない。</summary>
+	public IMotionPreferences? Motion { get; set; }
+
 	protected override void OnBindingContextChanged()
 	{
 		base.OnBindingContextChanged();
 		if (_labels is not null)
 		{
 			_labels.PropertyChanged -= OnLabelsChanged;
+			_labels.Calendar.DayBumped -= OnDayBumped;
 		}
 
 		_labels = BindingContext as CalendarLabels;
 		if (_labels is not null)
 		{
 			_labels.PropertyChanged += OnLabelsChanged;
+			_labels.Calendar.DayBumped += OnDayBumped;
 		}
 		BuildWeekdays();
 		BuildDays();
@@ -57,6 +71,28 @@ public partial class CalendarView : ContentView
 		{
 			BuildDays();
 		}
+	}
+
+	/// <summary>記録シートを閉じた後、そのマスを少し弾ませる。表示中の月にないマス・動きを減らす設定では何もしない。</summary>
+	private void OnDayBumped(object? sender, DateOnly date)
+	{
+		if (Motion is not { IsReduceMotionEnabled: false } || !_cellViews.TryGetValue(date, out var view))
+		{
+			return;
+		}
+
+		view.AbortAnimation(BumpAnimation);
+		view.Scale = 1;
+		view.ZIndex = 1; // 大きくなったときに隣のマスの下に隠れないように
+		new Animation
+		{
+			{ 0, 0.4, new Animation(v => view.Scale = v, 1, BumpScale, Easing.CubicOut) },
+			{ 0.4, 1, new Animation(v => view.Scale = v, BumpScale, 1, Easing.CubicInOut) },
+		}.Commit(view, BumpAnimation, 16, BumpMilliseconds, Easing.Linear, (_, _) =>
+		{
+			view.Scale = 1;
+			view.ZIndex = 0;
+		});
 	}
 
 	private void BuildWeekdays()
@@ -124,6 +160,7 @@ public partial class CalendarView : ContentView
 	{
 		DayGrid.Children.Clear();
 		DayGrid.RowDefinitions.Clear();
+		_cellViews.Clear();
 		if (_labels is null)
 		{
 			return;
@@ -185,6 +222,7 @@ public partial class CalendarView : ContentView
 			cellView.Add(frame);
 			cellView.Add(button);
 			DayGrid.Add(cellView, cell.Column, cell.Row);
+			_cellViews[cell.Day.DateOnly] = cellView;
 		}
 	}
 

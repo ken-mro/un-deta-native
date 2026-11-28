@@ -10,33 +10,34 @@ namespace UnDeta.Core.ViewModels;
 
 /// <summary>
 /// 月のカレンダー（SPEC「機能」4）。前後の月への移動（今月より先には進めない）、
-/// 日付をタップしたときの修正ダイアログ（出た／ちょっと出た／記録を消す／キャンセル、未来の日は押せない）、
-/// ホームとの同期（<see cref="SyncWith"/>）。表示文字列は持たない（ダイアログの文言は <see cref="CalendarEditTexts"/> で受け取る）。
+/// 日付をタップしたときの記録シート（<see cref="DayRecordSheetViewModel"/>: ホームと同じキャラクターボタンと演出、記録を消す／キャンセル、
+/// 未来の日は押せない、閉じた後にそのマスが弾む <see cref="DayBumped"/>）、ホームとの同期（<see cref="SyncWith"/>）。
+/// 表示文字列は持たない（シートの文言は <see cref="CalendarEditTexts"/> で受け取る）。
 /// 保存の失敗は例外にせず <see cref="HasStorageError"/> で伝える（記録データはログ・例外に出さない）。
 /// </summary>
 public sealed partial class CalendarViewModel : ObservableObject
 {
-    private const int DoneOption = 0;
-    private const int LittleOption = 1;
-    private const int ClearOption = 2;
-
     private static readonly IReadOnlyDictionary<string, RecordStatus> NoRecords = new Dictionary<string, RecordStatus>();
 
     private readonly RecordRepository _repository;
     private readonly IClock _clock;
-    private readonly IDialogService _dialogs;
+    private readonly IDaySheetService _sheets;
+    private readonly IMotionPreferences _motion;
     private readonly CalendarEditTexts _texts;
 
-    public CalendarViewModel(RecordRepository repository, IClock clock, IDialogService dialogs, CalendarEditTexts texts)
+    public CalendarViewModel(
+        RecordRepository repository, IClock clock, IDaySheetService sheets, IMotionPreferences motion, CalendarEditTexts texts)
     {
         ArgumentNullException.ThrowIfNull(repository);
         ArgumentNullException.ThrowIfNull(clock);
-        ArgumentNullException.ThrowIfNull(dialogs);
+        ArgumentNullException.ThrowIfNull(sheets);
+        ArgumentNullException.ThrowIfNull(motion);
         ArgumentNullException.ThrowIfNull(texts);
 
         _repository = repository;
         _clock = clock;
-        _dialogs = dialogs;
+        _sheets = sheets;
+        _motion = motion;
         _texts = texts;
 
         // DB には触れない（読み込みは Refresh で）。それまでは今月を記録なしで表示する
@@ -47,6 +48,12 @@ public sealed partial class CalendarViewModel : ObservableObject
 
     /// <summary>カレンダーで記録を変えたとき（修正・削除）。ホームなどの表示の同期に使う。</summary>
     public event EventHandler? RecordsChanged;
+
+    /// <summary>
+    /// 記録シートで「出た」「ちょっと出た」を記録し、シートが閉じた後（そのマスを少し弾ませる）。
+    /// 保存に失敗したときは発生しない。
+    /// </summary>
+    public event EventHandler<DateOnly>? DayBumped;
 
     /// <summary>表示中の「今日」（ローカル日付）。</summary>
     [ObservableProperty]
@@ -190,7 +197,11 @@ public sealed partial class CalendarViewModel : ObservableObject
         TryStorage(() => Load(today.Year, today.Month, today));
     }
 
-    /// <summary>日付をタップしたときの修正ダイアログ。未来の日・空きマスでは何もしない。</summary>
+    /// <summary>
+    /// 日付をタップしたときの記録シート。選んだらすぐ保存し（シートが演出している間に後ろのカレンダーが変わる）、
+    /// シートが閉じてから、記録できたマスを弾ませる（<see cref="DayBumped"/>）。未来の日・空きマスでは何もしない。
+    /// 実行中（シートを出している間）は次のシートを出さない。
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanEditDay))]
     private async Task EditDayAsync(CalendarDay? day)
     {
@@ -200,23 +211,41 @@ public sealed partial class CalendarViewModel : ObservableObject
         }
 
         var date = day.DateOnly;
-        var options = new[] { _texts.Done, _texts.Little, _texts.Clear };
-        var chosen = await _dialogs.ChooseAsync(_texts.Title(date), _texts.Cancel, options, ClearOption);
-        switch (chosen)
+        var sheet = new DayRecordSheetViewModel(date, day.Status, _texts, _motion);
+        var closed = _sheets.ShowAsync(sheet);
+
+        // 何も選ばずに閉じた（サービスがキャンセルを伝えなかった）場合もキャンセルとして扱い、待ち続けない
+        if (await Task.WhenAny(sheet.Result, closed) == closed)
         {
-            case DoneOption:
-                SetStatus(date, RecordStatus.Done);
+            sheet.Cancel();
+        }
+
+        var bump = false;
+        switch (await sheet.Result)
+        {
+            case DaySheetChoice.Done:
+                bump = Record(date, RecordStatus.Done);
                 break;
-            case LittleOption:
-                SetStatus(date, RecordStatus.Little);
+            case DaySheetChoice.Little:
+                bump = Record(date, RecordStatus.Little);
                 break;
-            case ClearOption:
+            case DaySheetChoice.Clear:
                 ClearRecord(date);
                 break;
             default:
                 break; // キャンセル
         }
+
+        await closed;
+        if (bump)
+        {
+            DayBumped?.Invoke(this, date);
+        }
     }
+
+    /// <summary>シートでの記録。同じ状態を選び直した場合も、保存に失敗していなければ記録できたとみなす。</summary>
+    private bool Record(DateOnly date, RecordStatus status) =>
+        SetStatus(date, status) || (!HasStorageError && date <= _clock.Today);
 
     private bool CanGoPrevious() => Calendar.CanGoPrev;
 

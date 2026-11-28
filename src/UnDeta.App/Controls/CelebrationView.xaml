@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  押したときの演出（SPEC「機能」1・4: 「すっきり！」／「ちょっとすっきり」と飛び散る粒）。ホームと記録シートで使う。
+  見た目だけで入力・読み上げの対象にしない（読み上げは状態の文字やボタンが担う）。位置・動きは CelebrationEffect（Core）から。
+-->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="UnDeta.App.Controls.CelebrationView"
+             IsVisible="False"
+             InputTransparent="True"
+             AutomationProperties.IsInAccessibleTree="False">
+    <Grid InputTransparent="True">
+        <Border x:Name="Bubble"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 999"
+                Padding="14,4"
+                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+            <Border.Shadow>
+                <Shadow Brush="Black" Opacity="0.15" Radius="14" Offset="0,4" />
+            </Border.Shadow>
+            <Label x:Name="BubbleText"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   LineBreakMode="WordWrap"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        </Border>
+        <Grid x:Name="SparkleLayer"
+              HorizontalOptions="Center"
+              VerticalOptions="Center"
+              WidthRequest="0"
+              HeightRequest="0" />
+    </Grid>
+</ContentView>

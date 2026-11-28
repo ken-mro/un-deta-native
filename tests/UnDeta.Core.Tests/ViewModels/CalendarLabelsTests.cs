@@ -17,7 +17,6 @@ public sealed class CalendarLabelsTests : IDisposable
 {
     private readonly TempDirectory _dir = new();
     private readonly FixedClock _clock = new(new DateTimeOffset(2026, 11, 27, 9, 30, 0, TimeSpan.FromHours(9)));
-    private readonly FakeDialogService _dialogs = new();
     private readonly RecordRepository _repo;
 
     public CalendarLabelsTests()
@@ -27,8 +26,6 @@ public sealed class CalendarLabelsTests : IDisposable
     }
 
     public void Dispose() => _dir.Dispose();
-
-    private static readonly CalendarEditTexts EditTexts = new(d => "title:" + DateKey.ToKey(d), "done", "little", "clear", "cancel");
 
     internal static CalendarTexts Texts { get; } = new()
     {
@@ -44,7 +41,7 @@ public sealed class CalendarLabelsTests : IDisposable
 
     private (CalendarViewModel Calendar, CalendarLabels Labels) Create()
     {
-        var calendar = new CalendarViewModel(_repo, _clock, _dialogs, EditTexts);
+        var calendar = new CalendarViewModel(_repo, _clock, new FakeDaySheetService(), new FakeMotionPreferences(), DayRecordSheetViewModelTests.Texts);
         var labels = new CalendarLabels(calendar, Texts);
         calendar.Refresh();
         return (calendar, labels);
@@ -62,7 +59,7 @@ public sealed class CalendarLabelsTests : IDisposable
     [Fact]
     public void Constructor_rejects_null()
     {
-        var calendar = new CalendarViewModel(_repo, _clock, _dialogs, EditTexts);
+        var calendar = new CalendarViewModel(_repo, _clock, new FakeDaySheetService(), new FakeMotionPreferences(), DayRecordSheetViewModelTests.Texts);
         Assert.Throws<ArgumentNullException>(() => new CalendarLabels(null!, Texts));
         Assert.Throws<ArgumentNullException>(() => new CalendarLabels(calendar, null!));
     }

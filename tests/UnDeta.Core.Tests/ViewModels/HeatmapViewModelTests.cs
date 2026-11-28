@@ -295,8 +295,8 @@ public sealed class HeatmapViewModelTests : IDisposable
     public void SyncWith_CalendarEdit_UpdatesHeatmap()
     {
         var heatmap = CreateLoaded();
-        var calendar = new CalendarViewModel(_repo, _clock, new FakeDialogService(),
-            new CalendarEditTexts(_ => "t", "d", "l", "c", "x"));
+        var calendar = new CalendarViewModel(_repo, _clock, new FakeDaySheetService(), new FakeMotionPreferences(),
+            DayRecordSheetViewModelTests.Texts);
         calendar.Refresh();
         using var _ = heatmap.SyncWith(calendar);
 
@@ -314,8 +314,8 @@ public sealed class HeatmapViewModelTests : IDisposable
         var heatmap = CreateLoaded();
         var home = new HomeViewModel(_repo, _clock, new FakeMotionPreferences());
         home.Refresh();
-        var calendar = new CalendarViewModel(_repo, _clock, new FakeDialogService(),
-            new CalendarEditTexts(_ => "t", "d", "l", "c", "x"));
+        var calendar = new CalendarViewModel(_repo, _clock, new FakeDaySheetService(), new FakeMotionPreferences(),
+            DayRecordSheetViewModelTests.Texts);
         calendar.Refresh();
         using var a = calendar.SyncWith(home);
         using var b = heatmap.SyncWith(home);
@@ -333,8 +333,8 @@ public sealed class HeatmapViewModelTests : IDisposable
         var heatmap = CreateLoaded();
         var home = new HomeViewModel(_repo, _clock, new FakeMotionPreferences());
         home.Refresh();
-        var calendar = new CalendarViewModel(_repo, _clock, new FakeDialogService(),
-            new CalendarEditTexts(_ => "t", "d", "l", "c", "x"));
+        var calendar = new CalendarViewModel(_repo, _clock, new FakeDaySheetService(), new FakeMotionPreferences(),
+            DayRecordSheetViewModelTests.Texts);
         calendar.Refresh();
         var s1 = heatmap.SyncWith(home);
         var s2 = heatmap.SyncWith(calendar);

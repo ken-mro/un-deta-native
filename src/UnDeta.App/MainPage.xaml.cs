@@ -1,6 +1,7 @@
 using Microsoft.Maui.Layouts;
 using UnDeta.Core.Effects;
 using UnDeta.Core.Layout;
+using UnDeta.Core.Services;
 using UnDeta.Core.Startup;
 using UnDeta.Core.ViewModels;
 
@@ -14,18 +15,17 @@ namespace UnDeta.App;
 /// </summary>
 public partial class MainPage : ContentPage
 {
-	private const string CelebrationAnimation = "celebration";
-
 	private readonly AppSession _session;
 	private readonly HomeLabels _labels;
-	private readonly List<(BoxView View, CelebrationSparkle Sparkle)> _sparkles = [];
-	private int _celebrationGeneration;
 	private bool _navigating;
 	private HomeLayoutPlan? _layoutPlan;
 
-	public MainPage(HomeLabels labels, CalendarLabels calendar, HeatmapLabels heatmap, BackupLabels backup, AboutViewModel about, AppSession session)
+	public MainPage(
+		HomeLabels labels, CalendarLabels calendar, HeatmapLabels heatmap, BackupLabels backup, AboutViewModel about, AppSession session,
+		IMotionPreferences motion)
 	{
 		ArgumentNullException.ThrowIfNull(labels);
+		ArgumentNullException.ThrowIfNull(motion);
 		ArgumentNullException.ThrowIfNull(calendar);
 		ArgumentNullException.ThrowIfNull(heatmap);
 		ArgumentNullException.ThrowIfNull(backup);
@@ -36,13 +36,13 @@ public partial class MainPage : ContentPage
 		_session = session;
 		_labels = labels;
 		BindingContext = labels;
+		MonthCalendar.Motion = motion;
 		MonthCalendar.BindingContext = calendar;
 		HistoryHeatmap.BindingContext = heatmap;
 		BackupReminder.BindingContext = backup;
 		OpenBackupButton.BindingContext = backup;
 		OpenAboutButton.BindingContext = about;
-		CelebrationLayer.Margin = new Thickness(0, CelebrationEffect.TopOffset, 0, 0);
-		CelebrationText.SetAppThemeColor(Label.TextColorProperty, Theme("TextLight"), Theme("TextDark"));
+		Celebration.Margin = new Thickness(0, CelebrationEffect.TopOffset, 0, 0);
 		ApplyLayout(HomeLayoutPlan.For(AdaptiveLayout.For(Width, Height)));
 		SizeChanged += OnPageSizeChanged;
 	}
@@ -104,7 +104,7 @@ public partial class MainPage : ContentPage
 	protected override void OnDisappearing()
 	{
 		_labels.CelebrationShown -= OnCelebrationShown;
-		StopCelebration();
+		Celebration.Stop();
 		base.OnDisappearing();
 	}
 
@@ -140,99 +140,5 @@ public partial class MainPage : ContentPage
 
 	private void OnLittleReleased(object? sender, EventArgs e) => LittlePoo.SetPressed(false);
 
-	private void OnCelebrationShown(object? sender, CelebrationEffect effect)
-	{
-		StopCelebration();
-		var generation = _celebrationGeneration;
-
-		CelebrationText.Text = effect.Text;
-		foreach (var sparkle in effect.Sparkles)
-		{
-			var view = new BoxView
-			{
-				WidthRequest = CelebrationEffect.SparkleSize,
-				HeightRequest = CelebrationEffect.SparkleSize,
-				CornerRadius = CelebrationEffect.SparkleSize / 2,
-				HorizontalOptions = LayoutOptions.Center,
-				VerticalOptions = LayoutOptions.Center,
-				InputTransparent = true,
-			};
-			if (CelebrationEffect.HexOf(sparkle.Color) is { } hex)
-			{
-				view.Color = Color.FromArgb(hex);
-			}
-			else
-			{
-				view.SetAppThemeColor(BoxView.ColorProperty, Theme("AccentLight"), Theme("AccentDark"));
-			}
-			SparkleLayer.Children.Add(view);
-			_sparkles.Add((view, sparkle));
-		}
-
-		Apply(effect, TimeSpan.Zero);
-		CelebrationLayer.IsVisible = true;
-
-		if (effect.IsAnimated)
-		{
-			var total = effect.Duration.TotalMilliseconds;
-			new Animation(ms => Apply(effect, TimeSpan.FromMilliseconds(ms)), 0, total)
-				.Commit(this, CelebrationAnimation, 16, (uint)total, Easing.Linear, (_, cancelled) =>
-				{
-					if (!cancelled)
-					{
-						HideCelebration(generation);
-					}
-				});
-		}
-		else
-		{
-			// モーション軽減: 動かさずに文字だけを出し、時間が来たら消す。
-			// （Android の「アニメーションを削除」では Animation が即座に終わるので、タイマーで消す）
-			Dispatcher.StartTimer(effect.Duration, () =>
-			{
-				HideCelebration(generation);
-				return false;
-			});
-		}
-	}
-
-	private void Apply(CelebrationEffect effect, TimeSpan elapsed)
-	{
-		var pop = effect.PopAt(elapsed);
-		CelebrationBubble.Opacity = pop.Opacity;
-		CelebrationBubble.TranslationY = pop.OffsetY;
-		CelebrationBubble.Scale = pop.Scale;
-
-		foreach (var (view, sparkle) in _sparkles)
-		{
-			var frame = effect.SparkleAt(sparkle, elapsed);
-			view.Opacity = frame.Opacity;
-			view.TranslationX = frame.X;
-			view.TranslationY = frame.Y;
-			view.Scale = frame.Scale;
-		}
-	}
-
-	private void HideCelebration(int generation)
-	{
-		if (generation == _celebrationGeneration)
-		{
-			StopCelebration();
-		}
-	}
-
-	/// <summary>再生中の演出を止めて隠す（続けて押したときは前の演出を止めてから出し直す）。</summary>
-	private void StopCelebration()
-	{
-		_celebrationGeneration++;
-		this.AbortAnimation(CelebrationAnimation);
-		CelebrationLayer.IsVisible = false;
-		SparkleLayer.Children.Clear();
-		_sparkles.Clear();
-	}
-
-	private static Color Theme(string key) =>
-		Application.Current?.Resources.TryGetValue(key, out var value) == true && value is Color color
-			? color
-			: Colors.Transparent;
+	private void OnCelebrationShown(object? sender, CelebrationEffect effect) => Celebration.Show(effect);
 }

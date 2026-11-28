@@ -79,6 +79,7 @@ public partial class AccessibilityXamlTests
         Assert.Contains("LegalPage.xaml", names);
         Assert.Contains("CalendarView.xaml", names);
         Assert.Contains("HeatmapView.xaml", names);
+        Assert.Contains("DayRecordSheetPage.xaml", names);
     }
 
     // ---- 読み上げの説明 ----
@@ -173,6 +174,7 @@ public partial class AccessibilityXamlTests
     [InlineData("src/UnDeta.App/BackupPage.xaml")]
     [InlineData("src/UnDeta.App/AboutPage.xaml")]
     [InlineData("src/UnDeta.App/LegalPage.xaml")]
+    [InlineData("src/UnDeta.App/DayRecordSheetPage.xaml")]
     public void Each_page_has_exactly_one_level1_heading(string file)
     {
         var styles = Styles();

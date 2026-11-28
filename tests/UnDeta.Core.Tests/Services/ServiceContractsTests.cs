@@ -13,6 +13,7 @@ public class ServiceContractsTests
         typeof(IMotionPreferences),
         typeof(ILauncherService),
         typeof(IAppInfoService),
+        typeof(IDaySheetService),
     };
 
     [Theory]

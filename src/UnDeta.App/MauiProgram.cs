@@ -47,6 +47,7 @@ public static class MauiProgram
 		services.AddSingleton<ILauncherService, MauiLauncherService>();
 		services.AddSingleton<IMotionPreferences, MotionPreferences>();
 		services.AddSingleton<IAppInfoService, MauiAppInfoService>();
+		services.AddSingleton<IDaySheetService, MauiDaySheetService>();
 
 		// データ（FileSystem.AppDataDirectory/undeta.db3）とバックアップ
 		services.AddSingleton(sp => new RecordRepository(
@@ -66,7 +67,8 @@ public static class MauiProgram
 		services.AddSingleton(sp => new CalendarViewModel(
 			sp.GetRequiredService<RecordRepository>(),
 			sp.GetRequiredService<IClock>(),
-			sp.GetRequiredService<IDialogService>(),
+			sp.GetRequiredService<IDaySheetService>(),
+			sp.GetRequiredService<IMotionPreferences>(),
 			LocalizedTexts.Calendar()));
 		services.AddSingleton(sp => new CalendarLabels(sp.GetRequiredService<CalendarViewModel>(), LocalizedTexts.CalendarView()));
 		services.AddSingleton(sp => new HeatmapViewModel(

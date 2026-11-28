@@ -97,6 +97,9 @@
   <data name="CalendarEdit_Clear" xml:space="preserve">
     <value>記録を消す</value>
   </data>
+  <data name="CalendarEdit_Recorded" xml:space="preserve">
+    <value>{0}（記録済み）</value>
+  </data>
   <data name="Heatmap_SectionTitle" xml:space="preserve">
     <value>これまでの記録</value>
   </data>

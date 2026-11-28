@@ -110,6 +110,10 @@
   <data name="CalendarEdit_Clear" xml:space="preserve">
     <value>Clear record</value>
   </data>
+  <data name="CalendarEdit_Recorded" xml:space="preserve">
+    <value>{0} (recorded)</value>
+    <comment>Screen reader text for the button of the status already recorded on that day. {0} = button text</comment>
+  </data>
   <data name="Heatmap_SectionTitle" xml:space="preserve">
     <value>History</value>
   </data>

@@ -13,7 +13,7 @@ public interface IDialogService
     Task<bool> ConfirmAsync(string title, string message, string accept, string cancel);
 
     /// <summary>
-    /// 選択肢を出す（例: カレンダーの修正ダイアログ「出た／ちょっと出た／記録を消す／キャンセル」）。
+    /// 選択肢を出す（例: バックアップの復元で「上書きする／統合する」）。カレンダーの日付の記録は <see cref="IDaySheetService"/> の記録シートで行う。
     /// 選ばれた <paramref name="options"/> の添字を返し、キャンセル・閉じた場合は null。
     /// <paramref name="destructiveIndex"/> の選択肢は破壊的な操作として目立たせる（「記録を消す」など）。
     /// 同じ文言の選択肢があっても添字で区別できるよう、文字列ではなく添字を返す。

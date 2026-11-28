@@ -118,16 +118,27 @@ public sealed partial class LocalizedTextsTests
     }
 
     [Fact]
-    public void 修正ダイアログの文言()
+    public void 記録シートの文言()
     {
         var ja = LocalizedTexts.Calendar(Ja);
+        var en = LocalizedTexts.Calendar(En);
 
         Assert.Equal("2026年11月27日（金）", ja.Title(Day));
         Assert.Equal("出た", ja.Done);
         Assert.Equal("ちょっと出た", ja.Little);
         Assert.Equal("記録を消す", ja.Clear);
         Assert.Equal("キャンセル", ja.Cancel);
-        Assert.Equal("Clear record", LocalizedTexts.Calendar(En).Clear);
+        Assert.Equal("Clear record", en.Clear);
+
+        // 演出の文字はホームと同じ
+        Assert.Equal(LocalizedTexts.Home(Ja).CelebrationDone, ja.CelebrationDone);
+        Assert.Equal(LocalizedTexts.Home(Ja).CelebrationLittle, ja.CelebrationLittle);
+        Assert.Equal(LocalizedTexts.Home(En).CelebrationDone, en.CelebrationDone);
+        Assert.Equal(LocalizedTexts.Home(En).CelebrationLittle, en.CelebrationLittle);
+
+        // 記録済みのボタンの読み上げ
+        Assert.Equal("出た（記録済み）", ja.Recorded(ja.Done));
+        Assert.Equal("A little (recorded)", en.Recorded(en.Little));
     }
 
     [Fact]

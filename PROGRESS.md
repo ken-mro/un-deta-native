@@ -345,3 +345,9 @@
 - 判断したこと: 原因は2つ。.NET の CurrentUICulture がアプリごとの言語を反映しないことと、`Resources.Configuration` の言語が AppCompat により端末の言語（en-US）で上書きされること（ログで確認）。そのため Android 13 以降は `LocaleManager.ApplicationLocales` を先に読む
 - 確認: エミュレータで `cmd locale set-app-locales ... ja-JP` の後に起動すると日本語（「2026年11月28日（土）」）になる（docs/screenshots/android-per-app-language-ja.png）。verify.sh は PLAN の残タスク以外 NG なし
 - 申し送り: アプリを開いたまま言語を切り替えたときは、次にアプリを起動し直すまで前の言語のまま（各画面の文字列を起動時に DI のシングルトンへ渡しているため）。即時反映するには文字列の作り方の見直しかアプリの再起動が必要で、HUMAN_TODO.md に記録した
+
+## 2026-11-28 9. 日付を指定した記録を当日と同じ操作感にする（SPEC 4 の改訂）
+- やったこと: 修正ダイアログ（OS のアクションシート）をやめ、下から出る記録シートにした。Core に `DayRecordSheetViewModel`（見出し＝日付、記録済みの強調、記録を消すは記録があるときだけ、キャラクターを選ぶとすぐ `Result` が決まりホームと同じ `CelebrationEffect` を出す、動きを減らす設定では控えめ、`CloseDelay`＝演出の長さ、2回目の選択は無視）と `IDaySheetService` を追加。`CalendarViewModel` は選んだらすぐ保存（演出中に後ろのカレンダーが変わる）、シートが閉じてから `DayBumped` を出す（出た／ちょっと出たで保存できたときだけ）。文言は既存キーを再利用し、読み上げ用に `CalendarEdit_Recorded`（「出た（記録済み）」）を追加。テストを先に書いて Red（コンパイルエラー→App 側の検査12件）を確認、計2668件
+- App: `DayRecordSheetPage`（透明なモーダル、ページの背景を暗くして角丸カードを下から出す。外側のタップ・下へのスワイプ・戻るボタンでキャンセル、選んだら演出の後に閉じる。iOS は OverFullScreen）、`MauiDaySheetService`、演出は `Controls/CelebrationView` に切り出してホームと共用、`CalendarView` は `DayBumped` でマスを 1→1.15→1（300ms）弾ませる（動きを減らす設定では弾ませない）
+- 画面の確認（Android API 36、アプリの言語は未設定＝端末の英語で表示）: `docs/screenshots/day-sheet-recorded-android.png`（記録済みの「出た」が枠で強調、Clear record と Cancel）。ダークモード、録画（過去の日→Done→演出→閉じる→マスが弾む、A little、記録済みの日で Clear record、外側のタップでキャンセル）、戻るボタンでのキャンセルも確認。最初はカードが画面いっぱいに広がったため、ScrollView の高さを中身に合わせるよう直した。確認で付けた記録は消して元に戻した
+- 申し送り: iOS はシミュレータの操作の許可がなく画面は未確認（ビルドのみ。HUMAN_TODO に記載）

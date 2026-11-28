@@ -4,7 +4,7 @@ namespace UnDeta.Core.ViewModels;
 
 /// <summary>
 /// カレンダー画面の文言（SPEC「機能」4）。App が resx から作って渡す（Core の ViewModel は表示文字列を直書きしない）。
-/// 修正ダイアログの文言は <see cref="CalendarEditTexts"/>。
+/// 日付をタップしたときの記録シートの文言は <see cref="CalendarEditTexts"/>。
 /// </summary>
 public sealed record CalendarTexts
 {
