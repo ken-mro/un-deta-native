@@ -61,6 +61,14 @@ public readonly record struct HomeLayoutPlan(
     }
 
     /// <summary>
+    /// 組み方が <paramref name="previous"/> から <paramref name="next"/> に変わったとき、ページを先頭までスクロールし直すか。
+    /// 開閉で1列↔2列が切り替わると区画の並びが変わり、前のスクロール位置のままでは右の列のタブなどが上に隠れるので戻す。
+    /// 最初に組むとき（<paramref name="previous"/> が null）と、列の数が同じままの回転・幅の変化では戻さない。
+    /// </summary>
+    public static bool ShouldScrollToTop(HomeLayoutPlan? previous, HomeLayoutPlan next) =>
+        previous is { } before && before.ColumnCount != next.ColumnCount;
+
+    /// <summary>
     /// ウィンドウ幅 <paramref name="windowWidth"/> での内容の左端・すき間の始まりと終わり・右端（中央寄せ・左右の余白込み）。
     /// 1列ならすき間の始まりと終わりは同じ位置。開いた折りたたみ端末のヒンジ（ウィンドウの中央）がすき間に来ることの確認用。
     /// </summary>

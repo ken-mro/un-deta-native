@@ -72,6 +72,8 @@ public partial class MainPage : ContentPage
 			return;
 		}
 
+		// 開閉で1列↔2列が切り替わったら先頭に戻す（前の位置のままだと右の列のタブが上に隠れる）
+		var scrollToTop = HomeLayoutPlan.ShouldScrollToTop(_layoutPlan, plan);
 		_layoutPlan = plan;
 
 		HomeGrid.MaximumWidthRequest = plan.MaxWidth;
@@ -105,6 +107,12 @@ public partial class MainPage : ContentPage
 		RecordButtons.Wrap = horizontal ? FlexWrap.Wrap : FlexWrap.NoWrap;
 		LittleButtonFrame.Margin = horizontal ? new Thickness(16, 0, 0, 0) : new Thickness(0, 16, 0, 0);
 		DonePoo.WidthRequest = plan.DoneCharacterWidth;
+
+		if (scrollToTop)
+		{
+			// 組み直しが終わってから戻す
+			Dispatcher.Dispatch(async () => await HomeScroll.ScrollToAsync(0, 0, false));
+		}
 	}
 
 	private static void Place(BindableObject view, GridPlacement placement)

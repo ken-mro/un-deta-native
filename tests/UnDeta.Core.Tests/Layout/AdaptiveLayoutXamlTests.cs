@@ -154,6 +154,17 @@ public partial class AdaptiveLayoutXamlTests
         Assert.Contains("HomeLayoutPlan.PageMaxWidth", RepoFiles.ReadText("src/UnDeta.App/DayRecordSheetPage.xaml"), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Home_scrolls_to_top_when_column_count_changes()
+    {
+        // 開閉で1列↔2列が切り替わったら、ページの ScrollView を先頭に戻す（判断は HomeLayoutPlan.ShouldScrollToTop）
+        var scroll = LoadMain().Descendants().First(e => e.Name.LocalName == "ScrollView");
+        Assert.Equal("HomeScroll", (string?)scroll.Attribute(X + "Name"));
+        var code = RepoFiles.ReadText(MainCode);
+        Assert.Contains("HomeLayoutPlan.ShouldScrollToTop(", code, StringComparison.Ordinal);
+        Assert.Contains("HomeScroll.ScrollToAsync(0, 0, false)", code, StringComparison.Ordinal);
+    }
+
     [GeneratedRegex("MaximumWidthRequest=\"(?<value>[^\"]*)\"")]
     private static partial Regex MaxWidth();
 

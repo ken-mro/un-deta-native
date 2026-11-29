@@ -21,7 +21,7 @@
       1列（Compact）: 上から PrimaryArea・SecondaryArea・FooterArea。2列（Medium・Expanded）: 左に PrimaryArea とその下に FooterArea、
       右に SecondaryArea（2行にまたがり、上のタブでカレンダー／これまでの記録を切り替える）。
     -->
-    <ScrollView>
+    <ScrollView x:Name="HomeScroll">
         <Grid x:Name="HomeGrid"
               Padding="20,24,20,32"
               RowDefinitions="Auto,Auto,Auto"

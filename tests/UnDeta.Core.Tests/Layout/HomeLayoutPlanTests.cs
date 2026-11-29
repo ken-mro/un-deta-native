@@ -150,4 +150,30 @@ public class HomeLayoutPlanTests
         Assert.Equal(1, plan.ColumnCount);
         Assert.False(plan.RecordButtonsHorizontal);
     }
+    [Fact]
+    public void First_layout_does_not_scroll()
+    {
+        Assert.False(HomeLayoutPlan.ShouldScrollToTop(null, PlanFor(390, 844)));
+        Assert.False(HomeLayoutPlan.ShouldScrollToTop(null, PlanFor(951, 669)));
+    }
+
+    [Theory]
+    [InlineData(466, 678, 951, 669)]  // iPhone Duo: 外画面 → 開く
+    [InlineData(951, 669, 466, 678)]  // 閉じる
+    [InlineData(412, 915, 700, 1000)] // Galaxy Z Fold: 閉じた → 開いた
+    public void Changing_the_column_count_scrolls_back_to_top(double w1, double h1, double w2, double h2)
+    {
+        // 1列↔2列で区画の並びが変わると、前のスクロール位置のままでは右の列のタブなどが上に隠れるので先頭に戻す
+        Assert.True(HomeLayoutPlan.ShouldScrollToTop(PlanFor(w1, h1), PlanFor(w2, h2)));
+    }
+
+    [Theory]
+    [InlineData(360, 780, 390, 700)]   // 1列のまま大きさが変わる（分割表示など）
+    [InlineData(390, 844, 400, 844)]   // 1列のまま幅だけ少し変わる
+    [InlineData(700, 1000, 1000, 700)] // 2列のまま回転
+    [InlineData(951, 669, 951, 669)]   // 変わらない
+    public void Same_column_count_keeps_scroll_position(double w1, double h1, double w2, double h2)
+    {
+        Assert.False(HomeLayoutPlan.ShouldScrollToTop(PlanFor(w1, h1), PlanFor(w2, h2)));
+    }
 }
