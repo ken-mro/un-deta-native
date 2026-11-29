@@ -429,3 +429,6 @@
 - やったこと: 日本語と同じ構成・同じサンプルの記録で、英語表示のスクリーンショットを追加（`docs/store/screenshots/ios-6.9-en` ×3、`ipad-13-en` ×1、`android-phone-en` ×3〔1080×2160 に縮めて左右を背景色で埋めた〕）。StoreAssetsTests に英語のフォルダを加え、手順書・HUMAN_TODO を更新。テスト 2957 件。
 - 確認: iOS は `-AppleLanguages (en)`、Android は `cmd locale set-app-locales ... en-US` で切り替え、全画像を目視（文字の切れ・重なりなし）。
 - 申し送り: Android は MAUI_Emulator_API_36 を 5556 番で起動して撮影し、終了した（5554 の別プロジェクトの AVD には触れていない）。シミュレータも終了済み。
+
+## 2026-11-29 iPad のストア用スクリーンショットを追加（オーナーが iPad シミュレータの操作を許可）
+- やったこと: iPad Pro 13（2064×2752）で「これまでの記録」タブと「バックアップ」画面を日本語・英語で撮影し、`ipad-13-ja` / `ipad-13-en` を各3枚にした。StoreAssetsTests の iPad の最低枚数を3に、手順書の枚数を更新。目視で切れ・重なりなし。シミュレータは終了。

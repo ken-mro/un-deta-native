@@ -24,9 +24,9 @@ public sealed class StoreAssetsTests
 
     [Theory]
     [InlineData("docs/store/screenshots/ios-6.9-ja", 1320, 2868, 1)] // App Store: iPhone 6.9 インチ（縦）
-    [InlineData("docs/store/screenshots/ipad-13-ja", 2064, 2752, 1)] // App Store: iPad 13 インチ（縦）。iPad に対応しているので必須
+    [InlineData("docs/store/screenshots/ipad-13-ja", 2064, 2752, 3)] // App Store: iPad 13 インチ（縦）。iPad に対応しているので必須
     [InlineData("docs/store/screenshots/ios-6.9-en", 1320, 2868, 1)]
-    [InlineData("docs/store/screenshots/ipad-13-en", 2064, 2752, 1)]
+    [InlineData("docs/store/screenshots/ipad-13-en", 2064, 2752, 3)]
     public void AppStoreのスクリーンショットは受け付ける大きさ(string dir, int width, int height, int min)
     {
         var files = Pngs(dir);

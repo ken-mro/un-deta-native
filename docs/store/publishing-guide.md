@@ -129,7 +129,7 @@ dotnet publish src/UnDeta.App -f net10.0-ios -c Release -p:RuntimeIdentifier=ios
 | App Store「App のプライバシー」の回答案 | `docs/store/app-store-privacy.md` |
 | Google Play「データセーフティ」の回答案 | `docs/store/google-play-data-safety.md` |
 | iPhone 6.9 インチのスクリーンショット（1320×2868、3枚、日本語・英語） | `docs/store/screenshots/ios-6.9-ja/` / `docs/store/screenshots/ios-6.9-en/` |
-| iPad 13 インチのスクリーンショット（2064×2752、1枚、日本語・英語） | `docs/store/screenshots/ipad-13-ja/` / `docs/store/screenshots/ipad-13-en/` |
+| iPad 13 インチのスクリーンショット（2064×2752、3枚、日本語・英語） | `docs/store/screenshots/ipad-13-ja/` / `docs/store/screenshots/ipad-13-en/` |
 | Android スマホのスクリーンショット（1080×2160、3枚、日本語・英語） | `docs/store/screenshots/android-phone-ja/` / `docs/store/screenshots/android-phone-en/` |
 | Google Play のアイコン（512×512）・フィーチャーグラフィック（1024×500、日本語・英語） | `docs/store/graphics/` |
 | プライバシーマニフェスト（iOS） | `src/UnDeta.App/Platforms/iOS/Resources/PrivacyInfo.xcprivacy` |
