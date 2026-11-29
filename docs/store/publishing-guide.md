@@ -114,7 +114,7 @@ dotnet publish src/UnDeta.App -f net10.0-ios -c Release -p:RuntimeIdentifier=ios
 3. **App のプライバシー**: `docs/store/app-store-privacy.md` の回答案（データの収集なし）。プライバシーポリシーの URL を入れる
 4. **価格と配信状況**: 無料、配信する国や地域
 5. **バージョンのページ**（日本語・英語）
-   - スクリーンショット: iPhone 6.9 インチ `docs/store/screenshots/ios-6.9-ja/`（英語 `ios-6.9-en/`）、iPad 13 インチ `docs/store/screenshots/ipad-13-ja/`（英語 `ipad-13-en/`）。英語のページには `docs/store/screenshots/ios-6.9-en`・`docs/store/screenshots/ipad-13-en` を使う
+   - スクリーンショット: 「Media Manager」の必須枠は iPhone 6.1/6.3 インチ（1206×2622）と iPad 13 インチ。日本語 `docs/store/screenshots/ios-6.3-ja/`・`docs/store/screenshots/ipad-13-ja/`、英語 `docs/store/screenshots/ios-6.3-en/`・`docs/store/screenshots/ipad-13-en/`。6.9 インチ（`docs/store/screenshots/ios-6.9-ja`・`docs/store/screenshots/ios-6.9-en`）は任意の「large display」枠に使える
    - プロモーション用テキスト・説明・キーワード・サブタイトル: `docs/store/listing.ja.md` / `listing.en.md`
    - サポート URL（2. で用意したもの）、著作権（例 `2026 ken_mro`）
    - ビルド: Transporter でアップロードしたものを選ぶ
@@ -139,6 +139,7 @@ dotnet publish src/UnDeta.App -f net10.0-ios -c Release -p:RuntimeIdentifier=ios
 | App Store「App のプライバシー」の回答案 | `docs/store/app-store-privacy.md` |
 | Google Play「データセーフティ」の回答案 | `docs/store/google-play-data-safety.md` |
 | iPhone 6.9 インチのスクリーンショット（1320×2868、3枚、日本語・英語） | `docs/store/screenshots/ios-6.9-ja/` / `docs/store/screenshots/ios-6.9-en/` |
+| iPhone 6.3 インチのスクリーンショット（1206×2622、3枚、日本語・英語。6.9 インチを縮小し下端を背景色で埋めたもの） | `docs/store/screenshots/ios-6.3-ja/` / `docs/store/screenshots/ios-6.3-en/` |
 | iPad 13 インチのスクリーンショット（2064×2752、3枚、日本語・英語） | `docs/store/screenshots/ipad-13-ja/` / `docs/store/screenshots/ipad-13-en/` |
 | Android スマホのスクリーンショット（1080×2160、3枚、日本語・英語） | `docs/store/screenshots/android-phone-ja/` / `docs/store/screenshots/android-phone-en/` |
 | Google Play のアイコン（512×512）・フィーチャーグラフィック（1024×500、日本語・英語） | `docs/store/graphics/` |

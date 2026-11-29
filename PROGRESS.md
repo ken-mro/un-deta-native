@@ -437,3 +437,4 @@
 - やったこと: `site/`（index・privacy・terms・support、日本語と英語）を追加。プライバシーポリシーと利用規約はアプリ内 HTML の本文をそのまま載せ、`PublicSiteTests` で一致・外部資源なしを確認。手順書と回答案に URL（https://ken-mro.github.io/un-deta-native/privacy.html ほか）を記入
 - 判断: PWA 版のサイトとは別に、このリポジトリの gh-pages ブランチ（`git subtree split --prefix site`）で公開する。docs/ ごと公開しないため
 - 申し送り: アプリ内の規約を直したら `site/` も同じ本文に直し、gh-pages を作り直して push する。Play Console はアプリ作成・掲載情報（日英）・申告の一部まで入力済み（詳細は HUMAN_TODO.md）
+- 追記（同日）: Play Console にプライバシーポリシー URL を入れてデータセーフティを確定。App Store Connect で Bundle ID 登録・アプリ作成・日英の文とスクリーンショット・App 情報・年齢区分（9+）・価格（無料）を入力。App Store Connect の必須の iPhone 枠が 6.1/6.3 インチ（1206×2622）だったため `ios-6.3-ja/en` を追加（StoreAssetsTests）。残りは HUMAN_TODO.md「Console で残っている作業」

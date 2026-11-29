@@ -27,6 +27,8 @@ public sealed class StoreAssetsTests
     [InlineData("docs/store/screenshots/ipad-13-ja", 2064, 2752, 3)] // App Store: iPad 13 インチ（縦）。iPad に対応しているので必須
     [InlineData("docs/store/screenshots/ios-6.9-en", 1320, 2868, 1)]
     [InlineData("docs/store/screenshots/ipad-13-en", 2064, 2752, 3)]
+    [InlineData("docs/store/screenshots/ios-6.3-ja", 1206, 2622, 1)] // App Store: iPhone 6.1/6.3 インチ（縦）。App Store Connect で必須になった大きさ
+    [InlineData("docs/store/screenshots/ios-6.3-en", 1206, 2622, 1)]
     public void AppStoreのスクリーンショットは受け付ける大きさ(string dir, int width, int height, int min)
     {
         var files = Pngs(dir);
@@ -81,7 +83,7 @@ public sealed class StoreAssetsTests
     public void 公開手順書は用意した画像をすべて案内している()
     {
         var text = RepoFiles.ReadText(GuidePath);
-        foreach (var dir in new[] { "docs/store/screenshots/ios-6.9-ja", "docs/store/screenshots/ipad-13-ja", "docs/store/screenshots/android-phone-ja", "docs/store/screenshots/ios-6.9-en", "docs/store/screenshots/ipad-13-en", "docs/store/screenshots/android-phone-en", "docs/store/graphics" })
+        foreach (var dir in new[] { "docs/store/screenshots/ios-6.9-ja", "docs/store/screenshots/ipad-13-ja", "docs/store/screenshots/android-phone-ja", "docs/store/screenshots/ios-6.9-en", "docs/store/screenshots/ipad-13-en", "docs/store/screenshots/ios-6.3-ja", "docs/store/screenshots/ios-6.3-en", "docs/store/screenshots/android-phone-en", "docs/store/graphics" })
         {
             Assert.Contains(dir, text, StringComparison.Ordinal);
         }
