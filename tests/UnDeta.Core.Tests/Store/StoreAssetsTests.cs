@@ -25,6 +25,8 @@ public sealed class StoreAssetsTests
     [Theory]
     [InlineData("docs/store/screenshots/ios-6.9-ja", 1320, 2868, 1)] // App Store: iPhone 6.9 インチ（縦）
     [InlineData("docs/store/screenshots/ipad-13-ja", 2064, 2752, 1)] // App Store: iPad 13 インチ（縦）。iPad に対応しているので必須
+    [InlineData("docs/store/screenshots/ios-6.9-en", 1320, 2868, 1)]
+    [InlineData("docs/store/screenshots/ipad-13-en", 2064, 2752, 1)]
     public void AppStoreのスクリーンショットは受け付ける大きさ(string dir, int width, int height, int min)
     {
         var files = Pngs(dir);
@@ -35,11 +37,13 @@ public sealed class StoreAssetsTests
         }
     }
 
-    [Fact]
-    public void GooglePlayのスクリーンショットは受け付ける大きさ()
+    [Theory]
+    [InlineData("docs/store/screenshots/android-phone-ja")]
+    [InlineData("docs/store/screenshots/android-phone-en")]
+    public void GooglePlayのスクリーンショットは受け付ける大きさ(string dir)
     {
         // スマホ: 2〜8 枚、各辺 320〜3840px、長い辺は短い辺の2倍まで
-        var files = Pngs("docs/store/screenshots/android-phone-ja");
+        var files = Pngs(dir);
         Assert.InRange(files.Length, 2, 8);
         foreach (var f in files)
         {
@@ -77,7 +81,7 @@ public sealed class StoreAssetsTests
     public void 公開手順書は用意した画像をすべて案内している()
     {
         var text = RepoFiles.ReadText(GuidePath);
-        foreach (var dir in new[] { "docs/store/screenshots/ios-6.9-ja", "docs/store/screenshots/ipad-13-ja", "docs/store/screenshots/android-phone-ja", "docs/store/graphics" })
+        foreach (var dir in new[] { "docs/store/screenshots/ios-6.9-ja", "docs/store/screenshots/ipad-13-ja", "docs/store/screenshots/android-phone-ja", "docs/store/screenshots/ios-6.9-en", "docs/store/screenshots/ipad-13-en", "docs/store/screenshots/android-phone-en", "docs/store/graphics" })
         {
             Assert.Contains(dir, text, StringComparison.Ordinal);
         }
