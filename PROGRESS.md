@@ -432,3 +432,8 @@
 
 ## 2026-11-29 iPad のストア用スクリーンショットを追加（オーナーが iPad シミュレータの操作を許可）
 - やったこと: iPad Pro 13（2064×2752）で「これまでの記録」タブと「バックアップ」画面を日本語・英語で撮影し、`ipad-13-ja` / `ipad-13-en` を各3枚にした。StoreAssetsTests の iPad の最低枚数を3に、手順書の枚数を更新。目視で切れ・重なりなし。シミュレータは終了。
+
+## ストア用の公開ページ（GitHub Pages）
+- やったこと: `site/`（index・privacy・terms・support、日本語と英語）を追加。プライバシーポリシーと利用規約はアプリ内 HTML の本文をそのまま載せ、`PublicSiteTests` で一致・外部資源なしを確認。手順書と回答案に URL（https://ken-mro.github.io/un-deta-native/privacy.html ほか）を記入
+- 判断: PWA 版のサイトとは別に、このリポジトリの gh-pages ブランチ（`git subtree split --prefix site`）で公開する。docs/ ごと公開しないため
+- 申し送り: アプリ内の規約を直したら `site/` も同じ本文に直し、gh-pages を作り直して push する。Play Console はアプリ作成・掲載情報（日英）・申告の一部まで入力済み（詳細は HUMAN_TODO.md）

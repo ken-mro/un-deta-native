@@ -20,11 +20,21 @@
 両ストアとも **プライバシーポリシーの公開 URL** が必要です。App Store は **サポート URL** も必要です。
 
 - 内容は、アプリに同梱しているものと同じにする: `src/UnDeta.App/Resources/Raw/legal/privacy.ja.html` / `privacy.en.html`（利用規約は `terms.*.html`）
-- 置き場所の例
-  - PWA 版の GitHub Pages にある `privacy.html` を、ネイティブ版の内容に合わせて更新する
-  - または、新しく GitHub Pages などに `privacy.html`・`support.html` を置く（サポートページには問い合わせ先 bacon.dev.6396@gmail.com を書く）
+- このリポジトリの GitHub Pages に置く（PWA 版のサイトとは別に管理する）
+  - 元のファイル: `site/`（`index.html`・`privacy.html`・`terms.html`・`support.html`）。プライバシーポリシーと利用規約は、アプリ内の HTML の本文を日本語・英語の順にそのまま載せている（`PublicSiteTests` で一致を確認）
+  - アプリ内の文面を直したら `site/` も同じように直す
+  - 公開: `site/` の中身だけを `gh-pages` ブランチにして push し、GitHub の「Settings → Pages」で `gh-pages` ブランチの `/ (root)` を選ぶ（下のコマンド）。リポジトリが非公開の場合、GitHub の無料プランでは Pages を使えない
+  - URL: プライバシーポリシー https://ken-mro.github.io/un-deta-native/privacy.html、利用規約 https://ken-mro.github.io/un-deta-native/terms.html、サポート https://ken-mro.github.io/un-deta-native/support.html
+
+```bash
+git subtree split --prefix site -b gh-pages
+```
+
+```bash
+git push origin gh-pages
+```
+
 - 制定日（今は仮に 2026年11月28日）を公開日に合わせて、アプリ内の HTML と公開ページの両方を直す
-- できた URL を `docs/store/app-store-privacy.md` の「（要設定）」に書き込んでおく
 
 ## 3. アプリ ID とバージョン
 

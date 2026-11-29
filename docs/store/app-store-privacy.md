@@ -21,9 +21,9 @@
 2. トラッキング（App Tracking Transparency）
    - トラッキングはしない。ATT の許可ダイアログ（NSUserTrackingUsageDescription）も不要
 3. プライバシーポリシーの URL（必須）
-   - （要設定）公開 URL がまだない。アプリに同梱した `privacy.ja.html` / `privacy.en.html` と同じ内容を公開して、その URL を入れる
+   - https://ken-mro.github.io/un-deta-native/privacy.html（日本語と英語。アプリに同梱した `privacy.ja.html` / `privacy.en.html` と同じ文面。元は `site/`、公開は gh-pages ブランチ）。英語のローカライズには https://ken-mro.github.io/un-deta-native/privacy.html#en でもよい
 4. サポート URL（必須）
-   - （要設定）問い合わせ先 bacon.dev.6396@gmail.com を載せたページの URL を入れる
+   - https://ken-mro.github.io/un-deta-native/support.html（問い合わせ先 bacon.dev.6396@gmail.com とよくある質問）
 
 ## そのほかの申告の参考
 
