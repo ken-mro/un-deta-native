@@ -3,6 +3,7 @@
 エージェントが判断できない／してはいけない事項です。対応したら `- [x]` にしてください。
 
 ## ストア公開前に必須
+- 公開までの手順（アカウント・公開ページ・署名・ビルド・Console での作業・審査前の確認）は `docs/store/publishing-guide.md` にまとめています
 - [ ] **アプリ ID の確定**: 仮で `com.kenmro.undeta`（`src/UnDeta.App/UnDeta.App.csproj` の `ApplicationId`）。App Store Connect / Google Play Console で使う ID に合わせる
 - [ ] **署名**: iOS（Apple Developer Program、証明書・プロビジョニングプロファイル）、Android（アップロード鍵の作成と安全な保管）。エージェントは行いません
 - [ ] **利用規約・プライバシーポリシーの内容確認**（日本語・英語）。エージェントが作成した下書きです。必要に応じて専門家に確認してください
@@ -14,7 +15,7 @@
   - 輸出コンプライアンス（ITSAppUsesNonExemptEncryption）・年齢区分・カテゴリ・ターゲットユーザー（大人向けの想定）は人間が判断してください
 - [ ] **OS のバックアップの扱い**: 仕様では iCloud バックアップ・Android の自動バックアップを OS の既定のまま（記録が含まれうる）にしています。含めたくない場合は仕様を変更してください
 - [ ] ストアの説明文・スクリーンショット・年齢区分の確認（効能表現がないこと）
-  - 説明文の下書き: `docs/store/listing.ja.md` / `listing.en.md`（アプリ名・サブタイトル・プロモーション用テキスト・キーワード・簡単な説明・詳しい説明・連絡先。文字数の上限はテストで確認済み）。英語のサブタイトル "Log a poop day with one tap"・キーワードの選び方（"bowel" "toilet" など）を確認してください。ストア用のスクリーンショットは未作成
+  - 説明文の下書き: `docs/store/listing.ja.md` / `listing.en.md`（アプリ名・サブタイトル・プロモーション用テキスト・キーワード・簡単な説明・詳しい説明・連絡先。文字数の上限はテストで確認済み）。英語のサブタイトル "Log a poop day with one tap"・キーワードの選び方（"bowel" "toilet" など）を確認してください。ストア用のスクリーンショット（iPhone 6.9 インチ・iPad 13 インチ・Android スマホ、日本語）と Google Play のアイコン・フィーチャーグラフィックは `docs/store/screenshots/`・`docs/store/graphics/` に用意済み（サンプルの記録で撮影）。英語表示のスクリーンショットは未作成
 
 ## 実機での確認
 - [ ] iPhone: 記録・修正・取り消し、バックアップの作成（"ファイル"に保存）と復元、PWA 版からの引っ越し
