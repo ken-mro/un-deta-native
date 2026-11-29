@@ -405,3 +405,9 @@
 ## 2026-11-29 まとめて記録のボタンの折り返し
 - やったこと: Core に `Layout/BulkControlsFit.FinishOnSecondRow`（種類のボタンが文字の幅に届かないなら「完了」を2行目に回す。幅不明なら1行）とテスト5件、CalendarView はボタンの文字の幅を測って並べ替える（XAML テスト1件、計2930件）。Red はコンパイルエラーで確認
 - 画面の確認（Android API 36、日本語）: Fold 相当（1840x2208・420dpi）で「出た｜ちょっと出た」が1行ずつ、「完了」が2行目の全幅（`docs/screenshots/fold-two-column-bulk-buttons-ja-android.png`）。スマホ幅に戻すと3つが1行に戻ることを確認。wm size / density は戻した。iOS は未確認
+
+## 2026-11-29 iOS での動作確認（iPhone Duo シミュレータ）
+- やったこと: `dotnet build -f net10.0-ios` → simctl で iPhone Duo に入れて起動し、内画面（951×669pt、2列）・外画面（466×678pt、1列）・半開き（110°）で操作した。コードの変更なし
+- 確認できたこと（iOS）: 2列でタブ「カレンダー｜これまでの記録」の切り替え、カードの見出しなしで ⓘ が右上、まとめて記録で「出た」を横になぞって 8〜14日だけ記録（1行ずれなし）、「ちょっと出た」に切り替えてタップで記録、同じ種類の記録済みの日をタップで解除、ⓘ の吹き出しの開閉、ヒートマップの年（2026年、記録が今年だけなので ‹ を押しても変わらない）、マスのキャラクター表示。内画面の幅では3つのボタンが1行に収まり（Fold 相当の Android より広いため）、外画面でも1行。外画面は1列で見出し＋ⓘ。外⇔内・半開きでタブが保たれる
+- スクリーンショット: `iphone-duo-inner-bulk-drag-ios.png`、`iphone-duo-inner-info-bubble-ios.png`、`iphone-duo-inner-heatmap-tab-ios.png`、`iphone-duo-outer-bulk-buttons-ios.png`、`iphone-duo-half-open-after-unfold-ios.png`
+- 気づいた点: 外画面で下までスクロールしてから開くと、ページのスクロール位置がそのまま残り、タブが画面の上に隠れた状態から始まる（上にスクロールすれば出る。崩れではない）。シミュレータに確認用の記録が残っている。未確認: VoiceOver、iOS で「完了」が2行目に回る幅（内画面は広く、該当しない）
