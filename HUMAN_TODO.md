@@ -9,7 +9,7 @@
 - [ ] **利用規約・プライバシーポリシーの内容確認**（日本語・英語）。エージェントが作成した下書きです。必要に応じて専門家に確認してください
   - 利用規約: 制定日は仮に「2026年11月28日」。公開日に合わせて ja/en の両方を直してください。合意管轄は「運営者の住所地を管轄する地方裁判所」としており、裁判所名を明記するかどうか、損害の上限（通常生ずべき直接の損害に限る）の書き方が適切かを確認してください
   - プライバシーポリシー: 制定日は仮に「2026年11月28日」（ja/en）。OS のバックアップ（iCloud バックアップ・Android の自動バックアップ／端末間移行）に記録が含まれうること、お問い合わせメールのアドレスと内容は返信のためだけに使うこと、復元の直前の記録を端末内に1つ自動保存することを書いています。内容を確認してください
-  - 公開ページは `site/` に用意し、ローカルの `gh-pages` ブランチを作成済み（エージェントは push できない）。`git push origin gh-pages` のあと GitHub の「Settings → Pages」で `gh-pages` の `/ (root)` を選んでください。URL: https://ken-mro.github.io/un-deta-native/privacy.html ／ terms.html ／ support.html（両ストアに入力済み。公開されるまでリンク切れ）
+  - 公開ページは `site/` に用意し、`gh-pages` ブランチを push 済み（2026-11-30、オーナーが実行）。残りは GitHub の「Settings → Pages」で `gh-pages` の `/ (root)` を選ぶこと（未設定のため現在 404）。URL: https://ken-mro.github.io/un-deta-native/privacy.html ／ terms.html ／ support.html（両ストアに入力済み。公開されるまでリンク切れ）
 - [ ] **ストアの申告**: App Store の「App のプライバシー」、Google Play の「データセーフティ」（回答案は `docs/store/app-store-privacy.md`〔データの収集なし〕・`docs/store/google-play-data-safety.md`〔収集・共有なし、広告なし〕にあります。内容を確認して Console で申告してください）
   - プライバシーポリシーの URL・サポート URL は両ストアに入力済み（上の公開ページ）
   - 輸出コンプライアンス（ITSAppUsesNonExemptEncryption）・年齢区分・カテゴリ・ターゲットユーザー（大人向けの想定）は人間が判断してください
@@ -20,7 +20,8 @@
     - 健康アプリの申告・事業者（トレーダー）ステータス
     - AAB のアップロード → 内部テスト → クローズドテスト（12人以上・14日間以上）
   - App Store Connect
-    - 「App のプライバシー」の公開（Publish）: 回答（データの収集なし）は入力済み。公開時に「回答が正確でガイドラインに沿っている」ことへの同意を求められる
+    - 「App のプライバシー」: オーナーの同意を得て公開済み（2026-11-30、データの収集なし）。英語のプライバシーポリシー URL（privacy.html#en）も入力済み
+    - 審査への提出: 「Add for Review」は「ビルドを選択してください」で止まる。ビルドのアップロード（署名が必要・オーナー作業）が先
     - 年齢区分は 9+ で保存（「健康・ウェルネスの話題」を「はい」、粗野なユーモアなどはすべて「なし」）。Google Play は 18歳以上向けにしているので、App Store でも年齢を上げる（Override to Higher Age Rating）か決める
     - 配信する国や地域（Pricing and Availability → Set Up Availability）。価格は無料で保存済み
     - App Review の連絡先（氏名・電話番号・メール）、輸出コンプライアンス、ビルドのアップロード（Transporter）、EU のトレーダー申告、審査への提出
