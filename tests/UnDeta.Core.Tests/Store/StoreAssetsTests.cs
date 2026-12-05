@@ -29,6 +29,10 @@ public sealed class StoreAssetsTests
     [InlineData("docs/store/screenshots/ipad-13-en", 2064, 2752, 3)]
     [InlineData("docs/store/screenshots/ios-6.3-ja", 1206, 2622, 1)] // App Store: iPhone 6.1/6.3 インチ（縦）。App Store Connect で必須になった大きさ
     [InlineData("docs/store/screenshots/ios-6.3-en", 1206, 2622, 1)]
+    [InlineData("docs/store/screenshots/iphone-duo-outer-ja", 1398, 2034, 1)] // App Store: iPhone Duo（閉じた外側の画面・縦）
+    [InlineData("docs/store/screenshots/iphone-duo-outer-en", 1398, 2034, 1)]
+    [InlineData("docs/store/screenshots/iphone-duo-inner-ja", 2853, 2007, 1)] // App Store: iPhone Duo（開いた内側の画面・横）
+    [InlineData("docs/store/screenshots/iphone-duo-inner-en", 2853, 2007, 1)]
     public void AppStoreのスクリーンショットは受け付ける大きさ(string dir, int width, int height, int min)
     {
         var files = Pngs(dir);
@@ -66,6 +70,17 @@ public sealed class StoreAssetsTests
     }
 
     [Theory]
+    [InlineData("docs/store/graphics/app-store-header.png", 3840, 1646)] // プロダクトページのヘッダー（21:9）
+    [InlineData("docs/store/graphics/app-store-search-results.png", 3840, 2560)] // 検索結果（3:2）
+    public void AppStoreのクリエイティブアセットは受け付ける大きさで透過なし(string path, int width, int height)
+    {
+        Assert.Equal((width, height), PngSize(path));
+        // IHDR のカラータイプ: 2 = RGB（アルファなし）。App Store はアルファチャンネルのある画像を受け付けない
+        var bytes = File.ReadAllBytes(RepoFiles.PathOf(path));
+        Assert.Equal(2, bytes[25]);
+    }
+
+    [Theory]
     [InlineData("## 1. アカウントの準備")]
     [InlineData("## 2. 公開ページ（プライバシーポリシー・サポート）")]
     [InlineData("## 3. アプリ ID とバージョン")]
@@ -83,7 +98,7 @@ public sealed class StoreAssetsTests
     public void 公開手順書は用意した画像をすべて案内している()
     {
         var text = RepoFiles.ReadText(GuidePath);
-        foreach (var dir in new[] { "docs/store/screenshots/ios-6.9-ja", "docs/store/screenshots/ipad-13-ja", "docs/store/screenshots/android-phone-ja", "docs/store/screenshots/ios-6.9-en", "docs/store/screenshots/ipad-13-en", "docs/store/screenshots/ios-6.3-ja", "docs/store/screenshots/ios-6.3-en", "docs/store/screenshots/android-phone-en", "docs/store/graphics" })
+        foreach (var dir in new[] { "docs/store/screenshots/ios-6.9-ja", "docs/store/screenshots/ipad-13-ja", "docs/store/screenshots/android-phone-ja", "docs/store/screenshots/ios-6.9-en", "docs/store/screenshots/ipad-13-en", "docs/store/screenshots/ios-6.3-ja", "docs/store/screenshots/ios-6.3-en", "docs/store/screenshots/android-phone-en", "docs/store/screenshots/iphone-duo-outer-ja", "docs/store/screenshots/iphone-duo-outer-en", "docs/store/screenshots/iphone-duo-inner-ja", "docs/store/screenshots/iphone-duo-inner-en", "docs/store/graphics/app-store-header.png", "docs/store/graphics/app-store-search-results.png", "docs/store/graphics" })
         {
             Assert.Contains(dir, text, StringComparison.Ordinal);
         }

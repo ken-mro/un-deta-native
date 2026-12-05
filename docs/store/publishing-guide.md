@@ -141,6 +141,8 @@ dotnet publish src/UnDeta.App -f net10.0-ios -c Release -p:RuntimeIdentifier=ios
 | iPhone 6.9 インチのスクリーンショット（1320×2868、3枚、日本語・英語） | `docs/store/screenshots/ios-6.9-ja/` / `docs/store/screenshots/ios-6.9-en/` |
 | iPhone 6.3 インチのスクリーンショット（1206×2622、3枚、日本語・英語。6.9 インチを縮小し下端を背景色で埋めたもの） | `docs/store/screenshots/ios-6.3-ja/` / `docs/store/screenshots/ios-6.3-en/` |
 | iPad 13 インチのスクリーンショット（2064×2752、3枚、日本語・英語） | `docs/store/screenshots/ipad-13-ja/` / `docs/store/screenshots/ipad-13-en/` |
+| iPhone Duo のスクリーンショット（閉じた外側の画面 1398×2034・3枚／開いた内側の画面 2853×2007・2枚、日本語・英語） | `docs/store/screenshots/iphone-duo-outer-ja/` / `docs/store/screenshots/iphone-duo-outer-en/` / `docs/store/screenshots/iphone-duo-inner-ja/` / `docs/store/screenshots/iphone-duo-inner-en/` |
+| App Store のクリエイティブアセット（プロダクトページのヘッダー 3840×1646〔21:9〕・検索結果 3840×2560〔3:2〕、文字なし・透過なし） | `docs/store/graphics/app-store-header.png` / `docs/store/graphics/app-store-search-results.png` |
 | Android スマホのスクリーンショット（1080×2160、3枚、日本語・英語） | `docs/store/screenshots/android-phone-ja/` / `docs/store/screenshots/android-phone-en/` |
 | Google Play のアイコン（512×512）・フィーチャーグラフィック（1024×500、日本語・英語） | `docs/store/graphics/` |
 | プライバシーマニフェスト（iOS） | `src/UnDeta.App/Platforms/iOS/Resources/PrivacyInfo.xcprivacy` |
@@ -148,3 +150,5 @@ dotnet publish src/UnDeta.App -f net10.0-ios -c Release -p:RuntimeIdentifier=ios
 
 - スクリーンショットは日本語と英語の両方があります。撮り直す場合、表示の言語は iOS は `xcrun simctl launch <端末> com.kenmro.undeta -AppleLanguages "(en)"`、Android は `adb shell cmd locale set-app-locales com.kenmro.undeta --locales en-US` で切り替えられます
 - Android のスクリーンショットは、Google Play の「長い辺は短い辺の2倍まで」に合わせて、1080×2400 で撮ったものを 1080×2160 に縮め、左右を背景色で埋めています
+- iPhone Duo のスクリーンショットは、シミュレータ（iPhone Duo）で外側の画面（閉じた状態）と内側の画面（開いた状態・2列表示）を撮ったものです。外側の画面の右側の黒い帯は端末のステータスバーの領域です。サンプルの記録はシミュレータの日付に合わせて日付をずらしています
+- ヘッダーと検索結果の画像は、アセットライブラリ（「+」→「Upload Creative Assets」）に上げ、審査を通ってから「プロダクトページ情報」の「Header and Search Results」で選びます。主な絵（キャラクター）は、Apple が示す中央の安全領域（ヘッダーは 1646×661、検索結果は 2168×1030）に収めています

@@ -438,3 +438,8 @@
 - 判断: PWA 版のサイトとは別に、このリポジトリの gh-pages ブランチ（`git subtree split --prefix site`）で公開する。docs/ ごと公開しないため
 - 申し送り: アプリ内の規約を直したら `site/` も同じ本文に直し、gh-pages を作り直して push する。Play Console はアプリ作成・掲載情報（日英）・申告の一部まで入力済み（詳細は HUMAN_TODO.md）
 - 追記（同日）: Play Console にプライバシーポリシー URL を入れてデータセーフティを確定。App Store Connect で Bundle ID 登録・アプリ作成・日英の文とスクリーンショット・App 情報・年齢区分（9+）・価格（無料）を入力。App Store Connect の必須の iPhone 枠が 6.1/6.3 インチ（1206×2622）だったため `ios-6.3-ja/en` を追加（StoreAssetsTests）。残りは HUMAN_TODO.md「Console で残っている作業」
+
+## 2026-12-06 iPhone Duo のスクリーンショットと App Store のヘッダー・検索結果の画像
+- やったこと: シミュレータ（iPhone Duo）で外側の画面（1398×2034・3枚）と内側の画面（2853×2007・2枚）を日英で撮影し `docs/store/screenshots/iphone-duo-{outer,inner}-{ja,en}` に置いた。ヘッダー（3840×1646）と検索結果（3840×2560）の画像を、キャラクターの形（PooCharacter）とヒートマップ風の四角で作り `docs/store/graphics/` に置いた（文字なし・透過なし・主な絵は安全領域内）。StoreAssetsTests と手順書を更新。
+- 判断: サンプルの記録はシミュレータの日付（12/6）に合わせて7日ずらし、これまでのスクリーンショットと同じ「前回から1日」の見た目にした。外側の画面の右の黒い帯は端末のステータスバー領域なのでそのまま。
+- 申し送り: App Store Connect のアセットライブラリに12件を上げ、下書きの審査提出に入れた（未提出）。提出・審査通過後にバージョンのプロダクトページで選ぶ（HUMAN_TODO.md）。
