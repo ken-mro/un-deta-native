@@ -418,3 +418,34 @@
 - 判断: スマホの横向き（幅600以上）も2列なので、縦↔横の回転でも先頭に戻る（列の数が変わるため）。追加したテストのデータ（844×390 を「1列のまま回転」としていた）は誤りだったので1列のままの例に直した。
 - 申し送り: Android（Fold の開閉）では未確認。
 - 追記（Android で確認）: エミュレータ（wm size で Fold 相当に切り替え）で、1列を下までスクロール→開いた縦（1840×2208）・開いた横（2208×1840、ページが画面より長い）のどちらも先頭（タブが見える位置）から表示。2列をスクロール→閉じる（1080×2400）でも先頭に戻った。修正は不要（docs/screenshots/fold-unfold-landscape-scroll-top-android.png、fold-close-scroll-top-android.png）。エミュレータの大きさは元に戻した。
+
+## 2026-11-29 ストア公開の準備（オーナー依頼「プレイストアと App Store で公開したい」）
+- やったこと: 公開手順書 `docs/store/publishing-guide.md`（アカウント・公開ページ・アプリ ID・Android の鍵と AAB・iOS の証明書と IPA・各 Console での入力・審査前の確認・用意済みのもの）を作成。ストア用スクリーンショット（iPhone 17 Pro Max 1320×2868 ×3、iPad Pro 13 2064×2752 ×1、Android 1080×2160 ×3、日本語）と Google Play のアイコン 512・フィーチャーグラフィック 1024×500（ja/en）を作成。StoreAssetsTests（画像の大きさ・手順書の見出し・署名のパスワードを env: で渡すこと）を追加。テスト 2954 件。
+- 判断: スクリーンショットはサンプルの記録（PWA のバックアップ文字列を生成して読み込み、Android はデバッグビルドの run-as で同じ DB を入れた）で撮影。Google Play の縦横比 2:1 の上限に合わせ、Android は 1080×2400 を 1080×2160 に縮めて左右を背景色で埋めた。ステータスバーは 9:41 に固定。
+- できなかったこと: リリースビルド（`dotnet publish -c Release`）の確認は権限で止められたため未実施（手順書にコマンドを記載）。署名・アカウント・アップロード・審査は人間の作業（CLAUDE.md・SPEC のとおり）。
+- 申し送り: emulator-5554 は別プロジェクト（FlagsRally の AVD）が使っていたので触らず、MAUI_Emulator_API_36 を 5556 で起動して撮影し、終了した。英語表示のスクリーンショットは未作成。
+
+## 2026-11-29 英語表示のストア用スクリーンショット
+- やったこと: 日本語と同じ構成・同じサンプルの記録で、英語表示のスクリーンショットを追加（`docs/store/screenshots/ios-6.9-en` ×3、`ipad-13-en` ×1、`android-phone-en` ×3〔1080×2160 に縮めて左右を背景色で埋めた〕）。StoreAssetsTests に英語のフォルダを加え、手順書・HUMAN_TODO を更新。テスト 2957 件。
+- 確認: iOS は `-AppleLanguages (en)`、Android は `cmd locale set-app-locales ... en-US` で切り替え、全画像を目視（文字の切れ・重なりなし）。
+- 申し送り: Android は MAUI_Emulator_API_36 を 5556 番で起動して撮影し、終了した（5554 の別プロジェクトの AVD には触れていない）。シミュレータも終了済み。
+
+## 2026-11-29 iPad のストア用スクリーンショットを追加（オーナーが iPad シミュレータの操作を許可）
+- やったこと: iPad Pro 13（2064×2752）で「これまでの記録」タブと「バックアップ」画面を日本語・英語で撮影し、`ipad-13-ja` / `ipad-13-en` を各3枚にした。StoreAssetsTests の iPad の最低枚数を3に、手順書の枚数を更新。目視で切れ・重なりなし。シミュレータは終了。
+
+## ストア用の公開ページ（GitHub Pages）
+- やったこと: `site/`（index・privacy・terms・support、日本語と英語）を追加。プライバシーポリシーと利用規約はアプリ内 HTML の本文をそのまま載せ、`PublicSiteTests` で一致・外部資源なしを確認。手順書と回答案に URL（https://ken-mro.github.io/un-deta-native/privacy.html ほか）を記入
+- 判断: PWA 版のサイトとは別に、このリポジトリの gh-pages ブランチ（`git subtree split --prefix site`）で公開する。docs/ ごと公開しないため
+- 申し送り: アプリ内の規約を直したら `site/` も同じ本文に直し、gh-pages を作り直して push する。Play Console はアプリ作成・掲載情報（日英）・申告の一部まで入力済み（詳細は HUMAN_TODO.md）
+- 追記（同日）: Play Console にプライバシーポリシー URL を入れてデータセーフティを確定。App Store Connect で Bundle ID 登録・アプリ作成・日英の文とスクリーンショット・App 情報・年齢区分（9+）・価格（無料）を入力。App Store Connect の必須の iPhone 枠が 6.1/6.3 インチ（1206×2622）だったため `ios-6.3-ja/en` を追加（StoreAssetsTests）。残りは HUMAN_TODO.md「Console で残っている作業」
+
+## 2026-12-06 iPhone Duo のスクリーンショットと App Store のヘッダー・検索結果の画像
+- やったこと: シミュレータ（iPhone Duo）で外側の画面（1398×2034・3枚）と内側の画面（2853×2007・2枚）を日英で撮影し `docs/store/screenshots/iphone-duo-{outer,inner}-{ja,en}` に置いた。ヘッダー（3840×1646）と検索結果（3840×2560）の画像を、キャラクターの形（PooCharacter）とヒートマップ風の四角で作り `docs/store/graphics/` に置いた（文字なし・透過なし・主な絵は安全領域内）。StoreAssetsTests と手順書を更新。
+- 判断: サンプルの記録はシミュレータの日付（12/6）に合わせて7日ずらし、これまでのスクリーンショットと同じ「前回から1日」の見た目にした。外側の画面の右の黒い帯は端末のステータスバー領域なのでそのまま。
+- 申し送り: App Store Connect のアセットライブラリに12件を上げ、下書きの審査提出に入れ、オーナーの確認を得て審査へ提出した。審査通過後にバージョンのプロダクトページで選ぶ（HUMAN_TODO.md）。
+- 追記（同日）: 12件とも承認された。オーナーの了承を得て、バージョン 1.0 のヘッダーと検索結果を公開した（英語は日本語の画像を自動で使う）。iPhone Duo の枠は配信中のバージョンには追加できないため、次のバージョンの提出時に選ぶ（HUMAN_TODO.md）。
+
+## 2026-12-06 iPhone Duo で全幅にする（1.0.1）
+- やったこと: iPhone Duo（シミュレータ）で、アプリの窓が右のステータスバーの帯を除いた枠に縮められていた（起動画面から）。設定アプリや FlagsRally（27.1 の SDK でビルド）は全幅。原因は iOS 27.0 の SDK でビルドしていたこと。`UnDeta.App.csproj` で iOS だけ `ValidateXcodeVersion=false` にし（PlatformWindowSettingsTests）、`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`（Xcode 27.2）でビルドすると、内側・外側の画面とも全幅になった（ステータスバーはアプリの背景の上に重なり、中身は安全領域の内側）。バージョンを 1.0.1（ビルド 2）に上げ、手順書に Xcode 27.1 以降でビルドすることを書いた。
+- 判断: .NET for iOS 27.0.10722 は Xcode 27.0 向けで、27.2 に対応した版は入っていない。ワークロードは更新せず、KakeiboApp・FlagsRally と同じく版の検査を外す方法にした（オーナーの了承済み）。
+- 申し送り: `xcode-select` は Xcode 27.0 のまま。iOS のビルドとシミュレータでの確認・IPA の作成は `DEVELOPER_DIR` で 27.1 以降の Xcode を選ぶ（verify.sh は既定の Xcode でビルドする）。

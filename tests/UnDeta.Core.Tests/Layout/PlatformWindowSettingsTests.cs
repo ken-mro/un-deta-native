@@ -90,6 +90,21 @@ public sealed partial class PlatformWindowSettingsTests
     // ---- iOS ----
 
     [Fact]
+    public void Ios_build_accepts_a_newer_xcode_for_the_iphone_duo()
+    {
+        // iOS 27.0 の SDK でビルドしたアプリは、iPhone Duo では右のステータスバーの帯を除いた枠に縮められる（全幅にならない）。
+        // 27.1 以降の Xcode でビルドするため、.NET for iOS（27.0）の Xcode の版の検査を iOS だけ外す
+        var project = XDocument.Parse(RepoFiles.ReadText(ProjectPath)).Root!;
+        var setting = project.Elements("PropertyGroup")
+            .Where(g => (g.Attribute("Condition")?.Value ?? "").Contains("'ios'", StringComparison.Ordinal))
+            .SelectMany(g => g.Elements("ValidateXcodeVersion"))
+            .SingleOrDefault();
+
+        Assert.NotNull(setting);
+        Assert.Equal("false", setting!.Value.Trim());
+    }
+
+    [Fact]
     public void Ios_does_not_require_full_screen()
     {
         // UIRequiresFullScreen を付けると iPad の Split View / Slide Over / Stage Manager に参加できず、
