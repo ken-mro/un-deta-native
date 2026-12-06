@@ -100,11 +100,16 @@ dotnet publish src/UnDeta.App -f net10.0-android -c Release -p:AndroidKeyStore=t
 
 端末向けのビルドには `RuntimeIdentifier=ios-arm64` の指定が必要です。この指定で `packages.lock.json` が書き換わるため、**このリポジトリとは別のフォルダに clone したもの**でビルドするか、ビルド後に変更を戻してください（コミットしない）。
 
+**Xcode は 27.1 以降を使う**（iOS 27.0 の SDK でビルドすると、iPhone Duo では右のステータスバーの帯を除いた枠に縮められ、全幅にならない）。`.NET for iOS`（27.0）は Xcode 27.0 向けなので、`UnDeta.App.csproj` で iOS だけ `ValidateXcodeVersion=false` にしてあり、`DEVELOPER_DIR` で新しい Xcode を選んでビルドする。
+
 ```bash
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer   # 27.1 以降の Xcode
 dotnet publish src/UnDeta.App -f net10.0-ios -c Release -p:RuntimeIdentifier=ios-arm64 -p:ArchiveOnBuild=true -p:CodesignKey="Apple Distribution: （証明書の名前）" -p:CodesignProvision="（プロファイルの名前）"
 ```
 
 - できるファイル: `src/UnDeta.App/bin/Release/net10.0-ios/ios-arm64/publish/UnDeta.App.ipa`
+- IPA の中の `Info.plist` の `DTSDKName` が `iphoneos27.1` 以降になっていることを確かめる
+- 更新版を出すときは `UnDeta.App.csproj` の `ApplicationDisplayVersion`（例 1.0.1）と `ApplicationVersion`（ビルド番号、毎回1つ増やす）を上げる
 - アップロードは Mac App Store の **Transporter** アプリに IPA をドラッグするのが簡単
 
 ### 5-3. App Store Connect での作業
@@ -150,5 +155,5 @@ dotnet publish src/UnDeta.App -f net10.0-ios -c Release -p:RuntimeIdentifier=ios
 
 - スクリーンショットは日本語と英語の両方があります。撮り直す場合、表示の言語は iOS は `xcrun simctl launch <端末> com.kenmro.undeta -AppleLanguages "(en)"`、Android は `adb shell cmd locale set-app-locales com.kenmro.undeta --locales en-US` で切り替えられます
 - Android のスクリーンショットは、Google Play の「長い辺は短い辺の2倍まで」に合わせて、1080×2400 で撮ったものを 1080×2160 に縮め、左右を背景色で埋めています
-- iPhone Duo のスクリーンショットは、シミュレータ（iPhone Duo）で外側の画面（閉じた状態）と内側の画面（開いた状態・2列表示）を撮ったものです。外側の画面の右側の黒い帯は端末のステータスバーの領域です。サンプルの記録はシミュレータの日付に合わせて日付をずらしています
+- iPhone Duo のスクリーンショットは、シミュレータ（iPhone Duo）で外側の画面（閉じた状態）と内側の画面（開いた状態・2列表示）を撮ったものです。Xcode 27.1 以降でビルドしたもので、アプリは全幅に表示され、右側の時刻と電池はステータスバーがアプリの背景に重なったもの（外側の画面の右上の黒い丸はカメラ）です。サンプルの記録はシミュレータの日付に合わせて日付をずらしています
 - ヘッダーと検索結果の画像は、アセットライブラリ（「+」→「Upload Creative Assets」）に上げ、審査を通ってから「プロダクトページ情報」の「Header and Search Results」で選びます。主な絵（キャラクター）は、Apple が示す中央の安全領域（ヘッダーは 1646×661、検索結果は 2168×1030）に収めています

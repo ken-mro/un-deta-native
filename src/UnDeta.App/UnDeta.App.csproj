@@ -18,12 +18,20 @@
 		<!-- アプリ ID は仮。ストア公開前に人間が確定する（HUMAN_TODO.md） -->
 		<ApplicationId>com.kenmro.undeta</ApplicationId>
 
-		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationDisplayVersion>1.0.1</ApplicationDisplayVersion>
+		<ApplicationVersion>2</ApplicationVersion>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
 
+	</PropertyGroup>
+
+	<!--
+	  iOS 27.0 の SDK でビルドしたアプリは iPhone Duo で全幅にならない（右のステータスバーの帯を除いた枠に縮められる）。
+	  27.1 以降の Xcode（DEVELOPER_DIR で選ぶ）でビルドできるよう、.NET for iOS（27.0）の Xcode の版の検査を外す
+	-->
+	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<ValidateXcodeVersion>false</ValidateXcodeVersion>
 	</PropertyGroup>
 
 	<ItemGroup>
