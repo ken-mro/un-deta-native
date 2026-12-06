@@ -23,6 +23,7 @@
     - 「App のプライバシー」: オーナーの同意を得て公開済み（2026-11-30、データの収集なし）。英語のプライバシーポリシー URL（privacy.html#en）も入力済み
     - 承認: iOS 1.0 は再提出後に審査を通過し「Ready for Distribution」になった
     - 追加の画像（2026-12-06）: iPhone Duo のスクリーンショット（日英、外側の画面3枚・内側の画面2枚）と、ヘッダー・検索結果のクリエイティブアセットをアセットライブラリに上げ、下書きの審査提出（画像12件）に入れ、オーナーの確認を得て同日に審査へ提出した（最大48時間・結果はメール）。同日に12件とも承認され、オーナーの了承を得てヘッダーと検索結果を公開した（日本語に設定。英語は「Using Japanese header asset」で日本語の画像を使う。画像に文字はないのでそのままでよい）。iPhone Duo のスクリーンショットは、配信中のバージョン（1.0）の枠には後から追加できない（メディアマネージャーにも追加の操作がない）。次のバージョン（例: 1.0.1）を作るときに、iPhone Duo の枠でアセットライブラリから選ぶ
+    - 1.0.1（2026-12-06）: iPhone Duo で全幅にする修正（Xcode 27.1 以降でビルド）を `fix/iphone-duo-full-width` にコミット。App Store Connect でバージョン 1.0.1 を作り、iPhone Duo の枠に撮り直したスクリーンショット（日英各5枚）と「このバージョンの新機能」（日英）を入れて保存した。残り: ブランチの push・プルリクのマージ、IPA のビルド（`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`）とアップロード、ビルドを選んで審査に提出。push と `dotnet publish` は `.claude/settings.json` の deny で止まるため、オーナーがこの Mac で `allow-release.sh` を実行する（スクラッチパッド。`--restore` で戻す）
     - 審査の結果（2026-12-03）: Guideline 2.1（Information Needed）で差し戻し → 同日、審査メモ（文面は `docs/store/app-review-notes.md`）と画面録画（オーナーの判断で iOS シミュレータ iPhone 17・iOS 27.0 で撮影、約4分50秒、Attachment に添付）を入れて再提出済み（Waiting for Review）。Apple は実機の録画を求めているため、再度求められたら実機（TestFlight の内部テストのグループ「Internal」にオーナーを招待済み）で撮り直す
     - 審査への提出: 2026-12-02 に iOS 1.0（ビルド 1）を提出済み（審査待ち。結果はメールで届く）。ビルドは Release（ios-arm64・Apple Distribution・プロファイル「UnDeta App Store」）で作り、Transporter でアップロード。輸出コンプライアンスは「該当なし」
     - 年齢区分は 9+ のまま（2026-12-02 オーナー判断。Google Play の 18歳以上向けとは揃えない）
