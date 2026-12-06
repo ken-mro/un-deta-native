@@ -449,3 +449,4 @@
 - やったこと: iPhone Duo（シミュレータ）で、アプリの窓が右のステータスバーの帯を除いた枠に縮められていた（起動画面から）。設定アプリや FlagsRally（27.1 の SDK でビルド）は全幅。原因は iOS 27.0 の SDK でビルドしていたこと。`UnDeta.App.csproj` で iOS だけ `ValidateXcodeVersion=false` にし（PlatformWindowSettingsTests）、`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`（Xcode 27.2）でビルドすると、内側・外側の画面とも全幅になった（ステータスバーはアプリの背景の上に重なり、中身は安全領域の内側）。バージョンを 1.0.1（ビルド 2）に上げ、手順書に Xcode 27.1 以降でビルドすることを書いた。
 - 判断: .NET for iOS 27.0.10722 は Xcode 27.0 向けで、27.2 に対応した版は入っていない。ワークロードは更新せず、KakeiboApp・FlagsRally と同じく版の検査を外す方法にした（オーナーの了承済み）。
 - 申し送り: `xcode-select` は Xcode 27.0 のまま。iOS のビルドとシミュレータでの確認・IPA の作成は `DEVELOPER_DIR` で 27.1 以降の Xcode を選ぶ（verify.sh は既定の Xcode でビルドする）。
+- 追記（同日）: プルリク ken-mro/un-deta-native#1 をマージし、main から Xcode 27.2 で 1.0.1（ビルド 2）の IPA を作って Transporter でアップロード。App Store Connect のバージョン 1.0.1 に iPhone Duo のスクリーンショット（日英）と新機能の文を入れ、ビルドを選んで審査へ提出した（Waiting for Review）。
